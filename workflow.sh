@@ -15,25 +15,31 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
-# Phase definitions
-declare -A PHASES=(
-    [0]="Setup"
-    [1]="Discovery Interview"
-    [2]="Generate PRD"
-    [3]="Architecture Planning"
-    [4]="Edge Case Analysis"
-    [5]="Story Quality Validation"
-    [6]="Build"
-)
+# Phase definitions - compatible with Bash 3.2+
+get_phase_name() {
+    case $1 in
+        0) echo "Setup" ;;
+        1) echo "Discovery Interview" ;;
+        2) echo "Generate PRD" ;;
+        3) echo "Architecture Planning" ;;
+        4) echo "Edge Case Analysis" ;;
+        5) echo "Story Quality Validation" ;;
+        6) echo "Build" ;;
+        *) echo "Unknown" ;;
+    esac
+}
 
-declare -A PHASE_FILES=(
-    [1]="tasks/interview-notes.md"
-    [2]="tasks/prd.md"
-    [3]="tasks/architecture.md"
-    [4]="tasks/prd.md"
-    [5]="tasks/story-quality-report.md"
-    [6]="prd.json"
-)
+get_phase_file() {
+    case $1 in
+        1) echo "tasks/interview-notes.md" ;;
+        2) echo "tasks/prd.md" ;;
+        3) echo "tasks/architecture.md" ;;
+        4) echo "tasks/prd.md" ;;
+        5) echo "tasks/story-quality-report.md" ;;
+        6) echo "prd.json" ;;
+        *) echo "" ;;
+    esac
+}
 
 # Functions
 print_header() {
@@ -154,7 +160,7 @@ show_progress() {
     print_header "Workflow Progress"
 
     for i in {0..6}; do
-        local phase_name="${PHASES[$i]}"
+        local phase_name=$(get_phase_name $i)
         local status=""
 
         if [ $i -lt $current_phase ]; then
@@ -173,7 +179,7 @@ show_progress() {
 
 run_phase() {
     local phase=$1
-    local phase_name="${PHASES[$phase]}"
+    local phase_name=$(get_phase_name $phase)
 
     print_header "Phase $phase: $phase_name"
 
@@ -204,7 +210,7 @@ run_phase() {
                     print_success "Phase $phase marked complete"
 
                     # Check if output file exists
-                    local expected_file="${PHASE_FILES[$phase]}"
+                    local expected_file=$(get_phase_file $phase)
                     if [ -n "$expected_file" ] && [ ! -f "$SCRIPT_DIR/$expected_file" ]; then
                         print_warning "Expected output file not found: $expected_file"
                         echo "Make sure to create this file before proceeding to the next phase."
@@ -252,7 +258,7 @@ main() {
     fi
 
     # Ask user what to do
-    echo "Current phase: Phase $current_phase - ${PHASES[$current_phase]}"
+    echo "Current phase: Phase $current_phase - $(get_phase_name $current_phase)"
     echo ""
     echo "Options:"
     echo "  1. Continue with current phase"
@@ -271,7 +277,7 @@ main() {
         2)
             echo "Available phases:"
             for i in {0..6}; do
-                echo "  $i - ${PHASES[$i]}"
+                echo "  $i - $(get_phase_name $i)"
             done
             echo ""
             read -p "Enter phase number (0-6): " -r phase_num
