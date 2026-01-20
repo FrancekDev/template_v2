@@ -1,0 +1,180 @@
+#!/bin/bash
+
+# Phase 6: Build
+# Converts PRD to prd.json and launches the Ralph autonomous build loop
+
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+INPUT_FILE="$PROJECT_ROOT/tasks/prd.md"
+OUTPUT_FILE="$PROJECT_ROOT/prd.json"
+RALPH_SCRIPT="$PROJECT_ROOT/ralph-loop.sh"
+
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "  Phase 6: Build"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo ""
+
+# Check prerequisites
+if [ ! -f "$INPUT_FILE" ]; then
+    echo "❌ Error: PRD not found at $INPUT_FILE"
+    echo "   Complete phases 1-5 first"
+    exit 1
+fi
+
+if [ ! -f "$RALPH_SCRIPT" ]; then
+    echo "❌ Error: Ralph loop script not found at $RALPH_SCRIPT"
+    exit 1
+fi
+
+# Check for jq
+if ! command -v jq &> /dev/null; then
+    echo "❌ Error: jq is not installed"
+    echo "   Install with: brew install jq"
+    exit 1
+fi
+
+echo "This phase will:"
+echo "  1. Convert tasks/prd.md to prd.json"
+echo "  2. Validate the JSON structure"
+echo "  3. Launch the Ralph autonomous build loop"
+echo ""
+echo "The Ralph loop will:"
+echo "  • Pick the highest priority incomplete story"
+echo "  • Implement it following the architecture plan"
+echo "  • Run quality checks (typecheck, lint, test)"
+echo "  • Commit the changes"
+echo "  • Repeat until all stories are complete"
+echo ""
+
+# Check if prd.json already exists
+if [ -f "$OUTPUT_FILE" ]; then
+    echo "⚠️  Warning: prd.json already exists"
+    echo ""
+    read -p "Do you want to overwrite? (y/n): " -r
+    echo ""
+    if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+        echo "Using existing prd.json"
+        echo ""
+    else
+        rm -f "$OUTPUT_FILE"
+    fi
+fi
+
+# If prd.json doesn't exist, we need to convert from markdown
+if [ ! -f "$OUTPUT_FILE" ]; then
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "Converting PRD to JSON format"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo ""
+    echo "This requires Claude Code to parse the markdown PRD and convert it"
+    echo "to the prd.json format required by Ralph loop."
+    echo ""
+    echo "The prd.json format:"
+    echo "{"
+    echo "  \"project\": \"Project Name\","
+    echo "  \"qualityChecks\": [\"npm run typecheck\", \"npm run lint\", \"npm test\"],"
+    echo "  \"userStories\": ["
+    echo "    {"
+    echo "      \"id\": \"US-001\","
+    echo "      \"title\": \"Story Title\","
+    echo "      \"description\": \"Story description\","
+    echo "      \"priority\": \"high\","
+    echo "      \"passes\": false,"
+    echo "      \"acceptanceCriteria\": [\"criterion 1\", \"criterion 2\"]"
+    echo "    }"
+    echo "  ]"
+    echo "}"
+    echo ""
+
+    read -p "Press Enter to get conversion instructions..."
+    echo ""
+
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "PRD TO JSON CONVERSION"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo ""
+    echo "Run Claude Code and say:"
+    echo ""
+    echo "  \"Please convert tasks/prd.md to prd.json format. Extract all user"
+    echo "  stories with their IDs, titles, priorities, acceptance criteria,"
+    echo "  and set passes: false for all. Save to prd.json\""
+    echo ""
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo ""
+
+    read -p "Press Enter when prd.json has been created..."
+    echo ""
+
+    # Verify prd.json exists and is valid
+    if [ ! -f "$OUTPUT_FILE" ]; then
+        echo "❌ Error: prd.json not found at $OUTPUT_FILE"
+        echo "   Please create it and run this script again"
+        exit 1
+    fi
+fi
+
+# Validate JSON
+echo "Validating prd.json..."
+if jq empty "$OUTPUT_FILE" 2>/dev/null; then
+    echo "✓ prd.json is valid JSON"
+else
+    echo "❌ Error: prd.json is not valid JSON"
+    echo "   Please fix the JSON syntax and run this script again"
+    exit 1
+fi
+
+# Show summary
+TOTAL_STORIES=$(jq '.userStories | length' "$OUTPUT_FILE")
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "PRD Summary"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+jq -r '"
+Project: \(.project)
+Total Stories: \(.userStories | length)
+Quality Checks: \(.qualityChecks | join(", "))
+"' "$OUTPUT_FILE"
+
+echo ""
+echo "User Stories:"
+jq -r '.userStories[] | "  [\(.id)] \(.title) (Priority: \(.priority))"' "$OUTPUT_FILE"
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo ""
+
+# Ask to start Ralph loop
+echo "Ready to start the autonomous build loop!"
+echo ""
+echo "The Ralph loop will work through all $TOTAL_STORIES stories autonomously."
+echo "Each iteration will:"
+echo "  1. Pick the next story"
+echo "  2. Implement it"
+echo "  3. Run quality checks"
+echo "  4. Commit if checks pass"
+echo "  5. Update progress.txt"
+echo ""
+
+read -p "Start Ralph loop now? (y/n): " -r
+echo ""
+
+if [[ $REPLY =~ ^[Yy]$ ]]; then
+    echo "Starting Ralph loop..."
+    echo ""
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo ""
+
+    # Make Ralph script executable
+    chmod +x "$RALPH_SCRIPT"
+
+    # Launch Ralph loop
+    exec "$RALPH_SCRIPT"
+else
+    echo "Skipping Ralph loop start."
+    echo ""
+    echo "To start manually later, run:"
+    echo "  ./ralph-loop.sh"
+    echo ""
+    echo "✓ Phase 6 complete - Ready to build!"
+fi

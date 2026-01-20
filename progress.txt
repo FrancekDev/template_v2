@@ -1,0 +1,23 @@
+# Progress Log
+
+Started: 2026-01-20
+
+## Codebase Patterns
+
+This section contains general, reusable patterns discovered during development.
+Update this as you learn architectural patterns, common gotchas, and useful conventions.
+
+### Architecture
+(Patterns will be added here as development progresses)
+
+### Testing
+(Testing patterns will be added here)
+
+### Dependencies
+(Key dependencies and their usage patterns will be documented here)
+
+---
+
+## Iteration History
+
+(Each iteration will append its learnings below)

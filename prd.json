@@ -1,0 +1,53 @@
+{
+  "project": {
+    "name": "Your Project Name",
+    "description": "Brief description of what you're building",
+    "tech_stack": ["TypeScript", "React", "Node.js"]
+  },
+  "stories": [
+    {
+      "id": "STORY-001",
+      "priority": 1,
+      "title": "Setup project structure",
+      "description": "Initialize the project with proper folder structure, configuration files, and dependencies",
+      "acceptance_criteria": [
+        "Package.json with all required dependencies",
+        "TypeScript configuration",
+        "Basic folder structure (src/, tests/, etc.)",
+        "Linting and formatting setup"
+      ],
+      "passes": false
+    },
+    {
+      "id": "STORY-002",
+      "priority": 2,
+      "title": "Create authentication system",
+      "description": "Implement user authentication with login and signup",
+      "acceptance_criteria": [
+        "User can sign up with email/password",
+        "User can log in",
+        "Session management",
+        "Protected routes"
+      ],
+      "passes": false
+    },
+    {
+      "id": "STORY-003",
+      "priority": 3,
+      "title": "Build user dashboard",
+      "description": "Create a dashboard where users can view their data",
+      "acceptance_criteria": [
+        "Dashboard layout component",
+        "Display user information",
+        "Navigation menu",
+        "Responsive design"
+      ],
+      "passes": false
+    }
+  ],
+  "quality_checks": {
+    "typecheck": "npm run typecheck",
+    "lint": "npm run lint",
+    "test": "npm test"
+  }
+}

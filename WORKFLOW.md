@@ -1,0 +1,786 @@
+# Claude Build Workflow Guide
+
+Complete guide to building products from idea to code using the Claude autonomous build workflow.
+
+## Table of Contents
+
+1. [Overview](#overview)
+2. [Quick Start](#quick-start)
+3. [Phase-by-Phase Guide](#phase-by-phase-guide)
+4. [File Structure](#file-structure)
+5. [Best Practices](#best-practices)
+6. [Troubleshooting](#troubleshooting)
+7. [Advanced Usage](#advanced-usage)
+
+## Overview
+
+The Claude Build Workflow is a systematic approach to product development that transforms ideas into working code through six structured phases:
+
+```
+Idea → Interview → PRD → Architecture → Edge Cases → Validation → Build
+```
+
+### Workflow Principles
+
+1. **Systematic Discovery**: Structured interviews capture complete requirements
+2. **Comprehensive Planning**: PRD documents all features with clear acceptance criteria
+3. **Architecture First**: Tech stack and design decisions made upfront
+4. **Quality Gates**: Edge case analysis and validation ensure build-ready stories
+5. **Autonomous Building**: Ralph loop implements stories iteratively with quality checks
+
+### Who Is This For?
+
+- Solo developers building MVPs
+- Teams wanting structured product development
+- Anyone who wants to move from idea to code systematically
+- Projects that benefit from autonomous, iterative building
+
+## Quick Start
+
+### Prerequisites
+
+```bash
+# Required
+brew install git
+
+# Optional (needed for Phase 6)
+brew install jq
+```
+
+### Installation
+
+```bash
+# Clone or download this template
+cd your-project-directory
+
+# Run one-time setup
+./one-time-setup.sh
+
+# Start the workflow
+./workflow.sh
+```
+
+### Your First Build
+
+1. **Run workflow**: `./workflow.sh`
+2. **Answer discovery questions**: Describe your product idea
+3. **Review and approve PRD**: Check generated requirements
+4. **Approve architecture**: Review tech stack choices
+5. **Review edge cases**: Ensure all scenarios covered
+6. **Validate stories**: Confirm build readiness
+7. **Launch build**: Ralph loop autonomously implements
+
+## Phase-by-Phase Guide
+
+### Phase 0: Setup
+
+**Purpose**: Initialize project structure
+
+**Script**: `./one-time-setup.sh`
+
+**What It Does**:
+- Initializes git repository
+- Creates directory structure
+- Sets up workflow state tracking
+- Validates skill files exist
+- Creates initial progress.txt
+
+**Output**: Project ready for Phase 1
+
+---
+
+### Phase 1: Discovery Interview
+
+**Purpose**: Understand what you want to build
+
+**Script**: `./phases/1-discover.sh`
+
+**Process**:
+1. Claude asks structured questions across 5 areas:
+   - Problem & Solution
+   - Target Users
+   - Core Features
+   - Success Metrics
+   - Scope & Boundaries
+
+2. You answer each question, with follow-ups for clarity
+
+3. Claude generates formatted interview notes
+
+**Duration**: 15-30 minutes
+
+**Output**: `tasks/interview-notes.md`
+
+**Tips**:
+- Be specific about features (not vague)
+- Identify what's explicitly OUT of scope
+- Think about your MVP, not the full vision
+- Mention any existing systems to integrate with
+
+**Example Questions**:
+```
+Q: What problem are you trying to solve?
+A: Developers waste time context-switching between documentation sites.
+   I want a unified search across all their project's documentation.
+
+Q: Who are the primary users?
+A: Professional developers working on projects with 5+ dependencies.
+   They're technical, familiar with CLI tools, value speed.
+
+Q: What are the essential features?
+A:
+   - Search across multiple doc sources simultaneously
+   - Save favorite doc sources per project
+   - CLI interface for quick access
+   - Cache results for offline use
+```
+
+---
+
+### Phase 2: Generate PRD
+
+**Purpose**: Transform interview into structured requirements
+
+**Script**: `./phases/2-generate-prd.sh`
+
+**Process**:
+1. Claude reads interview notes
+2. Asks 3-5 clarifying questions
+3. Generates comprehensive PRD with:
+   - Product overview
+   - User stories (with IDs, priorities, acceptance criteria)
+   - Technical requirements
+   - Success metrics
+
+**Duration**: 20-40 minutes
+
+**Output**: `tasks/prd.md`
+
+**What Makes a Good User Story**:
+```markdown
+### US-001: User Authentication
+**Priority:** High
+**Estimated Complexity:** Medium
+
+**User Story:**
+As a new user, I want to create an account with email and password,
+so that I can securely access the application.
+
+**Acceptance Criteria:**
+- [ ] Form accepts email (validates format) and password (min 8 chars)
+- [ ] Shows inline validation errors
+- [ ] Hashes password with bcrypt before storing
+- [ ] Creates user record in database
+- [ ] Returns JWT token on successful registration
+- [ ] Shows error if email already exists
+
+**Technical Notes:**
+- Use Prisma user model
+- JWT expires in 15 minutes
+- Implement rate limiting (5 attempts per 15 min)
+
+**Dependencies:**
+- None (foundation story)
+```
+
+**Red Flags to Watch For**:
+- ❌ Stories too large ("Build entire auth system")
+- ❌ Vague criteria ("Form works correctly")
+- ❌ Missing error scenarios
+- ❌ No priorities assigned
+
+---
+
+### Phase 3: Architecture Planning
+
+**Purpose**: Design technical foundation
+
+**Script**: `./phases/3-architecture.sh`
+
+**Process**:
+1. Claude analyzes PRD requirements
+2. Proposes complete architecture:
+   - Frontend framework
+   - Backend framework
+   - Database choice
+   - Key libraries
+   - API design
+   - Directory structure
+   - Security approach
+   - Testing strategy
+
+3. You provide feedback on tech choices
+
+**Duration**: 30-45 minutes
+
+**Output**: `tasks/architecture.md`
+
+**Key Decisions**:
+
+**Frontend**:
+- React/Next.js: SEO, SSR, large ecosystem
+- Vue/Nuxt: Simpler learning curve
+- Svelte/SvelteKit: Performance-first
+
+**Backend**:
+- Express/Fastify: Separate API server
+- Next.js API routes: Fullstack framework
+- tRPC: End-to-end type safety
+
+**Database**:
+- PostgreSQL: Relational data, complex queries
+- MongoDB: Flexible schema, documents
+- SQLite: Simplicity, no separate server
+
+**Example Architecture Section**:
+```markdown
+## Tech Stack
+
+### Frontend
+**Framework:** Next.js 14 (App Router)
+**Reasoning:**
+- SEO important for landing pages
+- API routes eliminate need for separate backend
+- React Server Components reduce client bundle
+
+**Key Libraries:**
+- State: React Query (server state) + Zustand (client state)
+- Styling: Tailwind CSS
+- Forms: React Hook Form + Zod validation
+- Auth: NextAuth.js
+
+### Database
+**Type:** PostgreSQL via Prisma
+**Reasoning:**
+- Relational data (users, posts, comments)
+- ACID compliance needed
+- Prisma provides type-safe queries
+
+**Hosting:** Supabase (managed Postgres + auth + storage)
+```
+
+---
+
+### Phase 4: Edge Case Analysis
+
+**Purpose**: Identify missing scenarios and error handling
+
+**Script**: `./phases/4-edge-cases.sh`
+
+**Process**:
+1. Claude analyzes each story across 7 categories:
+   - Authentication & Authorization
+   - Data Validation & Input
+   - Network & API Errors
+   - State & Race Conditions
+   - Empty States & No Data
+   - Boundary Conditions & Limits
+   - Third-Party Dependencies
+
+2. Updates PRD with additional acceptance criteria or new stories
+
+3. Generates summary report
+
+**Duration**: 30-60 minutes (depending on story count)
+
+**Output**: Updated `tasks/prd.md` with edge cases
+
+**Before Edge Case Analysis**:
+```markdown
+### US-003: Display User Dashboard
+
+**Acceptance Criteria:**
+- [ ] Shows user's recent posts
+- [ ] Displays profile information
+```
+
+**After Edge Case Analysis**:
+```markdown
+### US-003: Display User Dashboard
+
+**Acceptance Criteria:**
+- [ ] Shows user's recent posts (up to 10)
+- [ ] Displays profile information
+- [ ] **[EMPTY]** Shows "No posts yet" message if user has 0 posts
+- [ ] **[AUTH]** Redirects to login if not authenticated
+- [ ] **[NETWORK]** Shows loading skeleton while fetching data
+- [ ] **[NETWORK]** Shows error message if API fails
+- [ ] **[NETWORK]** Retries failed requests up to 3 times
+- [ ] **[BOUNDARY]** Paginates if user has >10 posts
+```
+
+**Value of Edge Case Analysis**:
+- Prevents "forgot to handle X" bugs
+- Ensures good UX in error scenarios
+- Documents expected behavior upfront
+- Reduces back-and-forth during building
+
+---
+
+### Phase 5: Story Quality Validation
+
+**Purpose**: Ensure stories are ready for autonomous building
+
+**Script**: `./phases/5-validate.sh`
+
+**Process**:
+1. Claude validates each story against 7 quality criteria
+2. Identifies issues by severity:
+   - BLOCKING: Must fix before build
+   - HIGH: Should fix for quality
+   - MEDIUM: Nice to improve
+   - LOW: Polish
+
+3. Generates detailed report with specific fix recommendations
+
+**Duration**: 20-30 minutes
+
+**Output**: `tasks/story-quality-report.md`
+
+**Quality Criteria**:
+
+1. **Clear & Concise**: 1-7 word title, single objective
+2. **Single Session Scope**: Completable in 1-4 hours
+3. **Testable Criteria**: 3-5 specific, measurable criteria
+4. **Clear Dependencies**: No circular dependencies
+5. **Appropriate Priority**: Aligned with dependencies
+6. **Complexity Estimate**: Simple/Medium/Complex
+7. **Technical Feasibility**: Implementable with chosen stack
+
+**Example Validation Report**:
+```markdown
+### US-005: User Profile Page
+
+**Assessment:** ⚠️ Needs Minor Fixes
+
+**Issues Found:**
+1. ❌ **Single Session Scope:** Too large
+   - Combines profile display + editing + image upload
+   - Recommend splitting into US-005a, US-005b, US-005c
+
+2. ⚠️ **Testable Criteria:** Missing validation details
+   - "Form validates input" is vague
+   - Should specify: name length, email format, etc.
+
+**Recommendations:**
+1. Split into: Display Profile, Edit Profile, Upload Avatar
+2. Add specific validation criteria
+3. Add error handling criteria
+```
+
+**When to Proceed**:
+- ✅ Zero BLOCKING issues
+- ✅ All stories have ≥3 acceptance criteria
+- ✅ No circular dependencies
+- ✅ Stories are appropriately sized
+
+---
+
+### Phase 6: Build
+
+**Purpose**: Convert PRD to JSON and launch autonomous build
+
+**Script**: `./phases/6-build.sh`
+
+**Process**:
+1. Convert `tasks/prd.md` to `prd.json` format
+2. Validate JSON structure
+3. Show build summary (story count, priorities)
+4. Launch Ralph autonomous build loop
+
+**Duration**: Automated (build loop runs autonomously)
+
+**Output**: `prd.json` + working application
+
+**prd.json Format**:
+```json
+{
+  "project": "My Awesome App",
+  "qualityChecks": [
+    "npm run typecheck",
+    "npm run lint",
+    "npm test"
+  ],
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "User Registration",
+      "description": "As a new user, I want to create an account...",
+      "priority": "high",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Form accepts email and password",
+        "Validates email format",
+        "Hashes password before storing"
+      ]
+    }
+  ]
+}
+```
+
+**Ralph Loop Process**:
+```
+Loop:
+  1. Read prd.json and progress.txt
+  2. Pick highest priority story with passes: false
+  3. Implement the story (following CLAUDE.md instructions)
+  4. Run quality checks (typecheck, lint, test)
+  5. If checks fail → fix and retry
+  6. If checks pass → update docs and commit
+  7. Mark story as passes: true in prd.json
+  8. If all stories pass → COMPLETE
+```
+
+**Monitoring Build Progress**:
+```bash
+# Watch git commits
+git log --oneline
+
+# Check prd.json for completed stories
+cat prd.json | jq '.userStories[] | select(.passes == true)'
+
+# Read progress.txt for learnings
+cat progress.txt
+```
+
+## File Structure
+
+```
+your-project/
+├── skills/                    # Claude skill prompts
+│   ├── interview/
+│   │   └── SKILL.md          # Discovery interview questions
+│   ├── prd/
+│   │   └── SKILL.md          # PRD generation instructions
+│   ├── architecture/
+│   │   └── SKILL.md          # Architecture planning guide
+│   ├── edge-cases/
+│   │   └── SKILL.md          # Edge case analysis framework
+│   └── story-quality/
+│       └── SKILL.md          # Story validation criteria
+│
+├── phases/                    # Phase scripts
+│   ├── 1-discover.sh         # Discovery interview
+│   ├── 2-generate-prd.sh     # PRD generation
+│   ├── 3-architecture.sh     # Architecture planning
+│   ├── 4-edge-cases.sh       # Edge case analysis
+│   ├── 5-validate.sh         # Story validation
+│   └── 6-build.sh            # Build launcher
+│
+├── tasks/                     # Workflow outputs
+│   ├── interview-notes.md    # Phase 1 output
+│   ├── prd.md                # Phase 2 output (updated in Phase 4)
+│   ├── architecture.md       # Phase 3 output
+│   ├── prd-before-edge-cases.md  # Backup before Phase 4
+│   └── story-quality-report.md   # Phase 5 output
+│
+├── workflow.sh               # Main orchestrator
+├── one-time-setup.sh         # Initial setup
+├── ralph-loop.sh             # Autonomous build loop
+│
+├── CLAUDE.md                 # Agent instructions for building
+├── WORKFLOW.md               # This file
+├── README.md                 # Project overview
+├── AGENTS.md                 # Agent memory (created during build)
+│
+├── prd.json                  # Phase 6 output (input to Ralph loop)
+├── progress.txt              # Build iteration history
+└── .workflow-state           # Current workflow phase (don't edit)
+```
+
+## Best Practices
+
+### Discovery Phase
+
+**Do:**
+- Be specific about features and requirements
+- Identify what's explicitly out of scope
+- Think about your MVP, not your dream product
+- Mention integrations with existing systems
+- Describe your target users concretely
+
+**Don't:**
+- Rush through questions
+- Be vague ("make it good")
+- Skip the "out of scope" section
+- Assume Claude knows your domain
+
+### PRD Phase
+
+**Do:**
+- Ask clarifying questions if anything is unclear
+- Request story splits if they seem too large
+- Ensure every story has clear acceptance criteria
+- Review priorities carefully
+
+**Don't:**
+- Accept vague acceptance criteria
+- Let stories combine multiple features
+- Skip documenting dependencies
+- Forget about error scenarios
+
+### Architecture Phase
+
+**Do:**
+- Share your tech preferences upfront
+- Ask about trade-offs
+- Consider your team's skills
+- Think about hosting costs
+- Plan for testability
+
+**Don't:**
+- Over-engineer for scale you don't need
+- Choose unfamiliar tech without good reason
+- Skip security considerations
+- Forget about deployment
+
+### Edge Case Phase
+
+**Do:**
+- Review every new acceptance criterion
+- Think about your specific domain edge cases
+- Prioritize critical security scenarios
+- Consider the user experience in errors
+
+**Don't:**
+- Skip this phase (it's crucial)
+- Accept every edge case as critical
+- Add edge cases that will never happen
+- Forget about empty states
+
+### Validation Phase
+
+**Do:**
+- Fix all BLOCKING issues before building
+- Consider splitting large stories
+- Ensure dependencies are clear
+- Verify tech stack supports all stories
+
+**Don't:**
+- Ignore BLOCKING issues
+- Rush through validation
+- Skip re-validation after fixes
+- Proceed with circular dependencies
+
+### Build Phase
+
+**Do:**
+- Let Ralph loop run autonomously
+- Review progress.txt after each iteration
+- Check commits to understand changes
+- Run the app periodically to see progress
+
+**Don't:**
+- Interrupt the loop mid-iteration
+- Skip quality checks to "move faster"
+- Ignore failing tests
+- Modify files while Ralph is running
+
+## Troubleshooting
+
+### Workflow Issues
+
+**Problem**: Phase script shows "skill file not found"
+```bash
+# Solution: Run setup
+./one-time-setup.sh
+```
+
+**Problem**: Can't resume workflow
+```bash
+# Check current phase
+cat .workflow-state
+
+# Manually set phase (0-6)
+echo "3" > .workflow-state
+
+# Reset workflow
+rm .workflow-state
+./workflow.sh
+```
+
+**Problem**: Missing expected output file
+```bash
+# Example: Phase 2 complete but no prd.md
+# Solution: Re-run the phase
+./phases/2-generate-prd.sh
+```
+
+### PRD Quality Issues
+
+**Problem**: Stories are too large
+```bash
+# Solution: Split them manually in tasks/prd.md
+# Or ask Claude to split specific stories in Phase 2
+```
+
+**Problem**: Missing acceptance criteria
+```bash
+# Solution: Add them manually or re-run edge case analysis
+./phases/4-edge-cases.sh
+```
+
+**Problem**: Circular dependencies
+```bash
+# Solution: Identify and break the cycle
+# US-A depends on US-B, US-B depends on US-A
+# One must be made independent or create US-Foundation they both depend on
+```
+
+### Build Phase Issues
+
+**Problem**: prd.json validation fails
+```bash
+# Check JSON syntax
+jq . prd.json
+
+# Common issues:
+# - Missing commas
+# - Trailing commas
+# - Unescaped quotes in strings
+```
+
+**Problem**: Ralph loop gets stuck on one story
+```bash
+# Check what's failing
+git log
+cat progress.txt
+
+# Common causes:
+# - Quality checks failing
+# - Acceptance criteria unclear
+# - Missing dependencies (npm packages, etc.)
+```
+
+**Problem**: Tests failing repeatedly
+```bash
+# Manually investigate
+npm test
+
+# Fix issues and update progress.txt with learnings
+# Ralph will use this context in next iteration
+```
+
+## Advanced Usage
+
+### Running Phases Individually
+
+```bash
+# Skip orchestrator, run phases directly
+./phases/1-discover.sh
+./phases/2-generate-prd.sh
+# ... etc
+```
+
+### Jumping to Specific Phase
+
+```bash
+# Via workflow.sh
+./workflow.sh
+# Choose option 2 (Skip to specific phase)
+
+# Or manually
+echo "4" > .workflow-state
+./workflow.sh
+```
+
+### Re-running Phases
+
+Phases can be re-run to refine outputs:
+
+```bash
+# Re-run PRD generation with more context
+./phases/2-generate-prd.sh
+
+# Re-validate after fixing issues
+./phases/5-validate.sh
+```
+
+### Customizing Skills
+
+Skill files in `skills/*/SKILL.md` can be edited to customize:
+- Interview questions
+- PRD structure
+- Architecture frameworks
+- Edge case categories
+- Validation criteria
+
+### Using Without workflow.sh
+
+```bash
+# Manual workflow
+./one-time-setup.sh
+./phases/1-discover.sh
+# (save output to tasks/interview-notes.md)
+./phases/2-generate-prd.sh
+# (save output to tasks/prd.md)
+./phases/3-architecture.sh
+# (save output to tasks/architecture.md)
+./phases/4-edge-cases.sh
+# (update tasks/prd.md)
+./phases/5-validate.sh
+# (save report to tasks/story-quality-report.md)
+./phases/6-build.sh
+# (convert to prd.json and start Ralph)
+```
+
+### Custom Quality Checks
+
+Edit `prd.json` to customize quality checks:
+
+```json
+{
+  "qualityChecks": [
+    "npm run typecheck",
+    "npm run lint",
+    "npm run test",
+    "npm run e2e",          // Add E2E tests
+    "npm run security-scan" // Add security scanning
+  ]
+}
+```
+
+### Integrating with Existing Projects
+
+This workflow works with existing codebases:
+
+1. Run `./one-time-setup.sh` in your existing project
+2. During architecture phase, describe existing tech stack
+3. PRD stories will integrate with existing code
+4. Ralph loop will follow existing patterns (via AGENTS.md files)
+
+## Additional Resources
+
+- **Original Workflow**: https://github.com/rohunj/claude-build-workflow
+- **Ralph Loop Concept**: Based on autonomous iteration patterns
+- **Claude Code**: https://claude.ai/code
+
+## FAQ
+
+**Q: How long does the full workflow take?**
+A: Discovery through validation: 2-4 hours. Build phase: depends on project size (could be hours to days for autonomous building).
+
+**Q: Can I pause and resume?**
+A: Yes! The workflow saves state. Run `./workflow.sh` to resume.
+
+**Q: What if I don't like the generated PRD?**
+A: Edit `tasks/prd.md` directly or re-run Phase 2 with more specific guidance.
+
+**Q: Can I skip phases?**
+A: Technically yes, but not recommended. Each phase builds on the previous.
+
+**Q: Does this work for mobile apps?**
+A: Yes, just specify mobile in discovery phase and choose appropriate tech stack in architecture.
+
+**Q: What if my project is too large?**
+A: Start with MVP scope in discovery. You can always run the workflow again for v2 features.
+
+**Q: Can I add stories mid-build?**
+A: Yes, edit `prd.json` and Ralph will pick them up. Set `passes: false` for new stories.
+
+**Q: What if quality checks keep failing?**
+A: Check progress.txt for errors. You may need to adjust acceptance criteria or fix environment issues manually.
+
+---
+
+**Happy Building!** 🚀
