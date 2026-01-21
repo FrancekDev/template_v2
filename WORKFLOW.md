@@ -937,7 +937,7 @@ The `review-learnings.sh` script helps you review and approve captured learnings
 2. Periodically run `./lib/review-learnings.sh` to review accumulated learnings
 3. Approve valuable insights that should update documentation
 4. Reject learnings that are too specific, temporary, or not useful for future iterations
-5. Run US-006c (when implemented) to apply approved learnings to files
+5. Run `./lib/apply-learnings.sh` to apply approved learnings to skill files (US-006c)
 
 **Output:**
 - Creates `progress.txt.backup` before making changes
@@ -949,6 +949,110 @@ The `review-learnings.sh` script helps you review and approve captured learnings
 - Before applying learnings to documentation (US-006c)
 - When cleaning up progress.txt (US-016)
 - Anytime you want to filter captured insights
+
+### Applying Approved Learnings to Skills
+
+After reviewing and approving learnings, the `apply-learnings.sh` script helps you update SKILL.md and AGENTS.md files with approved knowledge (US-006c):
+
+```bash
+# Apply approved learnings to documentation
+./lib/apply-learnings.sh
+```
+
+**What it does:**
+- Extracts all `[APPROVED]` learnings from progress.txt (not yet marked `[APPLIED]`)
+- Presents each learning interactively with context
+- Suggests appropriate target files based on learning content
+- Creates timestamped backups before modifications
+- Appends learnings to chosen files
+- Marks applied learnings with `[APPLIED]` tag
+- Logs all changes to `logs/apply-learnings.log`
+
+**Interactive workflow:**
+1. Script displays each approved learning with story ID and title
+2. Shows truncated content (first 30 lines) with full details in progress.txt
+3. Suggests target files based on keywords:
+   - Skill-specific learnings → `skills/[skill-name]/SKILL.md`
+   - Architectural patterns → `AGENTS.md`
+   - Directory-specific patterns → `[dir]/AGENTS.md`
+4. Prompts for action:
+   - **(a) Apply** - Apply to a file (specify path or use suggestion)
+   - **(s) Skip** - Skip this learning for now
+   - **(q) Quit** - Save progress and exit
+
+**Application process:**
+1. Choose a target file (or press Enter for default AGENTS.md)
+2. Script creates backup: `.backups/[filename].[timestamp].backup`
+3. If file doesn't exist, prompts to create it with basic structure
+4. Appends learning to the file under "## Learning from [STORY-ID]"
+5. Marks the learning as `[APPLIED]` in progress.txt
+6. Logs the change with timestamp
+
+**Backup and recovery:**
+- All backups saved to `.backups/` directory with timestamps
+- Each modification logged to `logs/apply-learnings.log`
+- Can restore from backups if incorrect application
+- Progress.txt also backed up before marking entries as applied
+
+**File suggestions:**
+The script analyzes learning content for keywords and suggests appropriate files:
+- "claudeception" → `skills/claudeception/SKILL.md`
+- "browser automation", "agent-browser" → `skills/agent-browser/SKILL.md`
+- "compound-engineering" → `skills/compound-engineering/SKILL.md`
+- "architecture", "pattern", "code organization" → `AGENTS.md`
+- "lib/", "helper script" → `lib/AGENTS.md`
+
+**When to apply:**
+- After approving several learnings via review-learnings.sh
+- When you want to consolidate patterns into documentation
+- Periodically to keep skill files synchronized with discoveries
+- Before starting new projects to ensure documentation is current
+
+**Example output:**
+```
+════════════════════════════════════════════════
+          Apply Approved Learnings to Skills
+════════════════════════════════════════════════
+
+Found 3 approved learning(s) to process.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Learning from: [US-002] - Integrate Claudeception Skill
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+**Pattern: Skill Integration**
+- Skills follow structure: skills/[skill-name]/SKILL.md
+- SKILL.md should be comprehensive with examples
+- Test skill loading via Skill tool
+
+Suggested files to update: skills/claudeception/SKILL.md
+
+What would you like to do?
+  (a) Apply to a file
+  (s) Skip this learning
+  (q) Quit and save progress
+
+Your choice: a
+
+Enter file path (or press Enter for AGENTS.md): skills/claudeception/SKILL.md
+Created backup: .backups/SKILL.md.20260121_153045.backup
+✓ Applied learning to skills/claudeception/SKILL.md
+
+════════════════════════════════════════════════
+Summary:
+  Applied:  2
+  Skipped:  1
+
+Backups saved in: .backups/
+Change log: logs/apply-learnings.log
+════════════════════════════════════════════════
+```
+
+**Complete self-updating workflow:**
+1. **Capture** (US-006a) - Learnings recorded to progress.txt after each story
+2. **Review** (US-006b) - Approve/reject learnings via `./lib/review-learnings.sh`
+3. **Apply** (US-006c) - Update skills via `./lib/apply-learnings.sh`
+4. **Compound** - Future iterations benefit from updated documentation
 
 ### Integration with Build Phase
 

@@ -79,6 +79,39 @@ This script:
 - **(s) Skip** - Leave for later review
 - **(q) Quit** - Stop reviewing and save changes
 
+#### Apply Approved Learnings to Skills
+After reviewing and approving learnings, apply them to the appropriate documentation files:
+```bash
+./lib/apply-learnings.sh
+```
+
+This script:
+- Extracts all `[APPROVED]` learnings from progress.txt
+- Interactively presents each learning for application
+- Suggests target files (SKILL.md or AGENTS.md) based on content
+- Creates timestamped backups before modifications
+- Appends learnings to chosen files
+- Marks applied learnings with `[APPLIED]` tag
+- Logs all changes to `logs/apply-learnings.log`
+
+**When to apply:**
+- After approving multiple learnings via review-learnings.sh
+- When you want to update skill documentation with new patterns
+- Periodically to keep documentation synchronized with discoveries
+
+**Application workflow:**
+1. Script shows each approved learning
+2. Suggests relevant files to update
+3. You choose: (a) apply to file, (s) skip, (q) quit
+4. If applying, specify target file or use suggested default
+5. Learning gets appended to the file
+6. Progress.txt entry marked as `[APPLIED]`
+
+**Backup and recovery:**
+- Backups stored in `.backups/` with timestamps
+- Change log in `logs/apply-learnings.log`
+- Can restore from backups if needed
+
 #### Consolidate Patterns
 At the **top** of progress.txt, maintain a "Codebase Patterns" section with general, reusable insights (not story-specific details).
 

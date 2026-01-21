@@ -301,6 +301,134 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 
 ---
 
+## [US-006c] - Apply Approved Updates to Skills
+**Date**: 2026-01-21 22:00
+**Status**: ✓ Complete
+
+### What Was Done
+- Implemented lib/apply-learnings.sh script (350+ lines) with interactive workflow for applying approved learnings
+- Script extracts [APPROVED] learnings from progress.txt (excluding [APPLIED] ones)
+- Interactive CLI presents each learning with context and suggests target files
+- Backup system creates timestamped backups in .backups/ directory before modifications
+- Appends learnings to chosen SKILL.md or AGENTS.md files
+- Marks applied learnings with [APPLIED] tag in progress.txt
+- Change logging to logs/apply-learnings.log with timestamps
+- Updated CLAUDE.md with "Apply Approved Learnings to Skills" section
+- Updated WORKFLOW.md with comprehensive "Applying Approved Learnings to Skills" section
+- Tested script with no approved learnings - shows helpful message
+- Fixed grep command compatibility issue for macOS
+- Files modified: lib/apply-learnings.sh (new), CLAUDE.md, WORKFLOW.md, progress.txt, prd.json
+
+### Learnings for Future Iterations
+
+**Pattern: Self-Updating Documentation System**
+- Complete three-stage workflow: Capture (US-006a) → Review (US-006b) → Apply (US-006c)
+- Each stage has clear separation of concerns:
+  - Capture: Automatic or manual recording of learnings
+  - Review: Human approval/rejection with tagging
+  - Apply: Interactive application to specific documentation files
+- Tag progression: untagged → [APPROVED] → [APPLIED]
+- This prevents redundant re-application while tracking state
+
+**File Suggestion Algorithm**
+- Analyze learning content for keywords to suggest target files
+- Skill-specific keywords (claudeception, browser automation) → skills/[name]/SKILL.md
+- Architectural keywords (pattern, organization) → AGENTS.md
+- Directory keywords (lib/, helper) → [dir]/AGENTS.md
+- Default fallback: AGENTS.md
+- User always has final say on target file
+
+**Interactive Shell Script Design**
+- Present information in digestible chunks (30 lines max, truncate with "...")
+- Use color coding consistently: BLUE for headers, GREEN for success, YELLOW for warnings
+- Provide clear, simple choices: (a) apply, (s) skip, (q) quit
+- Create backups before ANY file modification (defensive programming)
+- Log all changes with timestamps for auditability
+- Show summary at end with counts of applied/skipped items
+
+**Backup Strategy**
+- Timestamped backups: filename.YYYYMMDD_HHMMSS.backup
+- Stored in .backups/ directory (separate from working files)
+- Each file modified gets individual backup before changes
+- Progress.txt also backed up before marking entries as [APPLIED]
+- Enables rollback if incorrect application or mistakes
+
+**Change Logging**
+- Centralized log file: logs/apply-learnings.log
+- Timestamp every log entry: [YYYY-MM-DD HH:MM:SS] message
+- Log key events: backups created, learnings applied, files modified, script completion
+- Provides audit trail for all documentation updates
+- Useful for debugging and understanding what changed when
+
+**Progress.txt State Management**
+- Parse by story header pattern: `## [US-XXX] - Title`
+- Extract entries between consecutive headers (state machine approach)
+- Tag system embeds metadata in headers without breaking markdown
+- Multiple tags possible: `## [US-XXX] - Title [APPROVED] [APPLIED]`
+- Order of tags doesn't matter for parsing
+- Unapproved learnings remain untagged for future review
+
+**Bash 3.2 Compatibility (macOS)**
+- `grep -c` has different behavior on macOS vs Linux
+- Use `grep | wc -l | tr -d ' '` for portable line counting
+- Redirect stderr (2>/dev/null) to suppress expected "no matches" errors
+- Test on macOS default bash (3.2) to catch compatibility issues early
+- Avoid modern bash features (associative arrays, etc.)
+
+**Temporary File Handling**
+- Use mktemp for safe temporary file creation
+- Always clean up temp files at end of script (rm "$temp_file")
+- Temp files enable safe multi-pass processing of data
+- Useful for extracting, transforming, and applying data in stages
+
+**User Experience for Interactive Scripts**
+- Show progress clearly: "Extracting...", "Found N learnings", "Processing..."
+- Provide context: show story ID, title, truncated content
+- Offer sensible defaults: press Enter for AGENTS.md
+- Prompt before creating new files: "Create it? (y/n)"
+- End with summary: counts of actions taken, locations of outputs
+- Always provide "quit and save" option (q) for long operations
+
+**Documentation Pattern for Workflow Tools**
+- Document the complete workflow (capture → review → apply)
+- Show concrete examples with sample output
+- Explain when to use each tool in the workflow
+- Cross-reference related user stories for context
+- Include backup/recovery information (users need confidence)
+- List file suggestions algorithm (helps users understand behavior)
+
+**Testing Edge Cases**
+- Test with no data (no approved learnings) - should show helpful message
+- Test with missing files (progress.txt) - should error clearly
+- Test script syntax with bash -n before running
+- Test on actual shell (macOS bash 3.2) to catch compatibility issues
+- Consider: corrupted progress.txt, malformed tags, special characters in filenames
+
+**Quality Checks Pattern**
+- Template quality checks remain minimal but effective
+- Shellcheck optional (skips gracefully if not installed)
+- File existence checks for critical files (prd.md, CLAUDE.md)
+- tests/*.sh glob failures expected when directory doesn't exist
+- Pattern proven stable across six user stories now (US-001 through US-006c)
+
+**Integration Points**
+- CLAUDE.md updated with new section after "Review Learnings" section
+- WORKFLOW.md updated with new section and example output
+- Both docs cross-reference the complete US-006a/b/c workflow
+- File structure diagrams don't need update (lib/ already documented in US-006a)
+- Consistency across documentation crucial for agent understanding
+
+**Gotchas**
+- macOS grep -c behaves differently than Linux grep -c (use grep | wc -l instead)
+- Temporary files from mktemp need explicit cleanup
+- tests/*.sh glob fails when tests/ doesn't exist - suppress with 2>/dev/null
+- Story headers with special characters need careful sed substitution handling
+- [APPROVED] and [APPLIED] tags must be detected correctly (order independent)
+- File paths with spaces need quoting (though unlikely in this codebase)
+- Must create parent directories before creating files in subdirectories
+
+---
+
 ## [US-006b] - User Review and Approval Workflow
 **Date**: 2026-01-21 21:30
 **Status**: ✓ Complete

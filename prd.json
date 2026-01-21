@@ -130,7 +130,7 @@
       "description": "As a developer, I want approved learnings to automatically update relevant skill files, so that the template improves without manual editing.",
       "priority": "high",
       "complexity": "medium",
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "System identifies which SKILL.md or AGENTS.md files need updates",
         "Applies approved learnings to correct files",
