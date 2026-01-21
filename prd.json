@@ -167,7 +167,7 @@
       "description": "As a developer, I want quality checks automatically configured for my tech stack, so that I don't have to manually set up linting, type checking, and testing.",
       "priority": "high",
       "complexity": "medium",
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "Quality checks in prd.json match selected tech stack",
         "Build phase (phase 6) runs appropriate commands",
