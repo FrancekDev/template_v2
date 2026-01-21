@@ -392,6 +392,9 @@ so that I can securely access the application.
 
 **Output**: `prd.json` + working application
 
+**📖 For complete Ralph loop documentation, see [RALPH.md](RALPH.md)**
+Covers: architecture, failure handling, troubleshooting, examples
+
 **prd.json Format**:
 ```json
 {
@@ -519,7 +522,18 @@ your-project/
 │   └── story-quality-report.md   # Phase 5 output
 │
 ├── lib/                       # Helper scripts
-│   └── capture-learning.sh   # Learning capture helper
+│   ├── capture-learning.sh   # Learning capture helper
+│   ├── review-learnings.sh   # Review and approve learnings
+│   ├── apply-learnings.sh    # Apply approved learnings to skills
+│   └── update-quality-checks.sh  # Configure quality checks per tech stack
+│
+├── docs/                      # Specialized guides
+│   ├── FAQ.md                # Common questions and troubleshooting
+│   └── QUALITY-CHECKS.md     # Quality check configuration guide
+│
+├── examples/                  # Example prd.json files
+│   ├── README.md             # Guide to examples and best practices
+│   └── prd-task-manager.json # Example: Task Manager CLI app
 │
 ├── workflow.sh               # Main orchestrator
 ├── one-time-setup.sh         # Initial setup
@@ -527,6 +541,8 @@ your-project/
 │
 ├── CLAUDE.md                 # Agent instructions for building
 ├── WORKFLOW.md               # This file
+├── RALPH.md                  # Ralph autonomous build loop documentation
+├── CONTRIBUTING.md           # Guide to extending and customizing
 ├── README.md                 # Project overview
 ├── AGENTS.md                 # Agent memory (created during build)
 │

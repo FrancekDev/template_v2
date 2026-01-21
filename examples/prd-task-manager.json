@@ -1,0 +1,283 @@
+{
+  "project": "Task Manager CLI",
+  "version": "1.0",
+  "description": "A command-line task management application built with Node.js and TypeScript",
+  "qualityChecks": [
+    "npm run typecheck",
+    "npm run lint",
+    "npm test"
+  ],
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Setup Project Structure",
+      "description": "Create basic project structure with TypeScript, ESLint, Prettier, and Jest configuration for a Node.js CLI application.",
+      "priority": "high",
+      "complexity": "simple",
+      "passes": false,
+      "acceptanceCriteria": [
+        "package.json created with required dependencies (typescript, @types/node, commander, jest, eslint, prettier)",
+        "tsconfig.json configured for Node.js with strict mode",
+        "ESLint configured with TypeScript parser and recommended rules",
+        "Prettier configured for consistent formatting",
+        "Jest configured for TypeScript with ts-jest",
+        "npm scripts created: typecheck, lint, test, build",
+        "npm run typecheck passes (even with empty src/)",
+        "npm run lint passes (even with empty src/)",
+        "npm test runs successfully (even with no tests yet)",
+        ".gitignore includes node_modules, dist, coverage"
+      ],
+      "dependencies": [],
+      "category": "setup"
+    },
+    {
+      "id": "US-002",
+      "title": "Implement Task Model",
+      "description": "Create Task data model with TypeScript interfaces, types, and validation logic.",
+      "priority": "high",
+      "complexity": "simple",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Task interface defined in src/types/Task.ts with fields: id (string), title (string), description (string), status (TaskStatus), createdAt (Date), updatedAt (Date)",
+        "TaskStatus enum defined with values: TODO, IN_PROGRESS, DONE",
+        "Validation function validateTask(task: unknown): task is Task implemented",
+        "Validation checks: title required and non-empty, status is valid TaskStatus value, dates are valid Date objects",
+        "Unit tests in tests/types/Task.test.ts covering all validation scenarios",
+        "All tests pass",
+        "Typecheck passes",
+        "Lint passes"
+      ],
+      "dependencies": ["US-001"],
+      "category": "core"
+    },
+    {
+      "id": "US-003",
+      "title": "Implement Task Storage",
+      "description": "Create in-memory storage for tasks with CRUD operations using a Map-based data structure.",
+      "priority": "high",
+      "complexity": "medium",
+      "passes": false,
+      "acceptanceCriteria": [
+        "TaskStore class implemented in src/storage/TaskStore.ts",
+        "Methods: createTask(title, description), getTask(id), getAllTasks(), updateTask(id, updates), deleteTask(id)",
+        "Auto-generated task IDs using uuid or similar",
+        "In-memory storage using Map<string, Task>",
+        "Timestamps (createdAt, updatedAt) automatically managed",
+        "Methods throw appropriate errors for invalid operations (e.g., update non-existent task)",
+        "Unit tests in tests/storage/TaskStore.test.ts covering all CRUD operations",
+        "Tests verify error cases",
+        "All tests pass",
+        "Typecheck passes",
+        "Lint passes"
+      ],
+      "dependencies": ["US-002"],
+      "category": "core"
+    },
+    {
+      "id": "US-004",
+      "title": "Create CLI Framework",
+      "description": "Set up CLI framework using commander.js with basic command structure and help text.",
+      "priority": "high",
+      "complexity": "medium",
+      "passes": false,
+      "acceptanceCriteria": [
+        "CLI entry point created in src/cli.ts",
+        "Commander.js integrated with program name, version, description",
+        "Commands defined: add, list, show, update, complete, delete",
+        "Each command has description and usage help",
+        "Global --help shows all available commands",
+        "Individual command help (e.g., task add --help) shows command-specific options",
+        "package.json bin field points to built CLI",
+        "Basic integration test verifies CLI can be invoked",
+        "All tests pass",
+        "Typecheck passes",
+        "Lint passes"
+      ],
+      "dependencies": ["US-001"],
+      "category": "interface"
+    },
+    {
+      "id": "US-005",
+      "title": "Implement 'add' Command",
+      "description": "Implement the 'task add' command to create new tasks with title and optional description.",
+      "priority": "high",
+      "complexity": "simple",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Command: task add <title> [description]",
+        "Creates new task with TODO status",
+        "Displays confirmation with task ID: 'Task created: [ID] Title'",
+        "Integration with TaskStore",
+        "Error handling: title required, descriptive error messages",
+        "Integration tests in tests/cli/add.test.ts",
+        "Tests cover: successful creation, missing title, task displayed correctly",
+        "All tests pass",
+        "Typecheck passes",
+        "Lint passes"
+      ],
+      "dependencies": ["US-003", "US-004"],
+      "category": "feature"
+    },
+    {
+      "id": "US-006",
+      "title": "Implement 'list' Command",
+      "description": "Implement the 'task list' command to display all tasks in a formatted table.",
+      "priority": "high",
+      "complexity": "medium",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Command: task list [--status <status>]",
+        "Displays tasks in table format with columns: ID, Title, Status, Created",
+        "Optional --status filter: --status=todo, --status=in_progress, --status=done",
+        "No filter shows all tasks",
+        "Empty state message: 'No tasks found' when no tasks match",
+        "Integration with TaskStore",
+        "Integration tests in tests/cli/list.test.ts",
+        "Tests cover: list all, filter by status, empty state",
+        "All tests pass",
+        "Typecheck passes",
+        "Lint passes"
+      ],
+      "dependencies": ["US-003", "US-004"],
+      "category": "feature"
+    },
+    {
+      "id": "US-007",
+      "title": "Implement 'complete' Command",
+      "description": "Implement the 'task complete' command to mark tasks as done.",
+      "priority": "medium",
+      "complexity": "simple",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Command: task complete <id>",
+        "Updates task status to DONE",
+        "Updates updatedAt timestamp",
+        "Displays confirmation: 'Task marked as complete: [ID] Title'",
+        "Error handling: task ID required, task not found",
+        "Integration with TaskStore",
+        "Integration tests in tests/cli/complete.test.ts",
+        "Tests cover: successful completion, invalid ID, not found",
+        "All tests pass",
+        "Typecheck passes",
+        "Lint passes"
+      ],
+      "dependencies": ["US-003", "US-004"],
+      "category": "feature"
+    },
+    {
+      "id": "US-008",
+      "title": "Implement 'delete' Command",
+      "description": "Implement the 'task delete' command to remove tasks with confirmation prompt.",
+      "priority": "medium",
+      "complexity": "simple",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Command: task delete <id>",
+        "Prompts for confirmation: 'Delete task [Title]? (y/n)'",
+        "Deletes task on confirmation (y)",
+        "Cancels on rejection (n)",
+        "Displays result: 'Task deleted' or 'Cancelled'",
+        "Error handling: task ID required, task not found",
+        "Integration with TaskStore",
+        "Integration tests in tests/cli/delete.test.ts",
+        "Tests cover: successful deletion, cancelled deletion, invalid ID",
+        "All tests pass",
+        "Typecheck passes",
+        "Lint passes"
+      ],
+      "dependencies": ["US-003", "US-004"],
+      "category": "feature"
+    },
+    {
+      "id": "US-009",
+      "title": "Add File-Based Persistence",
+      "description": "Persist tasks to a JSON file (tasks.json) for storage across CLI sessions.",
+      "priority": "medium",
+      "complexity": "medium",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Tasks saved to tasks.json after each create, update, delete operation",
+        "Tasks loaded from tasks.json on TaskStore initialization",
+        "File location: ~/.task-manager/tasks.json or current directory",
+        "Graceful handling of missing file (creates new empty storage)",
+        "Graceful handling of corrupted file (logs error, starts fresh)",
+        "Date serialization/deserialization handled correctly",
+        "File I/O operations are synchronous (simple implementation)",
+        "Unit tests for persistence logic in tests/storage/FilePersistence.test.ts",
+        "Integration tests verify persistence across CLI invocations",
+        "All tests pass",
+        "Typecheck passes",
+        "Lint passes"
+      ],
+      "dependencies": ["US-003"],
+      "category": "feature"
+    },
+    {
+      "id": "US-010",
+      "title": "Add Task Update Command",
+      "description": "Implement the 'task update' command to modify task title, description, or status.",
+      "priority": "low",
+      "complexity": "medium",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Command: task update <id> [--title <title>] [--description <desc>] [--status <status>]",
+        "Updates specified fields only (partial updates)",
+        "Updates updatedAt timestamp",
+        "Validates status values (todo, in_progress, done)",
+        "Displays updated task details",
+        "Error handling: task ID required, task not found, invalid status",
+        "Integration with TaskStore",
+        "Integration tests in tests/cli/update.test.ts",
+        "Tests cover: update title, description, status, multiple fields, validation errors",
+        "All tests pass",
+        "Typecheck passes",
+        "Lint passes"
+      ],
+      "dependencies": ["US-003", "US-004"],
+      "category": "feature"
+    },
+    {
+      "id": "US-011",
+      "title": "Add Task Search",
+      "description": "Implement searching tasks by keyword in title or description.",
+      "priority": "low",
+      "complexity": "simple",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Command: task search <keyword>",
+        "Searches in both title and description fields (case-insensitive)",
+        "Displays matching tasks in table format (same as list command)",
+        "Empty state: 'No tasks found matching: <keyword>'",
+        "Integration with TaskStore",
+        "Integration tests in tests/cli/search.test.ts",
+        "Tests cover: matches in title, description, both, no matches, case-insensitive",
+        "All tests pass",
+        "Typecheck passes",
+        "Lint passes"
+      ],
+      "dependencies": ["US-003", "US-004"],
+      "category": "feature"
+    },
+    {
+      "id": "US-012",
+      "title": "Create README Documentation",
+      "description": "Write comprehensive README with installation, usage examples, and feature documentation.",
+      "priority": "medium",
+      "complexity": "simple",
+      "passes": false,
+      "acceptanceCriteria": [
+        "README.md includes: project description, features list, installation instructions, usage examples",
+        "All commands documented with examples",
+        "Development setup instructions (npm install, npm run build, npm test)",
+        "Contributing section (if applicable)",
+        "License information",
+        "Screenshots or example output (ASCII)",
+        "Markdown properly formatted",
+        "Links verified",
+        "Typos checked"
+      ],
+      "dependencies": ["US-005", "US-006", "US-007", "US-008"],
+      "category": "documentation"
+    }
+  ]
+}

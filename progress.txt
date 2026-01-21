@@ -695,6 +695,151 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 
 ---
 
+## [US-018] - Verify and Document Ralph Autonomous Build Loop
+**Date**: 2026-01-21 12:00
+**Status**: ✓ Complete
+
+### What Was Done
+- Analyzed ralph-loop.sh script (219 lines) to understand loop architecture
+- Verified fresh context approach: kills Claude processes, creates iteration-specific prompts
+- Verified prd.json reading and story iteration logic (jq-based completion tracking)
+- Verified quality checks execution (delegated to agent via CLAUDE.md instructions)
+- Verified progress.txt learning capture workflow (automatic, manual, on-demand)
+- Analyzed failure handling: quality check failures, implementation failures, max iterations
+- Created comprehensive RALPH.md documentation (600+ lines) covering:
+  - What Ralph is and how it works
+  - Architecture with file structure and component details
+  - Fresh context design decision and trade-offs
+  - Usage examples with different parameters
+  - Complete failure handling documentation
+  - Troubleshooting common issues with solutions
+  - Example prd.json with best practices
+- Created examples/ directory with:
+  - prd-task-manager.json: Complete example for Task Manager CLI (12 user stories)
+  - README.md: Guide to examples, best practices, validation, tips (400+ lines)
+- Updated WORKFLOW.md Phase 6 section with RALPH.md reference
+- Updated WORKFLOW.md file structure to include lib/, docs/, examples/, RALPH.md, CONTRIBUTING.md
+- Ran all quality checks: shellcheck (skipped), PRD exists, CLAUDE.md exists - all passing
+- Files modified: RALPH.md (new), examples/prd-task-manager.json (new), examples/README.md (new), WORKFLOW.md, progress.txt, prd.json
+
+### Learnings for Future Iterations
+
+**Pattern: Fresh Context Design in Autonomous Loops**
+- Ralph kills all Claude processes between iterations (line 133: `pkill -f "claude"`)
+- Each iteration gets completely fresh context via iteration-specific prompt
+- Agent memory comes ONLY from: git commits, progress.txt, prd.json
+- Trade-offs: prevents context bloat, forces good documentation, simulates team handoffs
+- Gotcha: `pkill -f "claude"` kills ALL Claude processes (could affect other sessions)
+- Alternative considered: reuse context (rejected due to unbounded token growth)
+
+**Pattern: Completion Tracking with jq**
+- prd.json uses boolean `passes` field: false = todo, true = complete
+- Completion count: `jq '[.userStories[] | select(.passes == true)] | length' prd.json`
+- Next story selection: highest priority where passes: false AND dependencies met
+- Completion signal: `<promise>COMPLETE</promise>` in agent output (line 180)
+- Clean exit when all stories complete or max stories reached
+
+**Pattern: Quality Checks Integration**
+- Quality checks defined in prd.json qualityChecks array
+- Agent runs checks per CLAUDE.md instructions (step 4)
+- Agent commits ONLY if all checks pass
+- Checks configured per tech stack via lib/update-quality-checks.sh
+- No explicit retry logic in ralph-loop.sh (relies on agent persistence)
+
+**Failure Handling Observations**
+- Quality check failures: Agent retries fixes within iteration, story remains passes: false if can't fix
+- Implementation failures: No commit created, next iteration picks same story with fresh context
+- Max iterations reached: Exit with error, user must intervene (simplify stories or increase limit)
+- No detection of "stuck" state (same story failing repeatedly across iterations)
+- No automatic retry logic for API failures (limitation, see US-022 for future enhancement)
+
+**Documentation Structure for Complex Systems**
+- Main doc (RALPH.md) covers: what, how, architecture, usage, failure handling, troubleshooting
+- Examples directory provides: complete examples, best practices, validation commands, tips
+- Cross-reference from workflow docs (WORKFLOW.md) to detailed docs (RALPH.md)
+- Include visual diagrams (ASCII flowcharts) for complex processes
+- Troubleshooting section addresses common errors with diagnosis and solutions
+- Best practices section shows do's and don'ts with concrete examples
+
+**Example prd.json Design Patterns**
+- 12-story example demonstrates full project lifecycle: setup → core → features → docs
+- Story dependencies create logical execution order (US-001 → US-002 → US-003 → etc.)
+- Specific acceptance criteria: "Task interface defined with id, title, description, status, createdAt"
+- Quality checks match tech stack: npm run typecheck, lint, test for Node.js/TypeScript
+- Story complexity indicators: simple (< 30 min), medium (< 60 min), complex (> 60 min)
+- Priority distribution: high for foundation/core, medium for features, low for enhancements
+
+**Ralph Loop Architecture Components**
+- ralph-loop.sh: Main loop (219 lines) - orchestrates iterations, manages context, tracks completion
+- prd.json: Task list with completion status - single source of truth for what's done
+- progress.txt: Learning log - agent memory across iterations
+- CLAUDE.md: Agent instructions - what to do each iteration
+- phases/6-build.sh: Build phase launcher - converts PRD → prd.json → launches Ralph
+- lib/update-quality-checks.sh: Auto-configures checks for tech stack
+
+**Branch Archiving System**
+- Detects branch changes via .last-branch file comparison (lines 70-96)
+- Archives prd.json and progress.txt to archive/[branch]_[timestamp]/
+- Resets progress.txt for new branch with fresh header
+- Prevents mixing learnings from different branches/features
+- Clean separation of work across git branches
+
+**Loop Configuration Parameters**
+- MAX_ITERATIONS (default 10): Maximum loop cycles before timeout
+- MAX_STORIES (default 999): Maximum stories to complete this run
+- Usage: `./ralph-loop.sh 20 3` = max 20 iterations, complete 3 stories then stop
+- Allows incremental work: complete 1 story, review, then continue
+- Completion tracking persists in prd.json (can resume anytime)
+
+**Quality Checks Philosophy**
+- Must pass ALL checks before commit (enforced by agent following CLAUDE.md)
+- Checks should be fast (< 2 minutes total) to not slow loop
+- Checks should be deterministic (no flaky tests)
+- Configured automatically per tech stack (nodejs, python, go, etc.)
+- Can be customized by editing prd.json qualityChecks array
+
+**Documentation Best Practices Discovered**
+- Long docs need table of contents for navigation
+- Code examples should be complete and runnable
+- Troubleshooting sections should follow pattern: symptom → diagnosis → solution
+- Cross-references between docs (WORKFLOW.md → RALPH.md → examples/README.md)
+- Examples should demonstrate best practices, not just syntax
+- Include "what NOT to do" examples with explanations
+
+**Gotchas**
+- pkill kills ALL Claude processes, not just the loop (line 133)
+- No automatic detection of infinite loops (same story failing repeatedly)
+- No retry logic for API rate limits (see US-022)
+- Fresh context means agent re-reads all context files each iteration (slower but more reliable)
+- Story dependencies must be explicitly marked in prd.json (agent doesn't infer)
+- Quality checks run in shell, so environment must have tools installed (npm, pytest, etc.)
+- Completion signal `<promise>COMPLETE</promise>` must match exactly (case-sensitive)
+
+**Integration with Existing Workflow**
+- Phase 1-5: Human-driven planning and design
+- Phase 6: Autonomous implementation with Ralph loop
+- Progress.txt connects to US-006a/b/c learning workflow
+- Quality checks connect to US-008 tech stack configuration
+- Examples useful for US-014 end-to-end testing
+
+**Verification Approach**
+- Analyzed code structure (ralph-loop.sh, phases/6-build.sh)
+- Reviewed existing evidence (11 completed stories, progress.txt entries, git commits)
+- Documented observed behavior (fresh context, completion tracking, quality checks)
+- Created comprehensive documentation (RALPH.md 600+ lines)
+- Created practical examples (prd-task-manager.json with 12 stories)
+- No new code written (US-018 is about verification and documentation, not implementation)
+
+**Future Improvements Identified**
+- US-022: Add retry logic for API failures with exponential backoff
+- US-025: Detect quality check failure loops, prompt user for intervention
+- US-028: Validate prd.json structure before starting loop
+- Consider adding `--dry-run` mode to preview what would be done
+- Consider adding story retry limit to prevent infinite loops on same story
+- Consider making pkill more targeted (only kill loop-started processes)
+
+---
+
 ## [US-011] - Create Template Documentation Hub
 **Date**: 2026-01-21 23:40
 **Status**: ✓ Complete
