@@ -125,6 +125,34 @@ else
     exit 1
 fi
 
+# Offer to update quality checks based on tech stack
+echo ""
+if [ -f "$PROJECT_ROOT/.template-config" ]; then
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "Quality Check Configuration"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo ""
+    echo "Would you like to update quality checks based on your tech stack?"
+    echo "This will set appropriate checks (typecheck, lint, test) for your"
+    echo "selected technology."
+    echo ""
+    read -p "Update quality checks? (y/n): " -r
+    echo ""
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        "$PROJECT_ROOT/lib/update-quality-checks.sh"
+    else
+        echo "Skipping quality check update."
+        echo "You can run ./lib/update-quality-checks.sh manually later."
+    fi
+    echo ""
+else
+    echo ""
+    echo "⚠️  No tech stack configured (.template-config not found)"
+    echo "   Quality checks will use default values from prd.json"
+    echo "   Run ./workflow.sh to configure your tech stack"
+    echo ""
+fi
+
 # Show summary
 TOTAL_STORIES=$(jq '.userStories | length' "$OUTPUT_FILE")
 echo ""

@@ -30,6 +30,13 @@ npm run lint
 npm test
 ```
 
+**Quality checks are automatically configured** based on your selected tech stack (from `.template-config`). The checks match your technology (Node.js, Python, React, etc.).
+
+**To update quality checks manually:**
+```bash
+./lib/update-quality-checks.sh
+```
+
 **Do not commit if any checks fail.** Fix issues until all checks pass.
 
 ### 5. Update Documentation

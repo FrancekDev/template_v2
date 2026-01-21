@@ -591,3 +591,107 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 
 ---
 
+## [US-008] - Configure Quality Checks Based on Tech Stack
+**Date**: 2026-01-21 22:32
+**Status**: ✓ Complete
+
+### What Was Done
+- Created lib/update-quality-checks.sh script to update prd.json quality checks based on tech stack
+- Script reads tech stack from .template-config and updates prd.json qualityChecks array using jq
+- Integrated into phases/6-build.sh to offer quality check update after prd.json validation
+- Creates timestamped backup before modifying prd.json
+- Updated CLAUDE.md to document automatic quality check configuration
+- Created comprehensive docs/QUALITY-CHECKS.md documentation
+- Tested script successfully with nodejs tech stack
+- Files modified: lib/update-quality-checks.sh (new), phases/6-build.sh, CLAUDE.md, docs/QUALITY-CHECKS.md (new)
+
+### Learnings for Future Iterations
+
+**Pattern: Tech Stack to Quality Checks Mapping**
+- Reused get_quality_checks() function logic from workflow.sh (DRY principle)
+- Quality checks returned as JSON array string for easy jq integration
+- Each tech stack has sensible defaults that cover type checking, linting, testing
+- Documentation projects have minimal checks (file existence)
+- Research projects have no-op checks (always pass)
+- Agnostic projects allow manual configuration
+
+**Integration with Build Phase**
+- phases/6-build.sh now offers quality check update after prd.json creation
+- Checks if .template-config exists before offering update
+- User can skip if they want manual configuration
+- Falls back gracefully if tech stack not configured
+
+**Script Design for prd.json Modification**
+- Always create timestamped backup before modifying: prd.json.backup.YYYYMMDD_HHMMSS
+- Use jq with --argjson to pass JSON array: `jq --argjson checks "$checks" '.qualityChecks = $checks'`
+- Write to temp file first, then move to target (atomic operation)
+- Validate prerequisites: config file exists, prd.json exists, jq installed
+- Clear error messages guide user to fix issues
+
+**Quality Check Command Patterns**
+- Node.js/React: npm run [command] (assumes package.json scripts)
+- Python: python -m [tool] . (portable across environments)
+- Go: go [command] ./... (all packages recursively)
+- Shell: bash -c "command" (for inline checks, escaping needed)
+- Always provide exit codes: 0 for pass, non-zero for fail
+
+**JSON Escaping in Bash**
+- Nested quotes require careful escaping: echo '["bash -c \"echo \\\"text\\\"\""]'
+- Single quotes for outer string prevent variable expansion
+- Backslash escaping for inner quotes: \" for JSON quotes, \\\" for bash command quotes
+- Test JSON validity with jq before writing to file
+
+**Documentation Structure**
+- Created docs/ directory for comprehensive guides
+- QUALITY-CHECKS.md covers: how it works, all tech stacks, manual config, troubleshooting
+- Included practical examples: switching stacks, custom checks, CI/CD integration
+- Each tech stack section shows: JSON structure, requirements
+- Troubleshooting section addresses common errors
+
+**Testing Strategy**
+- Created temporary .template-config for testing
+- Ran script, verified prd.json updated correctly
+- Restored original files after test (cleanup)
+- Validated both success path and file restoration
+
+**Bash Script Quality Patterns**
+- chmod +x immediately after creating script
+- bash -n for syntax validation before running
+- set -e at top to fail fast on errors
+- Color-coded output improves UX (GREEN for success, RED for error, YELLOW for warning, BLUE for info)
+- Always cleanup temp files
+
+**Integration Points**
+- lib/update-quality-checks.sh can be run standalone: ./lib/update-quality-checks.sh
+- Integrated into Phase 6 workflow (automatic during build setup)
+- Referenced in CLAUDE.md for agent awareness
+- Can be called when tech stack changes
+
+**Backup Strategy**
+- Timestamped backups prevent overwrites: prd.json.backup.20260121_223156
+- Keeps all backups for recovery (could add cleanup later)
+- Backup before ANY modification to prd.json
+- User can restore manually if needed: mv prd.json.backup.XXX prd.json
+
+**Prerequisites Validation**
+- Check .template-config exists (error with clear message to run workflow.sh)
+- Check prd.json exists (error with message to run phase 6 first)
+- Check jq installed (error with install command)
+- Fail early with actionable error messages
+
+**Gotchas**
+- JSON array escaping in bash is complex - use heredoc for complex JSON if needed
+- jq --argjson requires valid JSON string (validate before passing)
+- mktemp creates files in /tmp which may not persist across reboots
+- prd.json must exist before update-quality-checks.sh runs
+- .template-config must exist (tech stack must be selected first)
+- Backup files accumulate over time (consider adding cleanup mechanism in US-016)
+
+**Future Enhancements**
+- Could add --dry-run flag to preview changes without modifying
+- Could add --tech-stack flag to override .template-config
+- Could merge with existing checks rather than replacing
+- Could validate quality check commands actually work (run them)
+
+---
+
