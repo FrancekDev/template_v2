@@ -113,7 +113,7 @@
       "description": "As a developer, I want to review and approve learnings before they update skills, so that bad insights don't persist in my template.",
       "priority": "high",
       "complexity": "simple",
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "Script/command to review pending learnings (e.g., ./review-learnings.sh)",
         "Shows diff of proposed changes to SKILL.md or AGENTS.md files",

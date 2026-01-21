@@ -300,3 +300,73 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - Always check if progress.txt exists before appending, create with proper structure if missing
 
 ---
+
+## [US-006b] - User Review and Approval Workflow
+**Date**: 2026-01-21 21:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Implemented lib/review-learnings.sh script (350+ lines) with interactive review workflow
+- Script parses progress.txt to extract learning entries without [APPROVED] or [REJECTED] tags
+- Interactive CLI with color-coded output: approve (a), reject (r), skip (s), quit (q)
+- Marks approved learnings with [APPROVED] tag in story header
+- Marks rejected learnings with [REJECTED: reason] tag with optional reason
+- Creates backup (progress.txt.backup) before modifications
+- Shows review summary: count of approved, rejected, skipped learnings
+- Updated CLAUDE.md with "Review Learnings (Optional)" section explaining when and how to review
+- Updated WORKFLOW.md section "Reviewing and Approving Learnings" with detailed documentation
+- Bash 3.2 compatible (macOS default shell)
+- Files modified: lib/review-learnings.sh (new), CLAUDE.md, WORKFLOW.md, prd.json
+
+### Learnings for Future Iterations
+
+**Pattern: Review Workflow Implementation**
+- Review workflows should provide clear, actionable choices (approve/reject/skip/quit)
+- Always create backups before modifying important files (progress.txt.backup)
+- Parse by looking for learning entry headers: lines starting with "## [US-"
+- Check for existing tags to avoid re-reviewing already processed learnings
+- Use temporary files for safely updating content, then move into place
+- Show summary at end: number of items processed by category
+
+**Shell Scripting for Interactive Workflows**
+- Use `read -r` for user input to avoid backslash interpretation
+- Color codes improve UX: BLUE for prompts, GREEN for success, RED for rejection, YELLOW for warnings
+- Case statements handle user choices cleanly: a|A for case-insensitive matching
+- Process data in chunks: extract entries, iterate over them, apply changes
+- sed -i.bak for in-place editing with backup (works on both Linux and macOS)
+- Use mktemp for temporary files to avoid conflicts
+
+**Progress.txt Tagging System**
+- Tags are appended to story header: `## [US-XXX] - Title [APPROVED]`
+- Rejected tags can include reason: `[REJECTED: too specific]`
+- This approach keeps the file human-readable while adding metadata
+- Future US-006c can parse these tags to identify approved learnings for application
+- Unapproved learnings remain untagged for future review
+
+**Documentation Strategy for Review Workflows**
+- Document WHEN to use the tool (after multiple stories, before applying learnings)
+- Document WHAT each option does (approve, reject, skip, quit)
+- Document WHERE changes are saved (progress.txt with backup)
+- Document WHAT HAPPENS NEXT (US-006c will apply approved learnings)
+- Cross-reference related user stories for context
+
+**Quality Checks Pattern Remains Stable**
+- Shellcheck (optional), PRD exists, CLAUDE.md exists continue to pass
+- This is the 5th story using these checks - pattern is proven reliable
+- tests/*.sh glob failures are expected when tests/ doesn't exist - no issue
+
+**Integration with Self-Updating Workflow**
+- US-006a captures learnings → US-006b reviews/approves learnings → US-006c applies approved learnings
+- This three-step workflow ensures quality control in the self-updating system
+- User has control over what gets applied to documentation
+- Bad insights can be rejected and marked for reference
+
+**Gotchas**
+- sed behavior differs slightly between macOS and Linux (-i flag requires different syntax)
+- Using sed -i.bak works on both platforms consistently
+- Parsing multi-line entries requires state tracking (in_entry flag, accumulating content)
+- Story headers might contain special characters that need escaping for sed substitution
+- Shell variables in subshells (pipes) don't persist to parent shell - used temp files for counter workaround
+- Progress.txt format must be consistent for parsing to work reliably
+
+---
