@@ -458,8 +458,10 @@ your-project/
 │   │   └── SKILL.md          # Edge case analysis framework
 │   ├── story-quality/
 │   │   └── SKILL.md          # Story validation criteria
-│   └── claudeception/
-│       └── SKILL.md          # Continuous learning system
+│   ├── claudeception/
+│   │   └── SKILL.md          # Continuous learning system
+│   └── agent-browser/
+│       └── SKILL.md          # Browser automation capabilities
 │
 ├── phases/                    # Phase scripts
 │   ├── 1-discover.sh         # Discovery interview
@@ -945,6 +947,264 @@ This creates a virtuous cycle where each project improves the template.
 - **US-016** - Progress consolidation tool
 
 For detailed Claudeception documentation, see: `skills/claudeception/SKILL.md`
+
+## Agent-Browser: Browser Automation
+
+### Overview
+
+Agent-Browser provides browser automation capabilities, allowing Claude Code to control a web browser, test UI functionality, extract information from web pages, and verify user flows—all through natural language instructions.
+
+### Why Browser Automation?
+
+Modern web development requires testing user interfaces, forms, navigation flows, and interactive features. Traditional browser automation tools (Playwright, Selenium) require writing test scripts. Agent-Browser skills let you describe what to test in plain English, and Claude handles the automation.
+
+### Available Implementations
+
+Two main browser automation skills are available:
+
+**1. Dev-Browser (by SawyerHood)**
+- Persistent browser state across interactions
+- LLM-friendly DOM snapshots
+- Optional Chrome extension
+- ~4 minutes per task, $0.88 cost
+
+**2. Agent-Browse (by Browserbase)**
+- Powered by Stagehand AI framework
+- Natural language instructions
+- Context-efficient
+- Seamless Claude Code integration
+
+### Installation
+
+**Dev-Browser:**
+```bash
+/plugin marketplace add sawyerhood/dev-browser
+/plugin install dev-browser@sawyerhood/dev-browser
+```
+
+**Agent-Browse:**
+```bash
+/plugin marketplace add browserbase/agent-browse
+/plugin install agent-browse@browserbase
+export ANTHROPIC_API_KEY="your-api-key"
+```
+
+Both require Chrome browser installed. Restart Claude Code after installation.
+
+### When to Use
+
+Use Agent-Browser when you need to:
+
+**Frontend Testing:**
+- "Test the signup flow on localhost:3000"
+- "Verify the dark mode toggle works"
+- "Check if form validation displays correctly"
+
+**Debugging UI Issues:**
+- "Go to the dashboard and figure out why the save button isn't working"
+- "Reproduce the bug where the modal doesn't close"
+- "Check console errors on the checkout page"
+
+**Web Scraping & Information Extraction:**
+- "Go to Hacker News, get top post comments, and summarize"
+- "Extract all product names and prices from example.com/products"
+- "Check the latest release notes on the project's GitHub"
+
+**User Flow Testing:**
+- "Complete the checkout process and verify confirmation email"
+- "Test login flow with invalid credentials and check error messages"
+- "Verify the multi-step form saves progress correctly"
+
+### Usage Examples
+
+#### Example 1: Testing During Development
+
+```bash
+# After implementing US-007 (user registration)
+# In Claude Code:
+```
+
+**User**: "Test the registration form at localhost:3000/signup with valid and invalid inputs"
+
+**Claude will**:
+1. Navigate to the signup page
+2. Test with valid email/password
+3. Test with invalid formats
+4. Check validation messages
+5. Verify form submission
+6. Report results
+
+#### Example 2: Debugging a Bug
+
+**User**: "The Export Data button on localhost:3000/dashboard isn't working. Figure out why."
+
+**Claude will**:
+1. Navigate to dashboard
+2. Locate Export Data button
+3. Inspect button properties and handlers
+4. Click and observe behavior
+5. Check console errors
+6. Diagnose and suggest fixes
+
+#### Example 3: Verification Before Commit
+
+**User**: "Before I commit, verify that all user stories marked complete actually work on localhost:3000"
+
+**Claude will**:
+1. Read prd.json for completed stories
+2. Test each story's acceptance criteria
+3. Report any failures
+4. Suggest fixes if needed
+
+### Integration with Build Phase
+
+**During story implementation:**
+```markdown
+1. Implement feature
+2. Use agent-browser to test manually: "Test feature X on localhost:3000"
+3. Fix any issues found
+4. Run quality checks
+5. Commit
+```
+
+**In quality checks:**
+```json
+{
+  "qualityChecks": [
+    "npm run typecheck",
+    "npm run lint",
+    "npm test",
+    "claude-test-browser localhost:3000"
+  ]
+}
+```
+
+**In progress.txt:**
+```markdown
+## [US-012] - Shopping Cart Feature
+
+### What Was Done
+- Implemented add to cart functionality
+- Tested with agent-browser across different scenarios
+
+### Learnings for Future Iterations
+- Shopping cart state persists across page refreshes
+- Cart icon updates immediately on add (tested with browser automation)
+- Edge case: Adding same item twice increments quantity (verified visually)
+```
+
+### Best Practices
+
+**1. Be Specific with URLs:**
+```
+✅ "Test localhost:3000/login"
+❌ "Test the login page"
+```
+
+**2. Test Incrementally:**
+```
+✅ "Test the form validation first, then submission"
+❌ "Test everything on the page"
+```
+
+**3. Verify After Changes:**
+```
+# After fixing a bug
+"Verify the fix works on localhost:3000/problematic-page"
+```
+
+**4. Document Findings:**
+```
+"Test the checkout flow and save results to test-results.md"
+```
+
+**5. Use with Quality Checks:**
+```
+# Before committing
+"Run browser tests to ensure no regressions"
+```
+
+### Common Use Cases in This Template
+
+**Phase 6 (Build) - Story Verification:**
+- After implementing a story, use agent-browser to verify acceptance criteria
+- Test user flows visually before marking complete
+- Catch UI bugs that unit tests miss
+
+**Frontend User Stories:**
+- Any story involving UI, forms, navigation, or user interaction
+- Stories with acceptance criteria like "user can click X and see Y"
+- Visual design verification (colors, layouts, responsiveness)
+
+**Bug Reproduction:**
+- When progress.txt mentions UI bugs, use agent-browser to reproduce
+- Capture screenshots or error messages
+- Verify fixes work visually
+
+### Troubleshooting
+
+**Browser doesn't launch:**
+```bash
+# Check Chrome installation
+which google-chrome || which chrome
+
+# Check plugin installation
+/plugin list
+
+# Restart Claude Code
+```
+
+**Elements not found:**
+- Page may not be fully loaded (wait longer)
+- Element may be in iframe or shadow DOM
+- Use more specific descriptions
+
+**Timeouts:**
+- Slow network or heavy JavaScript apps
+- Split complex interactions into smaller steps
+- Increase timeout if configurable
+
+**API Key Errors (agent-browse):**
+```bash
+# Verify API key
+echo $ANTHROPIC_API_KEY
+
+# Set if missing
+export ANTHROPIC_API_KEY="your-key"
+```
+
+### Advanced Features
+
+**Persistent Sessions (dev-browser):**
+```
+1. "Log into localhost:3000" (session starts)
+2. "Go to settings" (still logged in)
+3. "Change theme" (same session)
+```
+
+**Structured Data Extraction:**
+```
+"Extract all products as JSON: {name, price, inStock}"
+```
+
+**Multi-Step Workflows:**
+```
+"Test complete checkout: add 3 items, enter shipping, submit, verify confirmation"
+```
+
+### Resources
+
+- Dev-Browser: https://github.com/SawyerHood/dev-browser
+- Agent-Browse: https://github.com/browserbase/agent-browse
+- Claude Code Skills: https://code.claude.com/docs/en/skills
+- Full documentation: `skills/agent-browser/SKILL.md`
+
+### Related User Stories
+
+- **US-003** - Integrate Agent-Browser Skill (foundational)
+- **US-014** - End-to-end test project
+- **US-019** - Skill testing framework
+- **US-027** - Handle missing dependencies
 
 ## Additional Resources
 

@@ -56,3 +56,68 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - None encountered - integration was straightforward following existing skill patterns
 
 ---
+
+## [US-003] - Integrate Agent-Browser Skill
+**Date**: 2026-01-21 19:45
+**Status**: ✓ Complete
+
+### What Was Done
+- Created skills/agent-browser/ directory structure
+- Wrote comprehensive SKILL.md documentation for agent-browser (200+ lines)
+- Documented two browser automation implementations: Dev-Browser and Agent-Browse
+- Updated WORKFLOW.md with Agent-Browser section including usage guide, examples, and integration details
+- Updated file structure diagram in WORKFLOW.md to include agent-browser skill
+- Researched browser automation capabilities and best practices
+- Files modified: skills/agent-browser/SKILL.md (new), WORKFLOW.md
+- Quality checks: all passing (shellcheck skipped, PRD exists, CLAUDE.md exists)
+
+### Learnings for Future Iterations
+
+**Pattern: Browser Automation Skills**
+- Two main browser automation approaches available for Claude Code:
+  - Dev-Browser: Persistent sessions, LLM-friendly DOM snapshots, Chrome extension support
+  - Agent-Browse: Natural language, context-efficient, Stagehand framework
+- Both require Chrome browser installed as a dependency
+- Installation via Claude Code plugin marketplace: `/plugin marketplace add` then `/plugin install`
+- Both use natural language instructions rather than code-based test scripts
+
+**Documentation Approach**
+- When multiple implementations exist, document both with clear differentiators
+- Include "Available Implementations" section to help users choose
+- Best practices section should be practical: specific URLs, incremental testing, verification after changes
+- Integration examples show how to use skills within the build phase workflow
+- Include troubleshooting section for common setup issues
+
+**Skill Integration Workflow**
+- Research phase crucial: used WebSearch and WebFetch to understand capabilities
+- Found official documentation, GitHub repositories, and practical examples
+- Documentation should explain: what it is, why use it, when to use it, how to use it
+- Cross-reference related user stories (US-014, US-019, US-027)
+- Include resources section with GitHub links and official docs
+
+**Quality Checks**
+- Template quality checks remain consistent: shellcheck (optional), PRD exists, CLAUDE.md exists
+- All checks passed without issues
+- Quality check pattern is stable and reliable for skill integration stories
+
+**Browser Automation Use Cases**
+- Frontend testing: verify UI, forms, validation, user flows
+- Debugging: reproduce bugs, inspect elements, check console errors
+- Web scraping: extract structured data from pages
+- E2E testing: complete user journeys from start to finish
+- Integration with Phase 6 build: test stories after implementation before commit
+
+**Dependencies to Document**
+- Chrome browser requirement explicit in SKILL.md
+- API keys needed for Agent-Browse (Browserbase)
+- Node.js v18+ for Dev-Browser
+- Optional Chrome extension for enhanced control
+
+**Gotchas**
+- Both implementations require Chrome specifically (not just any browser)
+- API key setup needed for Agent-Browse but not Dev-Browser
+- Persistent sessions in Dev-Browser are a key differentiator
+- Must restart Claude Code after plugin installation
+- Element detection may fail if page not fully loaded (document this in troubleshooting)
+
+---
