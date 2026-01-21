@@ -128,13 +128,34 @@ main() {
         # Create temporary file for output
         output_file=$(mktemp)
 
-        # Run Claude Code with the prompt
+        # Kill any existing Claude processes to ensure completely fresh context
+        log_info "Ensuring fresh context for iteration $iteration"
+        pkill -f "claude" 2>/dev/null || true
+        sleep 1
+
+        # Create iteration-specific prompt that emphasizes fresh context
+        iteration_prompt=$(mktemp)
+
+        cat > "$iteration_prompt" <<EOF
+# Iteration $iteration - FRESH CONTEXT
+
+**IMPORTANT:** You are starting a NEW iteration with COMPLETELY FRESH CONTEXT.
+You do NOT remember anything from previous iterations in this loop.
+
+Your ONLY memory comes from:
+- **Git commits** - Previous story implementations
+- **progress.txt** - Learnings and patterns discovered
+- **prd.json** - Task completion status
+
+---
+
+EOF
+
+        # Append the main prompt
         if [ -f "$PROMPT_FILE" ]; then
-            log_info "Running Claude Code with prompt from $PROMPT_FILE"
-            claude "$PROMPT_FILE" 2>&1 | tee "$output_file"
+            cat "$PROMPT_FILE" >> "$iteration_prompt"
         else
-            log_info "Running Claude Code with default workflow"
-            cat > /tmp/ralph_prompt.md <<'EOF'
+            cat >> "$iteration_prompt" <<'EOF'
 Read prd.json and progress.txt. Pick the highest priority user story where passes: false.
 
 Implement that single story. Run all quality checks (typecheck, lint, test).
@@ -147,9 +168,13 @@ If checks pass:
 
 If ALL stories have passes: true, respond with: <promise>COMPLETE</promise>
 EOF
-            claude /tmp/ralph_prompt.md 2>&1 | tee "$output_file"
-            rm /tmp/ralph_prompt.md
         fi
+
+        log_info "Running Claude Code with fresh context"
+        claude "$iteration_prompt" 2>&1 | tee "$output_file"
+
+        # Cleanup iteration prompt
+        rm -f "$iteration_prompt"
 
         # Check if completion signal was found
         if grep -q "<promise>COMPLETE</promise>" "$output_file"; then
