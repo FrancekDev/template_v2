@@ -51,6 +51,10 @@ Append a new entry with:
 - Useful context (e.g., "Database connection pool is initialized in db.ts")
 ```
 
+**Helper Tool**: You can use `./lib/capture-learning.sh` to help format and append entries to progress.txt with proper structure. Or you can directly edit progress.txt yourself following the format above.
+
+**On-Demand Capture**: Learnings can also be captured on-demand using the `/claudeception` skill or by running `./lib/capture-learning.sh` manually at any time during development.
+
 #### Consolidate Patterns
 At the **top** of progress.txt, maintain a "Codebase Patterns" section with general, reusable insights (not story-specific details).
 

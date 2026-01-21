@@ -431,6 +431,44 @@ Loop:
   8. If all stories pass → COMPLETE
 ```
 
+**Learning Capture (Step 6 Detail)**:
+
+After each story completion, learnings are automatically captured to `progress.txt`:
+
+```markdown
+## [US-001] - Story Title
+**Date**: 2026-01-21 14:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Bullet points of implementation details
+- Files modified: src/foo.ts, tests/foo.test.ts
+
+### Learnings for Future Iterations
+- Patterns discovered (e.g., "API calls use axios with retry logic")
+- Gotchas encountered (e.g., "State updates require wrapping in useCallback")
+- Useful context (e.g., "Database connection pool is initialized in db.ts")
+```
+
+**What Gets Captured:**
+- **Story ID and Title**: Which user story was completed
+- **Date/Time**: When the work was done
+- **Implementation Details**: Files changed, features added, tests written
+- **Patterns Discovered**: Reusable code patterns, architectural decisions
+- **Gotchas Encountered**: Edge cases, common mistakes, platform quirks
+- **Useful Context**: Information that helps future iterations
+
+**Capture Methods:**
+1. **Automatic** - Agent follows CLAUDE.md instructions after each story
+2. **Manual Helper** - Run `./lib/capture-learning.sh` for guided entry
+3. **On-Demand** - Use `/claudeception` skill to extract learnings from session
+
+**Why This Matters:**
+- Each iteration learns from previous iterations via `progress.txt`
+- Prevents repeating mistakes or rediscovering solutions
+- Builds compound knowledge over time
+- Creates a record of architectural decisions and rationale
+
 **Monitoring Build Progress**:
 ```bash
 # Watch git commits
@@ -479,6 +517,9 @@ your-project/
 │   ├── architecture.md       # Phase 3 output
 │   ├── prd-before-edge-cases.md  # Backup before Phase 4
 │   └── story-quality-report.md   # Phase 5 output
+│
+├── lib/                       # Helper scripts
+│   └── capture-learning.sh   # Learning capture helper
 │
 ├── workflow.sh               # Main orchestrator
 ├── one-time-setup.sh         # Initial setup

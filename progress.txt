@@ -226,3 +226,77 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - This pattern is proven and should be reused for future skill integrations
 
 ---
+
+## [US-006a] - Capture Learnings in progress.txt
+**Date**: 2026-01-21 18:42
+**Status**: ✓ Complete
+
+### What Was Done
+- Created lib/ directory for helper scripts
+- Implemented lib/capture-learning.sh script (150+ lines) with:
+  - Interactive prompts for story ID, title, what was done, learnings
+  - Automatic date/time formatting
+  - Consistent structure matching CLAUDE.md format
+  - Color-coded output for better UX
+  - Validation of required fields
+  - Automatic progress.txt creation if missing
+- Updated CLAUDE.md to reference helper script in documentation update section
+- Added "On-Demand Capture" note explaining three capture methods
+- Enhanced WORKFLOW.md Phase 6 section with:
+  - Detailed "Learning Capture" subsection
+  - What gets captured (story ID, date/time, implementation details, patterns, gotchas)
+  - Three capture methods (automatic via agent, manual helper script, on-demand via Claudeception)
+  - "Why This Matters" explanation
+- Updated WORKFLOW.md file structure diagram to include lib/ directory
+- Verified script syntax with bash -n
+- Confirmed script is executable (chmod +x)
+- Ran all quality checks: shellcheck (skipped as expected), PRD exists, CLAUDE.md exists
+- Files modified: lib/capture-learning.sh (new), CLAUDE.md, WORKFLOW.md, progress.txt
+
+### Learnings for Future Iterations
+
+**Pattern: Helper Script Design**
+- Helper scripts in lib/ should be Bash 3.2 compatible for macOS default shell
+- Use color-coded output (BLUE for prompts, GREEN for success, YELLOW for warnings) to improve UX
+- Always validate required fields before processing
+- Provide example output format to guide users
+- Use mktemp for temporary files to avoid conflicts
+- Make scripts executable immediately after creation (chmod +x)
+
+**Documentation Pattern for Automated Processes**
+- Document three levels: what (conceptual), how (practical), why (rationale)
+- Show concrete examples of output format
+- Explain multiple ways to trigger the same functionality (automatic, manual, on-demand)
+- Cross-reference related user stories (US-002 Claudeception dependency, US-006b/006c future workflow)
+- Update file structure diagrams when adding new directories
+
+**Learning Capture Philosophy**
+- Progress.txt serves as agent memory across iterations
+- Format consistency is critical for agent to parse and learn from previous work
+- Three capture methods provide flexibility:
+  1. Automatic: Agent follows CLAUDE.md instructions after each story (default)
+  2. Manual helper: ./lib/capture-learning.sh for structured input
+  3. On-demand: /claudeception skill for extracting insights from sessions
+- "What Was Done" focuses on concrete implementation details
+- "Learnings for Future Iterations" focuses on reusable knowledge, patterns, gotchas
+
+**Quality Checks Pattern**
+- Template quality checks are minimal but effective: shellcheck (optional), PRD exists, CLAUDE.md exists
+- bash -n is useful for syntax validation before running scripts
+- Shellcheck not being installed is acceptable (falls back gracefully)
+- tests/ directory doesn't exist yet, causing "no matches found" - expected behavior
+
+**Integration with Existing Workflow**
+- CLAUDE.md already had the right structure in step 5 "Update Documentation"
+- Enhancement was additive: added helper tool reference and on-demand capture note
+- WORKFLOW.md Claudeception section (lines 758-952) already documented learning concepts
+- Phase 6 section needed detail on what "update docs" means in the Ralph loop
+- This story bridges conceptual documentation (Claudeception) with practical implementation (helper script)
+
+**Gotchas**
+- tests/*.sh glob pattern in quality checks fails when tests/ directory doesn't exist - this is fine
+- Helper script uses `cat` to read multi-line input (Ctrl+D to finish) - need to document this clearly
+- Bash 3.2 doesn't support associative arrays, so use simpler patterns
+- Always check if progress.txt exists before appending, create with proper structure if missing
+
+---
