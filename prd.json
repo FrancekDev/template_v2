@@ -28,7 +28,7 @@
       "description": "As a developer, I want the Claudeception skill integrated into my template, so that the system can automatically learn from each project and improve its skills over time.",
       "priority": "high",
       "complexity": "medium",
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "Claudeception skill cloned/copied into skills/claudeception/",
         "SKILL.md file properly formatted and accessible",
@@ -45,7 +45,7 @@
       "description": "As a developer, I want browser automation capabilities in my template, so that I can build and test web applications with automated browser interactions.",
       "priority": "high",
       "complexity": "medium",
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "Agent-browser skill integrated into skills/agent-browser/",
         "SKILL.md file properly formatted",
