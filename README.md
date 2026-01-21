@@ -15,6 +15,15 @@ This project provides a **full workflow** from product idea to working applicati
 5. **Story Validation** - Ensure stories are ready for autonomous building
 6. **Autonomous Build** - Ralph loop implements stories iteratively with quality gates
 
+## Features
+
+- **🎯 Tech Stack Selection** - Choose your stack (Node.js, Python, React, Go, etc.) and quality checks auto-configure
+- **🔄 Self-Updating System** - Captures learnings and improves skills over time (via Claudeception)
+- **✅ Automatic Quality Checks** - Linting, type checking, and tests configured based on your tech stack
+- **📚 Rich Skill Library** - Includes Claudeception, Agent-Browser, and Compound-Engineering skills
+- **🤖 Autonomous Building** - Ralph loop builds your app one story at a time with quality gates
+- **📝 Smart Documentation** - Auto-generates and maintains AGENTS.md and progress.txt
+
 ## Quick Start
 
 ### Complete Workflow (Idea → Code)
@@ -27,14 +36,23 @@ This project provides a **full workflow** from product idea to working applicati
 ./workflow.sh
 ```
 
-This will guide you through all 6 phases interactively. See [WORKFLOW.md](WORKFLOW.md) for detailed documentation.
+**On first run**, you'll select your tech stack (Node.js, Python, React, etc.). This configures quality checks automatically.
+
+The workflow then guides you through all 6 phases interactively. See [WORKFLOW.md](WORKFLOW.md) for detailed documentation.
 
 ### Ralph Loop Only (Just the Build Phase)
 
 If you already have a `prd.json`, you can skip directly to autonomous building:
 
 ```bash
+# Complete all stories, max 10 iterations
 ./ralph-loop.sh
+
+# Complete all stories, max 20 iterations
+./ralph-loop.sh 20
+
+# Complete just 3 stories, max 20 iterations
+./ralph-loop.sh 20 3
 ```
 
 ## How It Works - Full Workflow
@@ -195,7 +213,10 @@ Directory-specific guidance for future iterations:
 │   ├── prd/              # PRD generation instructions
 │   ├── architecture/     # Architecture planning guide
 │   ├── edge-cases/       # Edge case analysis framework
-│   └── story-quality/    # Story validation criteria
+│   ├── story-quality/    # Story validation criteria
+│   ├── claudeception/    # Learning extraction and skill creation
+│   ├── agent-browser/    # Browser automation capabilities
+│   └── compound-engineering/  # Multi-step engineering workflows
 │
 ├── phases/               # Individual phase scripts
 │   ├── 1-discover.sh     # Discovery interview
@@ -211,12 +232,24 @@ Directory-specific guidance for future iterations:
 │   ├── architecture.md
 │   └── story-quality-report.md
 │
+├── lib/                  # Helper scripts
+│   ├── capture-learning.sh       # Capture learnings to progress.txt
+│   ├── review-learnings.sh       # Review and approve learnings
+│   ├── apply-learnings.sh        # Apply approved learnings to skills
+│   └── update-quality-checks.sh  # Configure quality checks for tech stack
+│
+├── docs/                 # Documentation
+│   ├── QUALITY-CHECKS.md  # Quality check configuration guide
+│   └── FAQ.md             # Frequently asked questions
+│
 ├── prd.json              # Generated from tasks/prd.md (input to Ralph loop)
 ├── CLAUDE.md             # Agent instructions for autonomous building
 ├── WORKFLOW.md           # Detailed workflow documentation
+├── CONTRIBUTING.md       # Guide for adding skills and customizing
 ├── progress.txt          # Build iteration history and learnings
 ├── AGENTS.md             # Project-wide patterns (created during build)
 ├── .workflow-state       # Current workflow phase
+├── .template-config      # Tech stack and project configuration
 ├── .last-branch          # Tracks current git branch
 └── archive/              # Previous run archives
 ```

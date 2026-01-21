@@ -695,3 +695,116 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 
 ---
 
+## [US-011] - Create Template Documentation Hub
+**Date**: 2026-01-21 23:40
+**Status**: ✓ Complete
+
+### What Was Done
+- Updated README.md with new features section highlighting tech stack selection, self-updating system, quality checks
+- Added ralph-loop.sh usage examples with max stories limit
+- Updated file structure diagram to include lib/, docs/, new skills, and config files
+- Created comprehensive CONTRIBUTING.md guide (300+ lines) covering skill creation, phase customization, quality checks, testing
+- Created detailed docs/FAQ.md (400+ lines) addressing common questions, troubleshooting, advanced usage
+- WORKFLOW.md already comprehensive (verified completeness)
+- CLAUDE.md already contains agent instructions (verified)
+- Skill documentation already exists for claudeception, agent-browser, compound-engineering
+- Files modified: README.md, CONTRIBUTING.md (new), docs/FAQ.md (new)
+
+### Learnings for Future Iterations
+
+**Pattern: Documentation Hub Structure**
+- README.md: Overview, quick start, features, file structure (entry point)
+- WORKFLOW.md: Detailed phase-by-phase process guide (process documentation)
+- CLAUDE.md: Agent-specific instructions (machine-readable)
+- CONTRIBUTING.md: How to extend and customize (contributor guide)
+- docs/FAQ.md: Q&A format, troubleshooting, advanced topics (user support)
+- docs/QUALITY-CHECKS.md: Deep dive on specific feature (specialized guide)
+
+**Documentation Writing Principles**
+- Start broad (what/why) then go narrow (how/details)
+- Use hierarchical headings for scannable structure
+- Include concrete examples with code blocks
+- Provide both basic and advanced usage patterns
+- Address common errors preemptively in FAQ
+- Cross-reference related docs (links between files)
+
+**README.md Best Practices**
+- Features section highlights key differentiators
+- Quick Start shows minimal steps to get going
+- File structure helps users navigate codebase
+- Include usage examples with actual commands
+- Keep it concise - link to detailed docs for depth
+
+**CONTRIBUTING.md Structure**
+- Table of contents for navigation
+- Separate sections for each contribution type (skills, phases, quality checks)
+- Step-by-step instructions with code examples
+- Code style guidelines specific to languages used
+- Testing section explains how to validate changes
+- Clear pull request process
+
+**FAQ.md Organization**
+- Group questions by category (General, Setup, Workflow, Ralph Loop, etc.)
+- Answer format: brief answer + details + code example if applicable
+- Troubleshooting section with common errors and fixes
+- Advanced usage for power users
+- Links to relevant documentation for deeper dives
+
+**Cross-Referencing Strategy**
+- README → WORKFLOW.md (for detailed process)
+- README → CONTRIBUTING.md (for customization)
+- FAQ → CONTRIBUTING.md (for how-to guides)
+- FAQ → QUALITY-CHECKS.md (for quality check details)
+- All docs → FAQ (for common questions)
+- Use relative links: `[text](path/to/file.md)`
+
+**File Organization**
+- Root level: User-facing docs (README, WORKFLOW, CONTRIBUTING, CLAUDE)
+- docs/: Specialized guides (FAQ, QUALITY-CHECKS, future guides)
+- skills/: Each has SKILL.md for self-documentation
+- Keeps root clean while allowing detailed guides
+
+**Documentation Maintenance**
+- Update README features section when adding capabilities
+- Update CONTRIBUTING when changing how to extend the template
+- Update FAQ when users report common issues
+- Keep examples in sync with actual code/commands
+- Validate links don't break when moving files
+
+**Tone and Style**
+- Use second person (you) for user-facing docs
+- Use imperative (do this) for instructions
+- Use present tense for descriptions
+- Be concise but complete
+- Friendly but professional tone
+- Code examples speak louder than explanations
+
+**Common Pitfalls in Documentation**
+- Outdated examples when code changes (solved by regular review)
+- Broken links when files move (test links periodically)
+- Assuming user knowledge (explain prerequisites)
+- Too much detail upfront (progressive disclosure: overview → details)
+- Lack of troubleshooting (anticipate common errors)
+
+**Testing Documentation**
+- Read through as a new user (does it make sense?)
+- Try the quick start steps (do they work?)
+- Click all links (do they resolve?)
+- Run code examples (do they execute?)
+- Check formatting renders correctly in viewers
+
+**Documentation as Code**
+- Keep docs in version control with code
+- Review doc changes in PRs like code
+- Keep docs close to what they document
+- Use same quality standards (clear, tested, maintained)
+
+**Future Documentation Needs**
+- Video walkthrough for visual learners (mentioned in US-006c)
+- API reference if exposing programmatic interface
+- Migration guides when making breaking changes
+- Changelog to track what's new in each version
+- Templates for common project types (starter pack)
+
+---
+
