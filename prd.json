@@ -148,7 +148,7 @@
       "description": "As a developer, I want to select my tech stack during the workflow (early in phase 1 or 2), so that the template configures quality checks and best practices for my chosen technology.",
       "priority": "high",
       "complexity": "complex",
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "workflow.sh prompts for tech stack selection during the workflow",
         "Options include: Node.js/TypeScript, Python, React/Next.js, Go, Documentation, Research/Data, Other/Agnostic",
