@@ -456,8 +456,10 @@ your-project/
 │   │   └── SKILL.md          # Architecture planning guide
 │   ├── edge-cases/
 │   │   └── SKILL.md          # Edge case analysis framework
-│   └── story-quality/
-│       └── SKILL.md          # Story validation criteria
+│   ├── story-quality/
+│   │   └── SKILL.md          # Story validation criteria
+│   └── claudeception/
+│       └── SKILL.md          # Continuous learning system
 │
 ├── phases/                    # Phase scripts
 │   ├── 1-discover.sh         # Discovery interview
@@ -748,6 +750,201 @@ This workflow works with existing codebases:
 2. During architecture phase, describe existing tech stack
 3. PRD stories will integrate with existing code
 4. Ralph loop will follow existing patterns (via AGENTS.md files)
+
+## Claudeception: Continuous Learning
+
+### Overview
+
+Claudeception is a continuous learning system that extracts reusable knowledge from your work sessions and creates new skills automatically. Each project makes your template smarter by capturing patterns, learnings, and insights.
+
+### What Gets Captured
+
+As you work through projects, Claudeception automatically identifies:
+
+- **Patterns discovered** - Reusable code patterns, architectural decisions
+- **Gotchas encountered** - Edge cases, common mistakes, platform quirks
+- **Problem-solving approaches** - Debugging strategies that worked
+- **Best practices** - Conventions that improved code quality
+- **Tool usage** - Effective ways to use frameworks, libraries, or tools
+
+### How to Use Claudeception
+
+**Automatic Capture (during build):**
+```bash
+# Claudeception runs automatically during Phase 6 (build)
+# After each story completion, it:
+# 1. Reviews changes made
+# 2. Extracts learnings
+# 3. Appends to progress.txt
+```
+
+**Manual Extraction:**
+```bash
+# In Claude Code, run:
+/claudeception
+
+# Or ask naturally:
+# "What did we learn from fixing that bug?"
+# "Save this debugging approach as a skill"
+# "Extract a skill from this session"
+```
+
+### Output Locations
+
+**progress.txt** - Session-specific learnings:
+```markdown
+## [US-015] - Implement Authentication
+
+**Date**: 2026-01-21 14:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Implemented JWT authentication with refresh tokens
+- Created auth middleware for protected routes
+- Added password hashing with bcrypt
+
+### Learnings for Future Iterations
+- JWT tokens stored in httpOnly cookies for security
+- Refresh token rotation implemented in auth middleware
+- Password hashing uses bcrypt with cost factor 12
+```
+
+**AGENTS.md** - Directory-specific patterns:
+```markdown
+# src/auth/
+
+## Authentication Patterns
+
+### Token Management
+- Access tokens expire in 15 minutes
+- Refresh tokens expire in 7 days with rotation
+- Tokens stored in httpOnly cookies, not localStorage
+
+### Password Security
+- Use bcrypt with cost factor 12
+- Minimum password length: 8 characters
+- Require: 1 uppercase, 1 lowercase, 1 number, 1 special char
+```
+
+**New Skills** - Major discoveries:
+```
+skills/
+  └── jwt-authentication-patterns/
+      └── SKILL.md
+```
+
+### Best Practices for Learning Capture
+
+**Be specific:**
+```
+❌ "Fixed the bug"
+✅ "Race condition in useEffect - cleanup function wasn't canceling pending API calls"
+```
+
+**Include context:**
+```
+❌ "Use Redux for state"
+✅ "Use Redux for global state shared across 3+ components; Context API for single-tree state"
+```
+
+**Document the "why":**
+```
+❌ "Changed timeout to 5000ms"
+✅ "Increased timeout to 5000ms because third-party API takes 3-4s to respond under load"
+```
+
+**Add code examples:**
+```markdown
+### React State Updates in Callbacks
+
+Gotcha: State updates in event handlers need useCallback wrapper to avoid stale closures.
+
+Solution:
+```typescript
+const handleClick = useCallback(() => {
+  setCount(c => c + 1);  // Use updater function
+}, []);
+```
+```
+
+### Reviewing and Approving Learnings
+
+Future workflow will include user review (US-006b):
+
+```bash
+# Review pending learnings
+./review-learnings.sh
+
+# Shows proposed updates to skills
+# User can:
+# - Approve (apply to skill files)
+# - Reject (keep in progress.txt only)
+# - Edit (modify before applying)
+```
+
+### Integration with Build Phase
+
+During autonomous builds, Claudeception:
+
+1. **After each story** - Extracts learnings and appends to progress.txt
+2. **At iteration end** - Consolidates repetitive patterns
+3. **Identifies new skills** - Creates SKILL.md files for major discoveries
+4. **Updates AGENTS.md** - Adds patterns to modified directories
+
+### Examples of Good Learnings
+
+**Pattern Discovery:**
+```markdown
+## Database Connection Pooling
+
+The codebase uses a singleton pattern for DB connections in db/connection.ts.
+All queries should use getConnection() rather than creating new connections.
+
+Example:
+import { getConnection } from '@/db/connection';
+const result = await getConnection().query(...);
+```
+
+**Debugging Insight:**
+```markdown
+## API Rate Limiting Detection
+
+When API calls fail silently, check for rate limit headers:
+- X-RateLimit-Remaining: 0 indicates rate limiting
+- Add exponential backoff with jitter
+- Log rate limit resets for visibility
+```
+
+**Architecture Decision:**
+```markdown
+## State Management Choice
+
+For this project, using:
+- React Query for server state (caching, refetching)
+- Zustand for client-only UI state (modals, theme)
+
+Reasoning: Separates concerns, avoids Redux boilerplate for small app
+```
+
+### Skill Evolution Over Time
+
+```
+Session 1: Discover API uses cursor-based pagination
+Session 3: Learn cursor pagination requires indexed columns
+Session 7: Extract "Pagination Patterns" skill with complete guidance
+```
+
+This creates a virtuous cycle where each project improves the template.
+
+### Related User Stories
+
+- **US-002** - Integrate Claudeception skill (foundational)
+- **US-006a** - Capture learnings in progress.txt
+- **US-006b** - User review and approval workflow
+- **US-006c** - Apply approved updates to skills
+- **US-016** - Progress consolidation tool
+
+For detailed Claudeception documentation, see: `skills/claudeception/SKILL.md`
 
 ## Additional Resources
 

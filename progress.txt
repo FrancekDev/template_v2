@@ -20,4 +20,39 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 
 ## Iteration History
 
-(Each iteration will append its learnings below)
+## [US-002] - Integrate Claudeception Skill
+**Date**: 2026-01-21 18:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Created skills/claudeception/ directory structure
+- Wrote comprehensive SKILL.md documentation for Claudeception (200+ lines)
+- Updated WORKFLOW.md with Claudeception section including usage guide, examples, and integration details
+- Updated file structure diagram in WORKFLOW.md to include claudeception skill
+- Tested Claudeception skill loading via Skill tool - confirmed working
+- Files modified: skills/claudeception/SKILL.md (new), WORKFLOW.md
+
+### Learnings for Future Iterations
+
+**Pattern: Skill Integration**
+- Skills in this template follow a consistent structure: `skills/[skill-name]/SKILL.md`
+- SKILL.md should be comprehensive (not just a reference) with: what it is, when to use it, how to use it, examples, best practices
+- WORKFLOW.md acts as the central documentation hub and should be updated with: file structure entry, dedicated section explaining the skill
+- Built-in Claude Code skills (like Claudeception) can be documented in the template even though they exist globally
+- Test skill loading by invoking via Skill tool: `/claudeception` or `Skill tool with skill parameter`
+
+**Documentation Approach**
+- WORKFLOW.md sections should be practical: show concrete examples, include code blocks, explain integration points
+- Cross-reference related user stories (e.g., US-006a, US-006b depend on US-002)
+- Include "Output Locations" sections to show where artifacts are created
+- Document both automatic and manual usage patterns
+
+**Quality Checks for Skills**
+- The template uses bash-based quality checks in prd.json
+- Current checks: shellcheck (optional), PRD exists, CLAUDE.md exists
+- All checks passed for US-002 (shellcheck skipped as expected when not installed)
+
+**Gotchas**
+- None encountered - integration was straightforward following existing skill patterns
+
+---
