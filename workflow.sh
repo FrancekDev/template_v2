@@ -7,6 +7,7 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STATE_FILE="$SCRIPT_DIR/.workflow-state"
+CONFIG_FILE="$SCRIPT_DIR/.template-config"
 
 # Color codes for output
 RED='\033[0;31m'
@@ -72,6 +73,179 @@ get_current_phase() {
 
 set_current_phase() {
     echo "$1" > "$STATE_FILE"
+}
+
+get_tech_stack() {
+    if [ -f "$CONFIG_FILE" ]; then
+        grep "^TECH_STACK=" "$CONFIG_FILE" 2>/dev/null | cut -d'=' -f2 || echo ""
+    else
+        echo ""
+    fi
+}
+
+get_project_name() {
+    if [ -f "$CONFIG_FILE" ]; then
+        grep "^PROJECT_NAME=" "$CONFIG_FILE" 2>/dev/null | cut -d'=' -f2 || echo ""
+    else
+        echo ""
+    fi
+}
+
+get_quality_checks() {
+    local tech_stack=$(get_tech_stack)
+
+    case $tech_stack in
+        nodejs)
+            echo '["npm run typecheck", "npm run lint", "npm test"]'
+            ;;
+        python)
+            echo '["python -m mypy .", "python -m pylint .", "pytest"]'
+            ;;
+        react)
+            echo '["npm run typecheck", "npm run lint", "npm test"]'
+            ;;
+        go)
+            echo '["go vet ./...", "go test ./..."]'
+            ;;
+        documentation)
+            echo '["bash -c \"[ -f README.md ] && echo \\\"README exists\\\" || exit 1\""]'
+            ;;
+        research)
+            echo '["bash -c \"echo \\\"No quality checks for research projects\\\"\""]'
+            ;;
+        agnostic|*)
+            echo '["bash -c \"echo \\\"No quality checks configured\\\"\""]'
+            ;;
+    esac
+}
+
+save_config() {
+    local tech_stack=$1
+    local project_name=$2
+
+    cat > "$CONFIG_FILE" <<EOF
+# Template Configuration
+# Generated on $(date)
+
+TECH_STACK=$tech_stack
+PROJECT_NAME=$project_name
+EOF
+}
+
+select_tech_stack() {
+    print_header "Tech Stack Selection"
+
+    local current_stack=$(get_tech_stack)
+
+    if [ -n "$current_stack" ]; then
+        echo "Current tech stack: $current_stack"
+        echo ""
+        read -p "Do you want to change it? (y/n): " -r
+        echo ""
+        if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+            return 0
+        fi
+    fi
+
+    echo "Select your project's tech stack:"
+    echo ""
+    echo "  1. Node.js/TypeScript"
+    echo "  2. Python"
+    echo "  3. React/Next.js"
+    echo "  4. Go"
+    echo "  5. Documentation"
+    echo "  6. Research/Data Analysis"
+    echo "  7. Other/Agnostic"
+    echo ""
+
+    read -p "Choose option (1-7): " -r choice
+    echo ""
+
+    local tech_stack=""
+    case $choice in
+        1) tech_stack="nodejs" ;;
+        2) tech_stack="python" ;;
+        3) tech_stack="react" ;;
+        4) tech_stack="go" ;;
+        5) tech_stack="documentation" ;;
+        6) tech_stack="research" ;;
+        7) tech_stack="agnostic" ;;
+        *)
+            print_error "Invalid option"
+            return 1
+            ;;
+    esac
+
+    # Get project name
+    local current_name=$(get_project_name)
+    local project_name=""
+
+    if [ -n "$current_name" ]; then
+        read -p "Project name [$current_name]: " -r project_name
+        if [ -z "$project_name" ]; then
+            project_name="$current_name"
+        fi
+    else
+        read -p "Project name: " -r project_name
+        if [ -z "$project_name" ]; then
+            project_name="My Project"
+        fi
+    fi
+
+    # Save configuration
+    save_config "$tech_stack" "$project_name"
+
+    print_success "Configuration saved"
+    echo ""
+    echo "Tech Stack: $tech_stack"
+    echo "Project Name: $project_name"
+    echo ""
+
+    # Show relevant quality checks
+    print_header "Quality Checks for $tech_stack"
+    case $tech_stack in
+        nodejs)
+            echo "Recommended quality checks:"
+            echo "  • npm run typecheck  (TypeScript type checking)"
+            echo "  • npm run lint       (ESLint)"
+            echo "  • npm test           (Jest/Vitest)"
+            ;;
+        python)
+            echo "Recommended quality checks:"
+            echo "  • mypy .             (Type checking)"
+            echo "  • pylint .           (Linting)"
+            echo "  • pytest             (Testing)"
+            ;;
+        react)
+            echo "Recommended quality checks:"
+            echo "  • npm run typecheck  (TypeScript type checking)"
+            echo "  • npm run lint       (ESLint with React rules)"
+            echo "  • npm test           (Jest/Vitest)"
+            ;;
+        go)
+            echo "Recommended quality checks:"
+            echo "  • go vet ./...       (Go vet)"
+            echo "  • go test ./...      (Go tests)"
+            echo "  • golangci-lint run  (Linting)"
+            ;;
+        documentation)
+            echo "Recommended quality checks:"
+            echo "  • markdownlint       (Markdown linting)"
+            echo "  • spell check        (Spelling)"
+            ;;
+        research)
+            echo "Recommended quality checks:"
+            echo "  • Data validation"
+            echo "  • Report completeness checks"
+            ;;
+        agnostic)
+            echo "No specific quality checks recommended."
+            echo "Configure custom checks in prd.json as needed."
+            ;;
+    esac
+    echo ""
+    echo "Note: Quality checks will be configured in prd.json during Phase 6"
+    echo ""
 }
 
 check_prerequisites() {
@@ -236,6 +410,12 @@ main() {
     # Check prerequisites
     check_prerequisites
 
+    # Check if tech stack is configured
+    local tech_stack=$(get_tech_stack)
+    if [ -z "$tech_stack" ]; then
+        select_tech_stack || exit 1
+    fi
+
     # Show overview
     show_workflow_overview
 
@@ -258,16 +438,24 @@ main() {
     fi
 
     # Ask user what to do
+    local tech_stack=$(get_tech_stack)
+    local project_name=$(get_project_name)
+
     echo "Current phase: Phase $current_phase - $(get_phase_name $current_phase)"
+    echo "Tech stack: $tech_stack"
+    if [ -n "$project_name" ]; then
+        echo "Project: $project_name"
+    fi
     echo ""
     echo "Options:"
     echo "  1. Continue with current phase"
     echo "  2. Skip to specific phase"
-    echo "  3. Reset workflow (start over)"
-    echo "  4. Exit"
+    echo "  3. Change tech stack configuration"
+    echo "  4. Reset workflow (start over)"
+    echo "  5. Exit"
     echo ""
 
-    read -p "Choose an option (1-4): " -r choice
+    read -p "Choose an option (1-5): " -r choice
     echo ""
 
     case $choice in
@@ -291,6 +479,11 @@ main() {
             fi
             ;;
         3)
+            select_tech_stack || exit 1
+            echo ""
+            echo "Tech stack updated. Run ./workflow.sh to continue."
+            ;;
+        4)
             echo "This will reset the workflow state."
             read -p "Are you sure? (y/n): " -r
 
@@ -300,7 +493,7 @@ main() {
                 echo "Run ./workflow.sh to start over"
             fi
             ;;
-        4)
+        5)
             echo "Exiting. Run ./workflow.sh to resume later."
             exit 0
             ;;

@@ -1,5 +1,6 @@
 # Workflow state
 .workflow-state
+.template-config
 
 # Node modules (if using Node.js)
 node_modules/

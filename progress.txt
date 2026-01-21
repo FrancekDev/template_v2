@@ -498,3 +498,96 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - Progress.txt format must be consistent for parsing to work reliably
 
 ---
+## [US-007] - Add Tech Stack Selection During Workflow
+**Date**: 2026-01-21 23:15
+**Status**: ✓ Complete
+
+### What Was Done
+- Extended workflow.sh with tech stack selection functionality
+- Added CONFIG_FILE variable pointing to .template-config
+- Implemented get_tech_stack(), get_project_name(), save_config() helper functions
+- Created select_tech_stack() function with 7 tech stack options: nodejs, python, react, go, documentation, research, agnostic
+- Integrated tech stack selection into main workflow (prompts on first run if no config exists)
+- Added menu option (3) to change tech stack configuration
+- Implemented get_quality_checks() function to map tech stacks to recommended quality check commands
+- Updated .gitignore to exclude .template-config (user-specific configuration)
+- Files modified: workflow.sh, .gitignore
+
+### Learnings for Future Iterations
+
+**Pattern: Configuration Management in Bash**
+- Simple key=value format works well for Bash 3.2 compatibility
+- Store config in .template-config at project root
+- Use grep and cut to parse: `grep "^KEY=" file | cut -d'=' -f2`
+- Always provide default values when config is missing
+- Config file should be git-ignored (user-specific)
+- Generate config with cat heredoc for maintainability
+
+**Tech Stack to Quality Checks Mapping**
+- nodejs/react: npm run typecheck, npm run lint, npm test
+- python: mypy, pylint, pytest (with python -m prefix for portability)
+- go: go vet ./..., go test ./...
+- documentation: basic file existence checks (README.md, etc.)
+- research: minimal or no quality checks
+- agnostic: no quality checks (user configures manually)
+- Return quality checks as JSON array string for easy integration with prd.json
+
+**Workflow Integration Points**
+- Tech stack selection should happen early (before workflow overview)
+- Check if config exists on startup, prompt if missing
+- Provide menu option to reconfigure (don't force workflow reset)
+- Display current tech stack and project name in workflow status
+- Quality checks mapping is foundation for US-008 (automatic prd.json configuration)
+
+**User Experience Considerations**
+- Show recommended quality checks after selection (educates user)
+- Allow editing project name during reconfiguration
+- Preserve existing values as defaults when re-selecting
+- Clear messaging: "Configuration saved", show what was configured
+- Note that quality checks will be used in Phase 6 (prd.json)
+
+**Menu Design Pattern**
+- Menu options renumbered: 1-5 instead of 1-4
+- Option 3: Change tech stack (between "Skip to phase" and "Reset workflow")
+- Logical ordering: Continue → Jump → Configure → Reset → Exit
+- Display current config (tech stack, project name) above menu
+- Each option should have clear outcome
+
+**Bash 3.2 Compatibility Patterns**
+- Avoid associative arrays (use case statements instead)
+- Use simple conditionals: [ -f "$file" ] for existence checks
+- Use grep + cut instead of modern bash parameter expansion
+- Case statements work well for mapping (tech stack → quality checks)
+- String concatenation with simple variables works reliably
+
+**Quality Checks Function Design**
+- Returns JSON array as string (can be used in jq commands or direct insertion)
+- Escape quotes properly for JSON: \\\" for literal quotes in nested strings
+- Provide sensible defaults for each tech stack
+- Documentation and research projects have minimal checks (don't fail on missing tools)
+- Agnostic stack has no checks (explicit choice for flexibility)
+
+**Configuration File Format**
+- Include comment header with generation timestamp
+- One config per line: KEY=value
+- No quotes needed for simple values (bash handles it)
+- Easy to extend: just add new KEY=value lines
+- Human-readable and git-diffable
+
+**Gotchas**
+- JSON escaping in bash is tricky: use single quotes for outer string, escape inner quotes
+- Menu numbering must be updated when adding options (changed 1-4 to 1-5)
+- Config file may not exist on first run - all get_ functions must handle this gracefully
+- Empty project name should default to something sensible ("My Project")
+- Tech stack selection must return non-zero on error to stop workflow if selection fails
+- Quality check commands must use full paths or assume tools are in PATH
+
+**Foundation for Future Stories**
+- US-008 will use get_quality_checks() to configure prd.json automatically
+- US-009 will leverage documentation/research tech stacks for non-code projects
+- US-014 can test different tech stack configurations
+- Phase 6 can read tech stack to provide context-appropriate guidance
+- Skills can be activated based on tech stack (e.g., react-best-practices for react stack)
+
+---
+
