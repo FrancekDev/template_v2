@@ -3,9 +3,9 @@
 ## Product Overview
 
 **Product Name:** Universal Project Template with Autonomous Workflow
-**Version:** 1.0
-**Date:** 2026-01-20
-**Status:** Draft
+**Version:** 1.1
+**Date:** 2026-01-21
+**Status:** Ready for Build (Edge Cases Added)
 
 ### Vision
 
@@ -557,6 +557,320 @@ As a template maintainer, I want a framework to test individual skills, so that 
 
 ---
 
+## Edge Case Stories
+
+The following user stories address edge cases identified across 7 categories:
+1. Data Validation & Input
+2. Network & API Errors
+3. State & Race Conditions
+4. Empty States & No Data
+5. Boundary Conditions & Limits
+6. Third-Party & External Dependencies
+7. Error Recovery & Resilience
+
+---
+
+### US-020: Handle Invalid or Corrupted State Files
+**Priority:** High | **Complexity:** Simple
+**Category:** Data Validation & Input, State & Race Conditions
+
+**User Story:**
+As a developer, I want the workflow to handle corrupted or invalid state files gracefully, so that I can recover from errors without losing all progress.
+
+**Acceptance Criteria:**
+- [ ] Workflow detects invalid .workflow-state file (non-numeric, out of range)
+- [ ] Workflow detects corrupted .template-config file (invalid JSON or format)
+- [ ] Invalid files trigger clear error messages explaining the issue
+- [ ] User is prompted to reset or fix the state
+- [ ] Option to restore from backup if available
+- [ ] Workflow doesn't crash on file read errors
+
+**Technical Notes:**
+- Validate .workflow-state is 0-6 before using
+- Validate .template-config is valid JSON with expected keys
+- Provide option: "Reset to phase X" or "Fix manually"
+- Consider automatic backups of state files before modification
+
+**Dependencies:**
+- Related to: US-010 (Workflow state management)
+
+---
+
+### US-021: Handle Network and External Resource Failures
+**Priority:** High | **Complexity:** Medium
+**Category:** Network & API Errors, Third-Party & External Dependencies
+
+**User Story:**
+As a developer, I want the template to handle network failures and unavailable resources gracefully, so that I can work offline or when external services are down.
+
+**Acceptance Criteria:**
+- [ ] Skill integration (US-002, US-003, US-004) handles GitHub repository unavailability
+- [ ] Clear error message when skill sources can't be fetched
+- [ ] Option to retry, skip, or provide local path for skills
+- [ ] React best practices (US-005) handles Vercel guide being unavailable
+- [ ] Fallback to cached or local copy if available
+- [ ] Documentation explains how to work offline
+
+**Technical Notes:**
+- Check network connectivity before attempting downloads
+- Implement retry logic with exponential backoff
+- Cache fetched resources locally when possible
+- Provide manual installation instructions in docs
+
+**Dependencies:**
+- Related to: US-002, US-003, US-004, US-005
+
+---
+
+### US-022: Handle Claude API Rate Limits and Failures
+**Priority:** High | **Complexity:** Medium
+**Category:** Network & API Errors, Boundary Conditions & Limits
+
+**User Story:**
+As a developer, I want the autonomous build loop to handle API rate limits and failures gracefully, so that my build doesn't fail permanently when the API is temporarily unavailable.
+
+**Acceptance Criteria:**
+- [ ] Build loop detects API rate limit errors (429 status)
+- [ ] Implements exponential backoff retry strategy
+- [ ] Pauses and notifies user when rate limited
+- [ ] Saves progress before retrying
+- [ ] Handles API failures (500 errors, timeouts) with retry
+- [ ] Maximum retry attempts configurable (default: 3)
+- [ ] Clear error messages distinguish between rate limits, failures, and other errors
+
+**Technical Notes:**
+- Parse error responses from Claude API
+- Implement retry with delays: 10s, 30s, 60s
+- Save current story state before each API call
+- Allow user to abort or continue after failures
+- Log all API errors to help with debugging
+
+**Dependencies:**
+- Related to: US-018 (Ralph build loop)
+- Related to: US-013 (Token efficiency)
+
+---
+
+### US-023: Handle Concurrent Workflow Processes
+**Priority:** Medium | **Complexity:** Medium
+**Category:** State & Race Conditions
+
+**User Story:**
+As a developer, I want to be prevented from running multiple workflow instances simultaneously, so that state files don't get corrupted by concurrent writes.
+
+**Acceptance Criteria:**
+- [ ] Workflow creates a lock file (.workflow.lock) when starting
+- [ ] Detects existing lock file and warns user
+- [ ] Shows PID of process holding the lock
+- [ ] Offers to remove stale locks (process no longer running)
+- [ ] Lock is automatically removed on clean exit
+- [ ] Lock removal on crash or Ctrl+C (trap cleanup)
+
+**Technical Notes:**
+- Lock file contains: PID, timestamp, current phase
+- Check if PID exists before treating lock as active
+- Use `trap` to cleanup lock on EXIT, INT, TERM signals
+- Timeout stale locks after configurable period (default: 1 hour)
+
+**Dependencies:**
+- Related to: US-010 (Workflow state management)
+
+---
+
+### US-024: Handle Empty or Missing Required Files
+**Priority:** High | **Complexity:** Simple
+**Category:** Empty States & No Data
+
+**User Story:**
+As a developer, I want clear error messages when required files are missing, so that I know what to create or fix.
+
+**Acceptance Criteria:**
+- [ ] Phase 2 validates interview notes exist before generating PRD
+- [ ] Phase 3 validates PRD exists before architecture planning
+- [ ] Phase 4 validates PRD exists before edge case analysis
+- [ ] Phase 6 validates prd.json exists before build
+- [ ] Build loop handles empty user story list (no stories to build)
+- [ ] Each validation provides clear, actionable error message
+- [ ] Suggests previous phase to run if file is missing
+
+**Technical Notes:**
+- Check for file existence at phase start
+- Check file is non-empty (size > 0)
+- For JSON files, validate basic structure
+- Error messages: "Missing tasks/prd.md. Run Phase 2 first: ./phases/2-generate-prd.sh"
+
+**Dependencies:**
+- None
+
+---
+
+### US-025: Handle Quality Check Failures and Infinite Loops
+**Priority:** High | **Complexity:** Medium
+**Category:** Error Recovery & Resilience, Boundary Conditions & Limits
+
+**User Story:**
+As a developer, I want the build loop to handle quality check failures intelligently, so that I don't get stuck in an infinite loop of failed checks.
+
+**Acceptance Criteria:**
+- [ ] Build loop tracks number of consecutive quality check failures
+- [ ] After N failures (default: 3), prompts user for action
+- [ ] User options: retry, skip story, skip checks, abort build
+- [ ] Failed checks show full error output for debugging
+- [ ] Option to run individual check for testing: `npm run typecheck`
+- [ ] Documentation explains how to fix common quality check issues
+
+**Technical Notes:**
+- Counter resets on successful check
+- Store failure count in build state
+- Timeout for individual checks (default: 5 minutes)
+- Kill hung processes and report timeout
+- Log all check output to build.log for troubleshooting
+
+**Dependencies:**
+- Related to: US-008 (Quality checks configuration)
+- Related to: US-018 (Ralph build loop)
+
+---
+
+### US-026: Handle Disk Space and Resource Limits
+**Priority:** Medium | **Complexity:** Simple
+**Category:** Boundary Conditions & Limits
+
+**User Story:**
+As a developer, I want to be warned when disk space is low, so that the build doesn't fail halfway through due to full disk.
+
+**Acceptance Criteria:**
+- [ ] Check available disk space before starting build phase
+- [ ] Warn if less than 100MB free
+- [ ] Error if less than 50MB free
+- [ ] Check progress.txt size before appending
+- [ ] Warn if progress.txt exceeds 1MB
+- [ ] Suggest consolidation when limits approached
+
+**Technical Notes:**
+- Use `df` command to check disk space
+- Check file sizes with `wc -c` or `stat`
+- Warnings should be clear but not blocking
+- Hard errors prevent data corruption
+
+**Dependencies:**
+- Related to: US-016 (Progress consolidation)
+
+---
+
+### US-027: Handle Missing or Broken Dependencies
+**Priority:** High | **Complexity:** Medium
+**Category:** Third-Party & External Dependencies
+
+**User Story:**
+As a developer, I want to be notified of missing dependencies early, so that I can install them before the workflow fails.
+
+**Acceptance Criteria:**
+- [ ] one-time-setup.sh checks for required tools: git, jq, Claude Code
+- [ ] Workflow phases check for their specific dependencies
+- [ ] Agent-browser skill checks for browser drivers
+- [ ] Quality checks verify tools exist before running (npm, pytest, etc.)
+- [ ] Clear installation instructions for each missing dependency
+- [ ] Option to skip dependency checks (at user's risk)
+
+**Technical Notes:**
+- Use `command -v` to check for executables
+- Version checks where important (e.g., Bash version)
+- Provide OS-specific installation commands:
+  - macOS: `brew install jq`
+  - Linux: `apt-get install jq` or `yum install jq`
+- Store dependency check results to avoid repeated checks
+
+**Dependencies:**
+- Related to: US-003 (Agent-browser skill)
+- Related to: US-008 (Quality checks)
+
+---
+
+### US-028: Handle Malformed or Invalid PRD/JSON Files
+**Priority:** High | **Complexity:** Medium
+**Category:** Data Validation & Input
+
+**User Story:**
+As a developer, I want validation of PRD and JSON files before processing, so that malformed data doesn't cause cryptic errors during the build.
+
+**Acceptance Criteria:**
+- [ ] Validate prd.json is valid JSON before build
+- [ ] Check required fields exist: userStories, qualityChecks, etc.
+- [ ] Validate user story structure: id, description, acceptanceCriteria, passes
+- [ ] Detect circular dependencies in stories
+- [ ] Validate quality check commands are non-empty strings
+- [ ] Clear error messages point to specific validation failures
+- [ ] Option to lint/validate prd.json: `./validate-prd.sh`
+
+**Technical Notes:**
+- Use `jq` for JSON validation
+- JSON schema validation if available
+- Check for common issues:
+  - Missing required fields
+  - Wrong data types
+  - Empty arrays where data expected
+- Suggest fixes in error messages
+
+**Dependencies:**
+- Related to: US-018 (Ralph build loop)
+
+---
+
+### US-029: Handle Progress File Corruption and Recovery
+**Priority:** Medium | **Complexity:** Medium
+**Category:** Data Validation & Input, Error Recovery & Resilience
+
+**User Story:**
+As a developer, I want to recover from progress.txt corruption, so that I don't lose all learnings from previous iterations.
+
+**Acceptance Criteria:**
+- [ ] Backup progress.txt before each modification
+- [ ] Detect corrupted progress.txt (invalid format, encoding issues)
+- [ ] Option to restore from most recent backup
+- [ ] Keep last 5 backups with timestamps
+- [ ] Validate markdown format before accepting entries
+- [ ] Recovery mode to manually edit and validate progress.txt
+
+**Technical Notes:**
+- Backup to progress.txt.backup.TIMESTAMP
+- Validate UTF-8 encoding
+- Check for basic markdown structure
+- Automated cleanup of old backups (keep 5 most recent)
+- Validation script: `./validate-progress.sh`
+
+**Dependencies:**
+- Related to: US-006a (Capture learnings)
+- Related to: US-016 (Progress consolidation)
+
+---
+
+### US-030: Handle Empty Build Scenarios
+**Priority:** Medium | **Complexity:** Simple
+**Category:** Empty States & No Data
+
+**User Story:**
+As a developer, I want graceful handling when there's nothing to build, so that the workflow completes successfully even with no work to do.
+
+**Acceptance Criteria:**
+- [ ] Build loop detects when all stories have passes: true
+- [ ] Shows success message: "All stories complete!"
+- [ ] Generates final summary report
+- [ ] Offers to consolidate progress.txt
+- [ ] Exits cleanly with success status
+- [ ] Documents that empty builds are valid scenarios
+
+**Technical Notes:**
+- Check all stories before starting loop
+- Success case should be clear and positive
+- Generate summary: total stories, time spent, etc.
+- Optionally tag/commit completion milestone
+
+**Dependencies:**
+- Related to: US-018 (Ralph build loop)
+
+---
+
 ## Technical Requirements
 
 ### Quality Checks
@@ -723,44 +1037,62 @@ User-defined or generic checks (file structure validation, documentation checks)
 
 ### Story Summary
 
-**Total Stories:** 21
+**Total Stories:** 32 (21 original + 11 edge cases)
 
 **By Priority:**
-- High: 12 stories
-- Medium: 7 stories
+- High: 20 stories (12 original + 8 edge cases)
+- Medium: 10 stories (7 original + 3 edge cases)
 - Low: 2 stories
 
 **By Complexity:**
-- Simple: 5 stories
-- Medium: 14 stories
+- Simple: 9 stories (5 original + 4 edge cases)
+- Medium: 21 stories (14 original + 7 edge cases)
 - Complex: 2 stories
+
+**By Category:**
+- Original Feature Stories: 21
+- Edge Case Stories: 11
+  - Data Validation & Input: 3 stories (US-020, US-028, US-029)
+  - Network & API Errors: 2 stories (US-021, US-022)
+  - State & Race Conditions: 2 stories (US-020, US-023)
+  - Empty States & No Data: 2 stories (US-024, US-030)
+  - Boundary Conditions & Limits: 2 stories (US-022, US-026)
+  - Third-Party & External Dependencies: 2 stories (US-021, US-027)
+  - Error Recovery & Resilience: 3 stories (US-022, US-025, US-029)
 
 **Current Status:**
 - Complete: 1 (US-001)
 - In Progress: 0
-- Not Started: 20
+- Not Started: 31
 
 ### Estimated Timeline
 
-Based on 1-3 hours per story (Medium complexity):
-- High priority: ~24-36 hours
-- Medium priority: ~14-21 hours
-- Low priority: ~4-6 hours
+Based on complexity estimates:
+- Simple stories (9): ~0.5-1 hour each = ~4.5-9 hours
+- Medium stories (21): ~1-3 hours each = ~21-63 hours
+- Complex stories (2): ~3-6 hours each = ~6-12 hours
 
-**Total:** ~42-63 hours of development work for v1
+**By Priority:**
+- High priority (20 stories): ~31-62 hours
+- Medium priority (10 stories): ~15-30 hours
+- Low priority (2 stories): ~2-6 hours
+
+**Total:** ~48-98 hours of development work for v1 (includes edge case handling)
+**Original estimate:** ~42-63 hours (without edge cases)
+**Edge case overhead:** ~6-35 hours (11 stories)
 
 ---
 
 ## Next Steps
 
-1. Review and approve this PRD
-2. Proceed to **Phase 3: Architecture Planning** to define technical approach
-3. Complete **Phase 4: Edge Case Analysis** to identify edge cases
-4. Run **Phase 5: Story Quality Validation** to ensure stories are build-ready
-5. Begin **Phase 6: Autonomous Build** to implement the stories
+1. ✅ Review and approve this PRD
+2. ✅ Proceed to **Phase 3: Architecture Planning** to define technical approach
+3. ✅ Complete **Phase 4: Edge Case Analysis** to identify edge cases
+4. **NEXT:** Run **Phase 5: Story Quality Validation** to ensure stories are build-ready
+5. **THEN:** Begin **Phase 6: Autonomous Build** to implement the stories
 
 ---
 
 **Generated:** 2026-01-20
-**Last Updated:** 2026-01-20
-**Version:** 1.0 Draft
+**Last Updated:** 2026-01-21 (Phase 4: Edge Cases Added)
+**Version:** 1.1 Ready for Build
