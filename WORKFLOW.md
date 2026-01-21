@@ -914,18 +914,41 @@ const handleClick = useCallback(() => {
 
 ### Reviewing and Approving Learnings
 
-Future workflow will include user review (US-006b):
+The `review-learnings.sh` script helps you review and approve captured learnings before they're applied to documentation (US-006b):
 
 ```bash
-# Review pending learnings
-./review-learnings.sh
-
-# Shows proposed updates to skills
-# User can:
-# - Approve (apply to skill files)
-# - Reject (keep in progress.txt only)
-# - Edit (modify before applying)
+# Review all pending learnings
+./lib/review-learnings.sh
 ```
+
+**What it does:**
+- Extracts all learning entries from progress.txt that haven't been reviewed
+- Shows each learning with full context (story ID, date, what was done, learnings)
+- Prompts for action on each entry
+
+**Review options:**
+- **(a) Approve** - Marks the learning with `[APPROVED]` tag for future application to SKILL.md/AGENTS.md files
+- **(r) Reject** - Marks with `[REJECTED: reason]` tag, keeping it in progress.txt but preventing application
+- **(s) Skip** - Leaves the learning unmarked for later review
+- **(q) Quit** - Stops the review process and saves any changes made so far
+
+**Workflow:**
+1. Learnings are captured to progress.txt after each story (US-006a)
+2. Periodically run `./lib/review-learnings.sh` to review accumulated learnings
+3. Approve valuable insights that should update documentation
+4. Reject learnings that are too specific, temporary, or not useful for future iterations
+5. Run US-006c (when implemented) to apply approved learnings to files
+
+**Output:**
+- Creates `progress.txt.backup` before making changes
+- Updates progress.txt with approval/rejection tags
+- Shows summary: number of approved, rejected, and skipped learnings
+
+**When to review:**
+- After completing multiple stories (batch review)
+- Before applying learnings to documentation (US-006c)
+- When cleaning up progress.txt (US-016)
+- Anytime you want to filter captured insights
 
 ### Integration with Build Phase
 

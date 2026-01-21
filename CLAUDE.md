@@ -55,6 +55,30 @@ Append a new entry with:
 
 **On-Demand Capture**: Learnings can also be captured on-demand using the `/claudeception` skill or by running `./lib/capture-learning.sh` manually at any time during development.
 
+#### Review Learnings (Optional)
+Periodically review captured learnings before they're applied to documentation:
+```bash
+./lib/review-learnings.sh
+```
+
+This script:
+- Shows all unreviewed learnings from progress.txt
+- Lets you approve, reject, or skip each learning
+- Marks approved learnings with `[APPROVED]` tag
+- Marks rejected learnings with `[REJECTED: reason]` tag
+- Creates a backup (progress.txt.backup) before making changes
+
+**When to review:**
+- Before applying learnings to SKILL.md or AGENTS.md files (US-006c)
+- After completing several stories to batch review learnings
+- When you want to filter out less useful insights
+
+**Review options:**
+- **(a) Approve** - Mark learning for application to skills/docs
+- **(r) Reject** - Mark as not applicable (optionally provide reason)
+- **(s) Skip** - Leave for later review
+- **(q) Quit** - Stop reviewing and save changes
+
 #### Consolidate Patterns
 At the **top** of progress.txt, maintain a "Codebase Patterns" section with general, reusable insights (not story-specific details).
 
