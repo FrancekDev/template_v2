@@ -62,7 +62,7 @@
       "description": "As a developer, I want compound engineering capabilities in my template, so that I can handle complex, multi-step engineering tasks efficiently.",
       "priority": "high",
       "complexity": "medium",
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "Compound-engineering skill integrated into skills/compound-engineering/",
         "SKILL.md file properly formatted",
