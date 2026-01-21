@@ -6,11 +6,18 @@
 #
 # This script can also be run standalone if you already have prd.json.
 # Adapted for Claude Code in VSCode terminal
+#
+# Usage:
+#   ./ralph-loop.sh                    # Complete all stories, max 10 iterations
+#   ./ralph-loop.sh 20                 # Complete all stories, max 20 iterations
+#   ./ralph-loop.sh 20 3               # Complete 3 stories, max 20 iterations
+#   ./ralph-loop.sh 10 1               # Complete 1 story, max 10 iterations
 
 set -e
 
 # Configuration
 MAX_ITERATIONS=${1:-10}
+MAX_STORIES=${2:-999}  # Default: unlimited stories (999 is effectively unlimited)
 PRD_FILE="prd.json"
 PROGRESS_FILE="progress.txt"
 PROMPT_FILE="CLAUDE.md"
@@ -88,14 +95,28 @@ archive_if_needed() {
     echo "$current_branch" > "$BRANCH_FILE"
 }
 
+# Count completed stories in prd.json
+count_completed_stories() {
+    jq '[.userStories[] | select(.passes == true)] | length' "$PRD_FILE"
+}
+
 # Main loop
 main() {
     log_info "Starting Ralph Loop for Claude Code"
     log_info "Max iterations: $MAX_ITERATIONS"
+    if [ "$MAX_STORIES" -lt 999 ]; then
+        log_info "Max stories: $MAX_STORIES"
+    else
+        log_info "Max stories: unlimited"
+    fi
     echo ""
 
     check_prerequisites
     archive_if_needed
+
+    # Track initial completed count
+    initial_completed=$(count_completed_stories)
+    stories_completed_this_run=0
 
     for iteration in $(seq 1 "$MAX_ITERATIONS"); do
         echo ""
@@ -142,8 +163,22 @@ EOF
 
         rm "$output_file"
 
+        # Check if we've completed enough stories
+        current_completed=$(count_completed_stories)
+        stories_completed_this_run=$((current_completed - initial_completed))
+
+        if [ "$stories_completed_this_run" -ge "$MAX_STORIES" ]; then
+            echo ""
+            log_success "════════════════════════════════════════════════════════════"
+            log_success "Completed $stories_completed_this_run stories (target: $MAX_STORIES)"
+            log_success "Stopping as requested. Run ./ralph-loop.sh again to continue."
+            log_success "════════════════════════════════════════════════════════════"
+            exit 0
+        fi
+
         # Pause before next iteration
-        log_info "Iteration $iteration complete. Continuing to next iteration..."
+        log_info "Iteration $iteration complete. Stories completed this run: $stories_completed_this_run/$MAX_STORIES"
+        log_info "Continuing to next iteration..."
         sleep 2
     done
 
