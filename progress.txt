@@ -121,3 +121,108 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - Element detection may fail if page not fully loaded (document this in troubleshooting)
 
 ---
+
+## [US-004] - Integrate Compound-Engineering Skill
+**Date**: 2026-01-21 20:15
+**Status**: ✓ Complete
+
+### What Was Done
+- Researched compound-engineering methodology and plugin capabilities via web search and documentation
+- Created skills/compound-engineering/ directory structure
+- Wrote comprehensive SKILL.md documentation (350+ lines) covering:
+  - Core philosophy and concepts (Plan → Work → Review → Compound cycle)
+  - The 80/20 principle (80% planning/review, 20% implementation)
+  - Four core commands: /workflows:plan, /workflows:work, /workflows:review, /workflows:compound
+  - When to use compound engineering vs when not to
+  - Integration with this template's workflow
+  - Best practices and troubleshooting
+  - Synergy with Claudeception skill
+- Updated WORKFLOW.md with dedicated Compound Engineering section (200+ lines) including:
+  - Overview and philosophy
+  - Detailed command documentation
+  - Integration examples with template phases
+  - Voice-to-feature pipeline explanation
+  - Best practices and troubleshooting
+- Updated file structure diagram in WORKFLOW.md to include compound-engineering skill
+- Ran all quality checks: all passing
+- Files modified: skills/compound-engineering/SKILL.md (new), WORKFLOW.md
+
+### Learnings for Future Iterations
+
+**Pattern: Compound Engineering Philosophy**
+- Compound engineering inverts traditional development: each feature makes future work easier, not harder
+- Core cycle: Plan → Work → Review → Compound → Repeat
+- 80/20 principle: allocate 80% to planning/review, 20% to implementation
+- This catches flaws early when changes are cheap (planning stage) vs expensive (post-implementation)
+- Goal: turn software development from a depreciating asset into an appreciating one
+
+**Compound Engineering Commands**
+- `/workflows:plan` - Convert feature ideas into detailed implementation strategies
+- `/workflows:work` - Execute plans using worktrees and task management
+- `/workflows:review` - Multi-agent code assessment (security, performance, quality, docs)
+- `/workflows:compound` - Record insights to streamline subsequent work
+- Plugin installation: `/plugin marketplace add` then `/plugin install compound-engineering`
+
+**Integration with This Template**
+- Compound engineering aligns perfectly with autonomous build workflow:
+  - Phase 2: Use /workflows:plan for detailed user stories
+  - Phase 6: Build loop embodies compound principles (one story at a time, quality checks, learning capture)
+  - Between stories: Use /workflows:compound to capture learnings
+  - Before merging: Use /workflows:review for multi-agent review
+- Progress.txt = immediate learnings capture (compound knowledge)
+- AGENTS.md = pattern capture for directories
+- Synergy with Claudeception: compound provides workflow structure, Claudeception provides learning extraction
+
+**Voice-to-Feature Pipeline**
+- At companies like Every, engineers use voice input to describe features
+- Claude triggers cascade: research → detailed issue → parallel agent execution
+- Multiple terminals run different agents simultaneously (frontend, backend, tests, docs)
+- Human reviews architecture decisions (not syntax)
+- Results in 2-person teams producing 15-person team output
+
+**Documentation Approach**
+- For methodology/workflow skills, emphasize philosophy and principles first
+- Explain "why" before "how" (why 80/20, why compound vs traditional)
+- Include concrete examples of each command with realistic scenarios
+- Show integration points with existing template workflow
+- Document synergies with related skills (Claudeception)
+- Best practices should be practical and actionable
+
+**Research Process**
+- Web search revealed: compound-engineering plugin repository, articles explaining methodology
+- WebFetch on GitHub repo provided installation and core concepts
+- WebFetch on article provided practical implementation details and philosophy
+- Combined sources gave complete picture: what it is, how to use it, why it matters
+
+**Quality Checks**
+- Template quality checks remain stable: shellcheck (optional), PRD exists, CLAUDE.md exists
+- All checks continue to pass for skill integration stories
+- Pattern proves reliable across multiple skill integrations (US-002, US-003, US-004)
+
+**When to Use Compound Engineering**
+- Complex multi-step projects requiring architectural design
+- Team collaboration with parallel development
+- Long-term codebases that will evolve
+- Quality-critical systems requiring thorough review
+- NOT for: single-file fixes, trivial bugs, throwaway POCs, learning exercises
+
+**Gotchas**
+- Plugin must be restarted after installation (restart Claude Code)
+- Requires git repository initialized and clean working directory
+- Worktree creation requires sufficient permissions
+- Review can take time for large changes (consider breaking into smaller pieces)
+- The 80/20 split feels counterintuitive at first (resist urge to "just start coding")
+
+**Codebase Patterns Update**
+- Skill integration follows consistent pattern across US-002, US-003, US-004:
+  1. Research via web search and documentation
+  2. Create skills/[name]/ directory
+  3. Write comprehensive SKILL.md (200+ lines)
+  4. Update WORKFLOW.md with dedicated section
+  5. Update file structure diagram
+  6. Run quality checks
+  7. Update progress.txt with learnings
+  8. Commit and mark complete
+- This pattern is proven and should be reused for future skill integrations
+
+---
