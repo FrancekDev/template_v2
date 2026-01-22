@@ -1188,3 +1188,99 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - Add progress.txt parsing and validation tests
 
 ---
+
+## [US-024] - Handle Empty or Missing Required Files
+**Date**: 2026-01-22 18:35
+**Status**: ✓ Complete
+
+### What Was Done
+- Verified all phase scripts (2-6) have comprehensive file validation
+- Phase 2 (2-generate-prd.sh:25-29): Validates interview notes exist, suggests "Run ./phases/1-discover.sh first"
+- Phase 3 (3-architecture.sh:25-29): Validates PRD exists, suggests "Run ./phases/2-generate-prd.sh first"
+- Phase 4 (4-edge-cases.sh:25-29): Validates PRD exists, suggests "Run ./phases/2-generate-prd.sh first"
+- Phase 6 (6-build.sh:20-24): Validates PRD exists, suggests "Complete phases 1-5 first"
+- Phase 6 (6-build.sh:111-115): Validates prd.json exists after conversion, provides clear error and exit
+- Ralph loop (ralph-loop.sh:190-196): Handles empty user story list with success message "All tasks completed successfully!"
+- All validation provides clear error messages and actionable next steps
+- No changes required - all acceptance criteria already implemented in earlier iterations
+- Files analyzed: phases/2-generate-prd.sh, phases/3-architecture.sh, phases/4-edge-cases.sh, phases/6-build.sh, ralph-loop.sh
+
+### Learnings for Future Iterations
+
+**Pattern: Retroactive Story Completion**
+- User stories can be added to PRD after functionality already exists
+- Edge case stories (US-020 through US-030) were added retrospectively to document robustness requirements
+- Validation code was implemented during initial workflow development (US-001, US-007, US-008)
+- When implementing retroactive story: verify acceptance criteria are met, document existing implementation, mark complete
+- No new code needed if criteria already satisfied
+
+**Pattern: Prerequisites Validation in Phase Scripts**
+- All phase scripts follow consistent validation pattern at start (lines 19-30 typically)
+- Check for prerequisite files with `[ ! -f "$FILE" ]`
+- Provide clear error message with ❌ emoji: "Error: X not found at Y"
+- Suggest remediation action: "Run ./phases/N-name.sh first" or "Complete phases 1-X first"
+- Exit with code 1 (error) to prevent phase from continuing
+- This prevents confusing errors later in the phase
+
+**Pattern: Error Messages Best Practices**
+- Use ❌ emoji for visual impact in terminal output
+- Two-line format: "Error: description" + "Remediation action"
+- Specific file paths in error messages (don't say "file not found", say "PRD not found at tasks/prd.md")
+- Suggest exact command to run: "./phases/X-name.sh" not "run previous phase"
+- Exit immediately after error (no fallback behavior that might hide the problem)
+
+**Ralph Loop Empty Story Handling**
+- `get_current_story_id()` returns "NONE" when no incomplete stories exist
+- Main loop checks for "NONE" at lines 190-196
+- Displays success message with visual separator (════ lines)
+- Exits cleanly with code 0 (success)
+- This handles both: initially empty prd.json OR all stories completed scenario
+
+**File Validation Across Workflow**
+- Phase 1: No prerequisites (discovery phase, generates interview notes)
+- Phase 2: Requires interview notes from Phase 1
+- Phase 3: Requires PRD from Phase 2
+- Phase 4: Requires PRD from Phase 2
+- Phase 5: Converts PRD markdown → prd.json (interactive, not enforced)
+- Phase 6: Requires PRD from Phase 2, validates prd.json exists or prompts creation
+- Ralph loop: Requires prd.json with valid structure (validated by Phase 6)
+
+**Validation Consistency Pattern**
+- All phase scripts use identical validation structure for SKILL_FILE and INPUT_FILE
+- Copy-paste pattern ensures consistency across phases
+- Maintenance benefit: fixing validation bug in one place suggests fix for all phases
+- Testing benefit: can test validation by manually removing prerequisite files
+
+**JSON Validation in Phase 6**
+- Phase 6 checks prd.json exists (line 111)
+- Phase 6 also validates JSON structure with `jq empty prd.json` (line 119+)
+- Two-stage validation: existence check THEN structure check
+- This prevents jq errors when file doesn't exist
+
+**Edge Case Coverage Assessment**
+- US-024 acceptance criteria focused on "empty or missing files"
+- Validation covers: missing interview notes, missing PRD, missing prd.json, empty user story list
+- Not covered by US-024 (but exist as separate stories):
+  - Corrupted/invalid files (US-020, US-028, US-029)
+  - Missing dependencies/tools (US-027)
+  - Network failures (US-021)
+  - API failures (US-022)
+- Edge case stories are comprehensive and well-organized
+
+**Documentation Through Code**
+- Shell script error messages serve as inline documentation
+- User reads error → knows exactly what to do next
+- No need to consult separate docs for common "file not found" errors
+- Self-documenting workflow: error messages guide user through phases
+
+**Gotchas**
+- None encountered - all validation was already correct
+- Retrospective stories like this are low-risk (just verification + documentation)
+- Could have been marked complete earlier if validation had been explicitly linked to this story
+
+**Quality Checks**
+- Template quality checks remain stable and passing
+- Shellcheck optional (skipped), PRD exists, CLAUDE.md exists
+- No code changes means no new test surface area
+
+---
