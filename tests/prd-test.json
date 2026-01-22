@@ -1,0 +1,64 @@
+{
+  "project": "Simple Calculator - End-to-End Test Project",
+  "version": "1.0",
+  "qualityChecks": [
+    "bash -c '[ -f package.json ] && echo \"package.json exists\" || exit 1'",
+    "bash -c '[ -f src/calculator.ts ] && echo \"Source file exists\" || exit 1'"
+  ],
+  "userStories": [
+    {
+      "id": "TEST-001",
+      "title": "Project Setup",
+      "description": "As a developer, I want a Node.js/TypeScript project initialized with proper configuration, so that I can start implementing calculator functionality.",
+      "priority": "high",
+      "complexity": "simple",
+      "passes": false,
+      "acceptanceCriteria": [
+        "package.json exists with project metadata",
+        "TypeScript configuration (tsconfig.json) is present",
+        "Project has src/ directory for source code",
+        "Project has a .gitignore file"
+      ],
+      "dependencies": [],
+      "category": "setup"
+    },
+    {
+      "id": "TEST-002",
+      "title": "Implement Basic Calculator Functions",
+      "description": "As a user, I want basic arithmetic operations (add, subtract, multiply, divide), so that I can perform simple calculations.",
+      "priority": "high",
+      "complexity": "simple",
+      "passes": false,
+      "acceptanceCriteria": [
+        "src/calculator.ts file with add(a, b) function",
+        "src/calculator.ts file with subtract(a, b) function",
+        "src/calculator.ts file with multiply(a, b) function",
+        "src/calculator.ts file with divide(a, b) function",
+        "All functions return correct number type",
+        "Divide function handles division by zero"
+      ],
+      "dependencies": [
+        "TEST-001"
+      ],
+      "category": "core"
+    },
+    {
+      "id": "TEST-003",
+      "title": "Add README Documentation",
+      "description": "As a user, I want clear documentation explaining how to use the calculator, so that I understand the API.",
+      "priority": "medium",
+      "complexity": "simple",
+      "passes": false,
+      "acceptanceCriteria": [
+        "README.md exists in project root",
+        "README includes project description",
+        "README shows usage examples for all four operations",
+        "README explains installation and setup steps"
+      ],
+      "dependencies": [
+        "TEST-002"
+      ],
+      "category": "documentation"
+    }
+  ]
+}

@@ -289,7 +289,7 @@
       "description": "As a template maintainer, I want an end-to-end test that validates the full workflow, so that I know the template works before using it for real projects.",
       "priority": "high",
       "complexity": "medium",
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "Test project in tests/ directory",
         "Runs through all 6 phases automatically",

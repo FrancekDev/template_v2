@@ -1076,3 +1076,115 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - Could add metrics: iterations per story, time per iteration, success rate
 
 ---
+
+## [US-014] - Create End-to-End Test Project
+**Date**: 2026-01-22 18:20
+**Status**: ✓ Complete
+
+### What Was Done
+- Created tests/ directory structure with sample-nodejs-project/ subdirectory
+- Implemented tests/prd-test.json with 3 simple user stories (setup, calculator functions, docs)
+- Created run-tests.sh script (380+ lines) with 5 test suites and 45 test cases
+- Test suites cover: core dependencies, template structure, test project setup, PRD validation, skill integration
+- Implemented test helper functions: assert_file_exists, assert_dir_exists, assert_command_exists
+- Created comprehensive tests/README.md documentation (400+ lines)
+- Documented test coverage, limitations, future enhancements, troubleshooting
+- Fixed phase script filename references (1-discover.sh, 2-generate-prd.sh, 5-validate.sh)
+- All 45 tests passing: validates files, directories, JSON structure, skills
+- Files modified: tests/prd-test.json (new), run-tests.sh (new), tests/README.md (new)
+
+### Learnings for Future Iterations
+
+**Pattern: End-to-End Test Design**
+- Tests should validate structure, not behavior (keeps tests fast and deterministic)
+- Use temporary workspace for test environment (create, validate, cleanup)
+- Test suites organized by concern: dependencies, structure, setup, validation, features
+- Each test suite should be independent and self-contained
+- Cleanup in failure cases prevents test directory pollution
+- Exit code 0 = all pass, 1 = any failure (standard test convention)
+
+**Test PRD Design Principles**
+- Keep test PRD minimal (3-5 stories) for fast validation
+- Use simple, well-understood domain (calculator, todo list, etc.)
+- Quality checks should validate structure, not execution (file existence vs npm test)
+- Progressive complexity: setup → core → docs pattern
+- Dependencies should be explicit in story metadata
+- Each story should be completable independently
+
+**Bash Test Script Patterns**
+- Use color-coded output for readability (GREEN=pass, RED=fail, BLUE=info, YELLOW=warn)
+- Counter variables track totals: TESTS_RUN, TESTS_PASSED, TESTS_FAILED
+- Helper functions for common assertions (file exists, dir exists, command exists)
+- Each assertion increments counters and logs result
+- Summary function at end shows total/passed/failed counts
+- set -e ensures script fails fast on errors
+
+**Test Coverage Strategy**
+- What to test: structural integrity, file existence, JSON validity, dependencies available
+- What NOT to test: API calls, code generation, git operations, tool execution
+- Rationale: structural tests are fast, free, deterministic; functional tests are slow, costly, flaky
+- Document limitations explicitly so users understand scope
+- Provide manual testing instructions for full validation
+
+**Temporary Workspace Pattern**
+- Create workspace in tests/project/workspace/ for isolation
+- Copy only necessary files (workflow.sh, phases/, lib/, CLAUDE.md, PRD)
+- Generate config files (.template-config) programmatically
+- Validate workspace setup before running tests
+- Cleanup workspace at end (successful or failed)
+- Prevents pollution of main template directory
+
+**Test Documentation Best Practices**
+- README.md should cover: what is tested, what is NOT tested, how to run, how to extend
+- Include troubleshooting section for common errors
+- Document limitations and future enhancements
+- Provide manual testing instructions as supplement
+- Cross-reference related documentation (WORKFLOW.md, RALPH.md, examples/)
+- Use progressive disclosure: quick start → details → advanced
+
+**JSON Validation Patterns**
+- Use jq empty to validate JSON syntax: `jq empty file.json`
+- Use jq -e '.field' to check field existence: returns non-zero if missing
+- Use jq 'length' to count array elements
+- Validate structure before content (ensure JSON valid before querying fields)
+- Error messages should be specific (missing field X vs invalid JSON)
+
+**Phase Script Filename Convention**
+- Current naming: 1-discover.sh, 2-generate-prd.sh, 3-architecture.sh, 4-edge-cases.sh, 5-validate.sh, 6-build.sh
+- Tests must reference actual filenames, not assumed names
+- Check actual directory listing before writing tests
+- Convention is N-descriptive-name.sh where N is phase number
+
+**Assertion Function Design**
+- Functions should handle file/dir/command checks uniformly
+- Increment test counter on each call
+- Log pass/fail with color coding
+- Return 0 on success, 1 on failure (bash convention)
+- Description parameter makes output self-documenting
+- Use consistent output format: [STATUS] description - details
+
+**Gotchas**
+- Phase script filenames differ from assumed names (discovered via test failure)
+- Tests directory doesn't exist initially, glob pattern in quality checks fails (expected)
+- Workspace cleanup needed even on failure (use cleanup function in trap)
+- Color codes in bash: \033[0;3Xm where X is color code
+- jq -e returns non-zero on null/false, useful for existence checks
+- mktemp creates files in /tmp which may not persist across reboots
+
+**Integration with Existing Workflow**
+- Tests validate structure created by US-001 through US-011
+- Test PRD follows format established in examples/prd-task-manager.json
+- Test documentation follows pattern from docs/FAQ.md, docs/QUALITY-CHECKS.md
+- Run via ./run-tests.sh (consistent with other ./scripts.sh pattern)
+- Can be integrated into CI/CD for automated validation
+
+**Future Test Enhancements Identified**
+- Add Python test PRD for multi-tech-stack coverage
+- Add integration tests for quality check execution (requires tools installed)
+- Add git repository initialization and commit tests
+- Add state management tests (.workflow-state transitions)
+- Add skill loading tests (if Claude Code supports headless testing)
+- Add multi-iteration Ralph loop simulation with mocked Claude responses
+- Add progress.txt parsing and validation tests
+
+---
