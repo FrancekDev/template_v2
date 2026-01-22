@@ -87,7 +87,9 @@
         "Include code examples and patterns",
         "Add to PRD generation phase as optional guidance"
       ],
-      "dependencies": ["US-007"],
+      "dependencies": [
+        "US-007"
+      ],
       "category": "skills"
     },
     {
@@ -104,7 +106,9 @@
         "Triggered automatically at end of each story or on-demand via Claudeception skill",
         "Documentation explains what gets captured and why"
       ],
-      "dependencies": ["US-002"],
+      "dependencies": [
+        "US-002"
+      ],
       "category": "self-updating"
     },
     {
@@ -121,7 +125,9 @@
         "Rejected learnings are marked but kept in progress.txt for reference",
         "Clear CLI prompts guide user through review process"
       ],
-      "dependencies": ["US-006a"],
+      "dependencies": [
+        "US-006a"
+      ],
       "category": "self-updating"
     },
     {
@@ -139,7 +145,9 @@
         "Logs all changes with timestamps",
         "Documentation explains how updates are applied"
       ],
-      "dependencies": ["US-006b"],
+      "dependencies": [
+        "US-006b"
+      ],
       "category": "self-updating"
     },
     {
@@ -175,7 +183,9 @@
         "Documentation explains how to customize checks",
         "Works for at least: Node.js, Python, React"
       ],
-      "dependencies": ["US-007"],
+      "dependencies": [
+        "US-007"
+      ],
       "category": "configuration"
     },
     {
@@ -192,7 +202,9 @@
         "Build phase handles non-code output (markdown, reports, etc.)",
         "Documentation explains non-code use cases"
       ],
-      "dependencies": ["US-007"],
+      "dependencies": [
+        "US-007"
+      ],
       "category": "configuration"
     },
     {
@@ -244,7 +256,12 @@
         "Skills are categorized (workflow, engineering, testing, etc.)",
         "Documentation explains how to add custom skills"
       ],
-      "dependencies": ["US-002", "US-003", "US-004", "US-005"],
+      "dependencies": [
+        "US-002",
+        "US-003",
+        "US-004",
+        "US-005"
+      ],
       "category": "skills"
     },
     {
@@ -261,7 +278,9 @@
         "Documentation includes tips for reducing token usage",
         "Autonomous build loop chunks work efficiently"
       ],
-      "dependencies": ["US-006c"],
+      "dependencies": [
+        "US-006c"
+      ],
       "category": "optimization"
     },
     {
@@ -279,7 +298,10 @@
         "Can be run with ./run-tests.sh",
         "Documents test coverage and limitations"
       ],
-      "dependencies": ["US-007", "US-008"],
+      "dependencies": [
+        "US-007",
+        "US-008"
+      ],
       "category": "testing"
     },
     {
@@ -314,7 +336,12 @@
         "Runs automatically when progress.txt exceeds size threshold",
         "Documentation explains consolidation process"
       ],
-      "dependencies": ["US-002", "US-006a", "US-006b", "US-006c"],
+      "dependencies": [
+        "US-002",
+        "US-006a",
+        "US-006b",
+        "US-006c"
+      ],
       "category": "optimization"
     },
     {
@@ -340,7 +367,7 @@
       "description": "As a developer, I want the Ralph autonomous build loop verified and documented, so that I understand how phase 6 works and can trust it to build my projects reliably.",
       "priority": "high",
       "complexity": "medium",
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "Test the existing Ralph build system with a sample project",
         "Verify it correctly reads prd.json and implements stories iteratively",
@@ -351,7 +378,9 @@
         "Document common issues and troubleshooting",
         "Create example prd.json that demonstrates a complete build"
       ],
-      "dependencies": ["US-008"],
+      "dependencies": [
+        "US-008"
+      ],
       "category": "build-system"
     },
     {
@@ -370,7 +399,12 @@
         "Documentation explains how to add tests for new skills",
         "Can run tests for specific skills: ./test-skills.sh claudeception"
       ],
-      "dependencies": ["US-002", "US-003", "US-004", "US-005"],
+      "dependencies": [
+        "US-002",
+        "US-003",
+        "US-004",
+        "US-005"
+      ],
       "category": "testing"
     },
     {
@@ -388,7 +422,9 @@
         "Option to restore from backup if available",
         "Workflow doesn't crash on file read errors"
       ],
-      "dependencies": ["US-010"],
+      "dependencies": [
+        "US-010"
+      ],
       "category": "edge-cases"
     },
     {
@@ -406,7 +442,12 @@
         "Fallback to cached or local copy if available",
         "Documentation explains how to work offline"
       ],
-      "dependencies": ["US-002", "US-003", "US-004", "US-005"],
+      "dependencies": [
+        "US-002",
+        "US-003",
+        "US-004",
+        "US-005"
+      ],
       "category": "edge-cases"
     },
     {
@@ -425,7 +466,10 @@
         "Maximum retry attempts configurable (default: 3)",
         "Clear error messages distinguish between rate limits, failures, and other errors"
       ],
-      "dependencies": ["US-018", "US-013"],
+      "dependencies": [
+        "US-018",
+        "US-013"
+      ],
       "category": "edge-cases"
     },
     {
@@ -443,7 +487,9 @@
         "Lock is automatically removed on clean exit",
         "Lock removal on crash or Ctrl+C (trap cleanup)"
       ],
-      "dependencies": ["US-010"],
+      "dependencies": [
+        "US-010"
+      ],
       "category": "edge-cases"
     },
     {
@@ -480,7 +526,10 @@
         "Option to run individual check for testing: npm run typecheck",
         "Documentation explains how to fix common quality check issues"
       ],
-      "dependencies": ["US-008", "US-018"],
+      "dependencies": [
+        "US-008",
+        "US-018"
+      ],
       "category": "edge-cases"
     },
     {
@@ -498,7 +547,9 @@
         "Warn if progress.txt exceeds 1MB",
         "Suggest consolidation when limits approached"
       ],
-      "dependencies": ["US-016"],
+      "dependencies": [
+        "US-016"
+      ],
       "category": "edge-cases"
     },
     {
@@ -516,7 +567,10 @@
         "Clear installation instructions for each missing dependency",
         "Option to skip dependency checks (at user's risk)"
       ],
-      "dependencies": ["US-003", "US-008"],
+      "dependencies": [
+        "US-003",
+        "US-008"
+      ],
       "category": "edge-cases"
     },
     {
@@ -535,7 +589,9 @@
         "Clear error messages point to specific validation failures",
         "Option to lint/validate prd.json: ./validate-prd.sh"
       ],
-      "dependencies": ["US-018"],
+      "dependencies": [
+        "US-018"
+      ],
       "category": "edge-cases"
     },
     {
@@ -553,7 +609,10 @@
         "Validate markdown format before accepting entries",
         "Recovery mode to manually edit and validate progress.txt"
       ],
-      "dependencies": ["US-006a", "US-016"],
+      "dependencies": [
+        "US-006a",
+        "US-016"
+      ],
       "category": "edge-cases"
     },
     {
@@ -571,8 +630,33 @@
         "Exits cleanly with success status",
         "Documents that empty builds are valid scenarios"
       ],
-      "dependencies": ["US-018"],
+      "dependencies": [
+        "US-018"
+      ],
       "category": "edge-cases"
+    },
+    {
+      "id": "US-031",
+      "title": "Fix Ralph Loop Multi-Story Continuation",
+      "description": "As a developer, I want the Ralph loop to continue autonomously through multiple stories with per-story iteration limits, so that multi-story builds complete without manual intervention.",
+      "priority": "high",
+      "complexity": "medium",
+      "passes": true,
+      "acceptanceCriteria": [
+        "Iteration counter resets between stories (each story gets MAX_ITERATIONS attempts)",
+        "Validate 'claude' command exit code (0 = success, non-zero = error)",
+        "Detect when prd.json was not modified (no progress made) in an iteration",
+        "After 2 consecutive failed iterations, prompt: retry, skip story, or abort",
+        "Log progress: 'Iteration X/MAX - Story US-XXX - Status: [success|failed|no_progress]'",
+        "Verify story count increases after successful iteration",
+        "Context clears between stories (fresh memory for each story)",
+        "Test: './ralph-loop.sh 10 2' completes 2 stories autonomously",
+        "Document troubleshooting for 'loop stops after 1 story' in RALPH.md"
+      ],
+      "dependencies": [
+        "US-018"
+      ],
+      "category": "build-system"
     }
   ]
 }

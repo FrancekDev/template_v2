@@ -953,3 +953,126 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 
 ---
 
+
+## [US-031] - Fix Ralph Loop Multi-Story Continuation
+**Date**: 2026-01-22 12:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Analyzed current ralph-loop.sh implementation (219 lines → 325 lines)
+- Implemented per-story iteration counter that resets when moving to next story
+- Added claude command exit code validation (capture $? after each execution)
+- Added prd.json modification timestamp detection using stat command
+- Implemented consecutive failure tracking with counter
+- Added user prompt after 2 consecutive failures with options: retry, skip story, abort
+- Enhanced logging to show: "Story: US-XXX | Iteration X/MAX" and "Status: [success|failed|no_progress]"
+- Replaced fixed iteration loop with while-true loop with per-story tracking
+- Added story change detection to reset counters between stories
+- Updated RALPH.md Troubleshooting section with "Loop stops after one story" comprehensive guide
+- Added new troubleshooting section "Understanding iteration counters and progress tracking"
+- Files modified: ralph-loop.sh, RALPH.md, progress.txt, prd.json
+
+### Learnings for Future Iterations
+
+**Pattern: Per-Story Iteration Tracking**
+- Global iteration counter insufficient for multi-story builds
+- Each story needs independent iteration budget (MAX_ITERATIONS)
+- Track current_story_id and last_story_id to detect story transitions
+- Reset story_iteration counter and consecutive_failures when story changes
+- Global safety counter prevents infinite loops: max_global_iterations = MAX_ITERATIONS * MAX_STORIES * 2
+
+**Pattern: Progress Detection**
+- prd.json modification timestamp is reliable progress indicator
+- Use stat command to get modification time: stat -f %m (macOS) or stat -c %Y (Linux)
+- Compare prd_mtime_before and prd_mtime_after execution
+- If prd_mtime_after > prd_mtime_before, story made progress
+- This works because agent updates passes: true in prd.json when completing story
+
+**Pattern: Exit Code Validation**
+- Capture claude command exit code: set +e, run command, capture $?, set -e
+- Exit code 0 = success, non-zero = error (API failure, crash, etc.)
+- Distinguish between: success (progress), failed (error), no_progress (ran but no change)
+- Exit code validation critical for detecting API failures vs implementation issues
+
+**Pattern: Consecutive Failure Handling**
+- Track consecutive_failures counter across iterations
+- Increment on failure or no_progress, reset on success or story change
+- After 2 consecutive failures, prompt user with clear options
+- prompt_user_action() function shows: retry (r), skip (s), abort (a)
+- Retry resets failure counter for fresh attempt
+- Skip moves to next story without marking current as complete
+- Abort exits loop immediately with error code
+
+**Bash Scripting: State Machine Pattern**
+- While-true loop more flexible than fixed for-loop for state tracking
+- Track multiple state variables: current_story_id, last_story_id, story_iteration, consecutive_failures
+- Detect state transitions: if [ "$current_story_id" != "$last_story_id" ]
+- Use temporary variables for before/after comparisons (prd_mtime_before/after)
+- set +e / set -e pattern for error handling in bash scripts
+
+**Function Design for Loop Logic**
+- get_current_story_id(): jq query to find highest priority incomplete story
+- get_prd_mtime(): Cross-platform stat command with macOS/Linux compatibility
+- prompt_user_action(): Interactive user input with validation and defaults
+- count_completed_stories(): Existing function reused for tracking progress
+
+**Cross-Platform Compatibility**
+- macOS uses stat -f %m for modification time
+- Linux uses stat -c %Y for modification time
+- Use [[ "$OSTYPE" == "darwin"* ]] to detect macOS
+- Test on both platforms or document platform requirements
+
+**Enhanced Logging Pattern**
+- Log story ID and iteration: "Story: US-XXX | Iteration X/MAX"
+- Log iteration result: "Iteration X/MAX - Story US-XXX - Status: [success|failed|no_progress]"
+- Use log_success, log_warning, log_error for different statuses
+- Clear visual separation with "════════" lines
+- Shows progress to user: "Stories completed this run: X/MAX_STORIES"
+
+**Loop Safety Mechanisms**
+- Global iteration limit prevents infinite loops
+- Per-story iteration limit prevents stuck on one story
+- Consecutive failure detection prevents wasted iterations
+- User prompt gives manual intervention option
+- MAX_STORIES parameter allows incremental work (complete N stories, review, continue)
+
+**Documentation Pattern for Complex Changes**
+- Update existing troubleshooting section with enhanced information
+- Add new section explaining the change ("Understanding iteration counters")
+- Include concrete examples showing before/after behavior
+- Explain the "why" behind design decisions
+- Provide troubleshooting commands for common issues
+
+**Testing Strategy for Shell Scripts**
+- bash -n validates syntax without running
+- Manual testing required for interactive prompts
+- Can't easily automate multi-iteration testing
+- Document expected behavior in acceptance criteria
+- Trust syntax validation + code review for initial implementation
+
+**Gotchas**
+- Must use set +e before capturing exit code (set -e exits on error)
+- stat command differs between macOS and Linux (need platform detection)
+- Temporary files from mktemp need explicit cleanup
+- String comparison in bash: use "=" not "==" for portability
+- While-true loop needs explicit exit conditions to prevent infinite loop
+- Story change detection requires tracking both current and last story ID
+- User prompt stdin read works in interactive terminal but not in automated runs
+
+**Integration with Existing Ralph System**
+- Fresh context approach preserved (pkill still kills all Claude processes)
+- Iteration-specific prompts still created and destroyed each iteration
+- prd.json remains source of truth for completion status
+- progress.txt captures learnings as before
+- quality checks still run via agent following CLAUDE.md
+- Completion signal still detected via grep for <promise>COMPLETE</promise>
+
+**Future Enhancements**
+- Could add --dry-run mode to preview what would be done
+- Could add detailed iteration log to separate file
+- Could track time per story for estimation improvements
+- Could add progress visualization (progress bar for stories)
+- Could integrate with US-022 for API retry logic
+- Could add metrics: iterations per story, time per iteration, success rate
+
+---

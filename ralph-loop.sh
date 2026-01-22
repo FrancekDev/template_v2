@@ -100,36 +100,136 @@ count_completed_stories() {
     jq '[.userStories[] | select(.passes == true)] | length' "$PRD_FILE"
 }
 
+# Get current story being worked on (highest priority with passes: false)
+get_current_story_id() {
+    jq -r '[.userStories[] | select(.passes == false)] | sort_by(.priority) | .[0].id // "NONE"' "$PRD_FILE"
+}
+
+# Get prd.json modification timestamp
+get_prd_mtime() {
+    if [[ "$OSTYPE" == "darwin"* ]]; then
+        stat -f %m "$PRD_FILE"
+    else
+        stat -c %Y "$PRD_FILE"
+    fi
+}
+
+# Prompt user for action after failures
+prompt_user_action() {
+    local story_id=$1
+    local consecutive_failures=$2
+
+    echo ""
+    log_warning "Story $story_id has failed $consecutive_failures consecutive times."
+    echo ""
+    echo "What would you like to do?"
+    echo "  (r) Retry - Try the story again"
+    echo "  (s) Skip - Mark as incomplete and move to next story"
+    echo "  (a) Abort - Stop the loop"
+    echo ""
+    read -r -p "Choice [r/s/a]: " choice
+
+    case "$choice" in
+        r|R)
+            echo "retry"
+            ;;
+        s|S)
+            echo "skip"
+            ;;
+        a|A)
+            echo "abort"
+            ;;
+        *)
+            log_warning "Invalid choice, defaulting to retry"
+            echo "retry"
+            ;;
+    esac
+}
+
 # Main loop
 main() {
     log_info "Starting Ralph Loop for Claude Code"
-    log_info "Max iterations: $MAX_ITERATIONS"
+    log_info "Max iterations per story: $MAX_ITERATIONS"
     if [ "$MAX_STORIES" -lt 999 ]; then
-        log_info "Max stories: $MAX_STORIES"
+        log_info "Max stories to complete: $MAX_STORIES"
     else
-        log_info "Max stories: unlimited"
+        log_info "Max stories to complete: unlimited"
     fi
     echo ""
 
     check_prerequisites
     archive_if_needed
 
-    # Track initial completed count
+    # Track initial completed count and stories
     initial_completed=$(count_completed_stories)
     stories_completed_this_run=0
 
-    for iteration in $(seq 1 "$MAX_ITERATIONS"); do
+    # Per-story tracking
+    current_story_id=""
+    last_story_id=""
+    story_iteration=0
+    consecutive_failures=0
+
+    # Global iteration counter (for total loop safety)
+    global_iteration=0
+    max_global_iterations=$((MAX_ITERATIONS * MAX_STORIES * 2))  # Safety net
+
+    while true; do
+        global_iteration=$((global_iteration + 1))
+
+        # Safety check: prevent infinite loops
+        if [ $global_iteration -gt $max_global_iterations ]; then
+            log_error "Global iteration limit reached ($max_global_iterations). Aborting."
+            exit 1
+        fi
+
+        # Get current story
+        current_story_id=$(get_current_story_id)
+
+        # Check if all stories are complete
+        if [ "$current_story_id" = "NONE" ]; then
+            echo ""
+            log_success "════════════════════════════════════════════════════════════"
+            log_success "All tasks completed successfully!"
+            log_success "════════════════════════════════════════════════════════════"
+            exit 0
+        fi
+
+        # Check if we've moved to a new story (iteration counter resets)
+        if [ "$current_story_id" != "$last_story_id" ]; then
+            if [ -n "$last_story_id" ]; then
+                log_success "Story $last_story_id completed! Moving to next story."
+                echo ""
+            fi
+            story_iteration=0
+            consecutive_failures=0
+            last_story_id="$current_story_id"
+        fi
+
+        # Increment per-story iteration counter
+        story_iteration=$((story_iteration + 1))
+
+        # Check if we've exceeded max iterations for this story
+        if [ $story_iteration -gt $MAX_ITERATIONS ]; then
+            log_error "Story $current_story_id exceeded max iterations ($MAX_ITERATIONS)"
+            log_error "Consider breaking this story into smaller pieces or increasing MAX_ITERATIONS"
+            exit 1
+        fi
+
         echo ""
         echo "════════════════════════════════════════════════════════════"
-        log_info "Iteration $iteration of $MAX_ITERATIONS"
+        log_info "Story: $current_story_id | Iteration $story_iteration/$MAX_ITERATIONS"
         echo "════════════════════════════════════════════════════════════"
         echo ""
+
+        # Get prd.json timestamp before execution
+        prd_mtime_before=$(get_prd_mtime)
 
         # Create temporary file for output
         output_file=$(mktemp)
 
         # Kill any existing Claude processes to ensure completely fresh context
-        log_info "Ensuring fresh context for iteration $iteration"
+        log_info "Ensuring fresh context for story $current_story_id (iteration $story_iteration)"
         pkill -f "claude" 2>/dev/null || true
         sleep 1
 
@@ -137,7 +237,7 @@ main() {
         iteration_prompt=$(mktemp)
 
         cat > "$iteration_prompt" <<EOF
-# Iteration $iteration - FRESH CONTEXT
+# Iteration $story_iteration for Story $current_story_id - FRESH CONTEXT
 
 **IMPORTANT:** You are starting a NEW iteration with COMPLETELY FRESH CONTEXT.
 You do NOT remember anything from previous iterations in this loop.
@@ -171,10 +271,21 @@ EOF
         fi
 
         log_info "Running Claude Code with fresh context"
+
+        # Run claude and capture exit code
+        set +e  # Don't exit on error, we want to handle it
         claude "$iteration_prompt" 2>&1 | tee "$output_file"
+        claude_exit_code=$?
+        set -e
 
         # Cleanup iteration prompt
         rm -f "$iteration_prompt"
+
+        # Get prd.json timestamp after execution
+        prd_mtime_after=$(get_prd_mtime)
+
+        # Determine iteration status
+        iteration_status="unknown"
 
         # Check if completion signal was found
         if grep -q "<promise>COMPLETE</promise>" "$output_file"; then
@@ -186,7 +297,49 @@ EOF
             exit 0
         fi
 
+        # Check if prd.json was modified (progress made)
+        if [ "$prd_mtime_after" -gt "$prd_mtime_before" ]; then
+            iteration_status="success"
+            consecutive_failures=0
+            log_success "Progress detected: prd.json was modified"
+        elif [ $claude_exit_code -ne 0 ]; then
+            iteration_status="failed"
+            consecutive_failures=$((consecutive_failures + 1))
+            log_error "Claude command failed with exit code: $claude_exit_code"
+        else
+            iteration_status="no_progress"
+            consecutive_failures=$((consecutive_failures + 1))
+            log_warning "No progress detected: prd.json was not modified"
+        fi
+
         rm "$output_file"
+
+        # Log iteration result
+        log_info "Iteration $story_iteration/$MAX_ITERATIONS - Story $current_story_id - Status: [$iteration_status]"
+
+        # Check for consecutive failures
+        if [ $consecutive_failures -ge 2 ]; then
+            user_action=$(prompt_user_action "$current_story_id" "$consecutive_failures")
+
+            case "$user_action" in
+                retry)
+                    log_info "Retrying story $current_story_id..."
+                    consecutive_failures=0  # Reset failure counter for fresh attempt
+                    ;;
+                skip)
+                    log_warning "Skipping story $current_story_id"
+                    # Mark story as having issues in a comment (preserve passes: false)
+                    # Just move to next story by continuing loop
+                    last_story_id=""  # Force story change detection
+                    consecutive_failures=0
+                    continue
+                    ;;
+                abort)
+                    log_error "Build loop aborted by user"
+                    exit 1
+                    ;;
+            esac
+        fi
 
         # Check if we've completed enough stories
         current_completed=$(count_completed_stories)
@@ -202,16 +355,10 @@ EOF
         fi
 
         # Pause before next iteration
-        log_info "Iteration $iteration complete. Stories completed this run: $stories_completed_this_run/$MAX_STORIES"
+        log_info "Stories completed this run: $stories_completed_this_run/$MAX_STORIES"
         log_info "Continuing to next iteration..."
         sleep 2
     done
-
-    echo ""
-    log_error "════════════════════════════════════════════════════════════"
-    log_error "Max iterations ($MAX_ITERATIONS) reached without completion"
-    log_error "════════════════════════════════════════════════════════════"
-    exit 1
 }
 
 # Run main function

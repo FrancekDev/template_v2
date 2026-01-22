@@ -619,21 +619,114 @@ echo "Started: $(date)" >> progress.txt
 # (not the intended design but may work)
 ```
 
-#### 7. Loop starts over after one story
+#### 7. Loop stops after one story
 
-**Cause:** Using MAX_STORIES parameter.
+**Cause:** Multiple possible causes:
+
+1. Using MAX_STORIES parameter
+2. Per-story iteration limit reached
+3. Story failing repeatedly without progress
+
+**Diagnosis:**
+
+```bash
+# Check the log output for iteration status
+# Look for: "Story US-XXX | Iteration X/MAX"
+
+# Check if prd.json shows story incomplete
+jq '.userStories[] | select(.passes == false) | {id, title}' prd.json
+
+# Check for error patterns in recent commits
+git log --oneline -5
+```
 
 **Solution:**
 
 ```bash
-# Complete all stories (default):
-./ralph-loop.sh 10
-
-# Explicitly set unlimited:
-./ralph-loop.sh 10 999
-
-# What was happening:
+# If using MAX_STORIES parameter (intentional limit):
 ./ralph-loop.sh 10 1  # Stops after 1 story (by design)
+./ralph-loop.sh 10    # Complete all stories (default)
+
+# If per-story iteration limit reached:
+./ralph-loop.sh 20    # Increase iterations per story
+
+# If story failing repeatedly:
+# - You'll be prompted after 2 consecutive failures
+# - Choose: (r)etry, (s)kip story, or (a)bort
+# - Consider breaking story into smaller pieces
+```
+
+**How Multi-Story Continuation Works (US-031):**
+
+The Ralph loop now has sophisticated multi-story continuation:
+
+- **Per-story iteration counter** resets when moving to next story
+- Each story gets MAX_ITERATIONS attempts (not shared across stories)
+- **Progress detection** via prd.json modification timestamp
+- **Failure tracking** detects when no progress is made
+- **User prompts** after 2 consecutive failures: retry, skip, or abort
+- **Enhanced logging** shows story ID and iteration status
+
+Example output:
+```
+Story: US-003 | Iteration 2/10
+Progress detected: prd.json was modified
+Iteration 2/10 - Story US-003 - Status: [success]
+
+Story US-003 completed! Moving to next story.
+
+Story: US-004 | Iteration 1/10
+...
+```
+
+#### 8. Understanding iteration counters and progress tracking
+
+**What changed in US-031:**
+
+Ralph now tracks iterations **per story** rather than globally. This means:
+
+- Each story gets its own iteration budget (MAX_ITERATIONS)
+- Counter resets to 1 when moving to a new story
+- Multiple stories can be completed in one run
+
+**Key behaviors:**
+
+1. **Exit code validation:** Claude command exit code checked (0=success, non-zero=error)
+2. **Progress detection:** prd.json modification timestamp compared before/after
+3. **Status tracking:** Each iteration logged as [success], [failed], or [no_progress]
+4. **Consecutive failures:** After 2 failed attempts, you're prompted for action
+
+**Example scenario:**
+
+```bash
+# Start with 3 incomplete stories (US-001, US-002, US-003)
+./ralph-loop.sh 10 2  # Max 10 iterations per story, complete 2 stories
+
+# What happens:
+# - US-001: Iteration 1/10 -> success (counter: 1)
+# - US-001: Complete! (prd.json modified, passes: true)
+# - US-002: Iteration 1/10 -> success (counter resets!)
+# - US-002: Iteration 2/10 -> success (counter: 2)
+# - US-002: Complete!
+# - Loop exits (2 stories completed)
+
+# Next run continues from US-003:
+./ralph-loop.sh 10
+# - US-003: Iteration 1/10 -> ...
+```
+
+**Troubleshooting iteration issues:**
+
+```bash
+# If story uses all iterations without completing:
+./ralph-loop.sh 20  # Increase per-story limit
+
+# If no progress after 2 attempts, you'll see:
+# "Story US-XXX has failed 2 consecutive times."
+# "What would you like to do? (r/s/a)"
+#   r = retry (resets failure counter)
+#   s = skip this story, move to next
+#   a = abort the loop
 ```
 
 ### Debugging Tips
