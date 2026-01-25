@@ -100,9 +100,34 @@ count_completed_stories() {
     jq '[.userStories[] | select(.passes == true)] | length' "$PRD_FILE"
 }
 
-# Get current story being worked on (highest priority with passes: false)
+# Get current story being worked on (highest priority with passes: false and all dependencies met)
 get_current_story_id() {
-    jq -r '[.userStories[] | select(.passes == false)] | sort_by(.priority) | .[0].id // "NONE"' "$PRD_FILE"
+    jq -r '
+    # Create a lookup map of story id -> passes status
+    .userStories | map({(.id): .passes}) | add as $status_map |
+
+    # Filter stories to those that are incomplete and have all dependencies met
+    [.userStories[] |
+        select(.passes == false) |
+        select(
+            # If no dependencies, always eligible
+            (.dependencies | length == 0) or
+            # If has dependencies, all must have passes: true
+            (.dependencies | all($status_map[.] == true))
+        )
+    ] |
+
+    # Sort by numeric priority: high=0, medium=1, low=2
+    sort_by(
+        if .priority == "high" then 0
+        elif .priority == "medium" then 1
+        else 2
+        end
+    ) |
+
+    # Return first story ID or "NONE"
+    .[0].id // "NONE"
+    ' "$PRD_FILE"
 }
 
 # Get prd.json modification timestamp

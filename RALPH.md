@@ -135,6 +135,59 @@ EOF
 - ⚠️ Kills ALL Claude processes (could affect other sessions)
 - ⚠️ Agent re-reads context files each iteration (slower but more reliable)
 
+### Story Selection and Dependency Resolution
+
+**How Ralph Picks the Next Story:**
+
+Ralph uses the `get_current_story_id()` function to intelligently select which user story to implement next. The selection criteria (in order of importance):
+
+1. **Status**: Story must have `passes: false` (not yet complete)
+2. **Dependencies**: All dependencies must have `passes: true`
+3. **Priority**: Among eligible stories, pick highest priority
+
+**Priority Ranking:**
+- `high` = 0 (implemented first)
+- `medium` = 1 (implemented second)
+- `low` = 2 (implemented last)
+
+**Dependency Checking:**
+
+Before selecting a story, Ralph verifies that all items in the `dependencies` array have been completed:
+
+```bash
+# Story US-020 depends on US-010
+{
+  "id": "US-020",
+  "dependencies": ["US-010"],
+  "passes": false
+}
+
+# US-020 will NOT be selected until US-010 has passes: true
+```
+
+**Example Selection Logic:**
+
+Given these stories:
+```json
+[
+  {"id": "US-010", "priority": "medium", "dependencies": [], "passes": false},
+  {"id": "US-020", "priority": "high", "dependencies": ["US-010"], "passes": false},
+  {"id": "US-030", "priority": "high", "dependencies": [], "passes": false}
+]
+```
+
+**Selection order:**
+1. First iteration: **US-030** (high priority, no dependencies)
+2. After US-030 completes: **US-010** (medium priority, no dependencies)
+3. After US-010 completes: **US-020** (high priority, US-010 now complete)
+
+**Why This Matters:**
+
+- Prevents implementing stories that depend on unfinished work
+- Ensures code builds on stable foundations
+- Avoids wasted iterations on blocked stories
+- Respects architectural dependencies
+
 ## Architecture
 
 ### File Structure
@@ -174,6 +227,9 @@ template_v2/
 - `check_prerequisites()` - Validates required files exist
 - `archive_if_needed()` - Archives progress when branch changes
 - `count_completed_stories()` - Counts stories with passes: true
+- `get_current_story_id()` - Selects highest priority story with all dependencies met
+- `get_prd_mtime()` - Gets prd.json modification timestamp (for progress detection)
+- `prompt_user_action()` - Prompts user after consecutive failures (retry/skip/abort)
 - `main()` - Main loop logic
 
 **Loop Logic (lines 121-208):**

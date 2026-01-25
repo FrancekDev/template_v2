@@ -1284,3 +1284,86 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - No code changes means no new test surface area
 
 ---
+
+## [US-032] - Fix Ralph Loop Story Selection to Respect Dependencies
+**Date**: 2026-01-25 19:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Fixed get_current_story_id() function in ralph-loop.sh to check dependencies before selecting stories
+- Implemented jq query that creates status lookup map and filters stories by dependency completion
+- Changed priority sorting from alphabetical to numeric (high=0, medium=1, low=2)
+- Added comprehensive "Story Selection and Dependency Resolution" section to RALPH.md
+- Documented selection criteria, priority ranking, dependency checking logic, and examples
+- Updated Architecture section in RALPH.md to list all ralph-loop.sh functions including get_current_story_id()
+- Files modified: ralph-loop.sh, RALPH.md, progress.txt, prd.json
+
+### Learnings for Future Iterations
+
+**Pattern: Dependency Resolution in Story Selection**
+- Use jq to build lookup map of story statuses: `.userStories | map({(.id): .passes}) | add`
+- Filter stories by checking dependencies array against status map
+- Stories with empty dependencies array are always eligible
+- Stories with dependencies only eligible if all dependencies have passes: true
+- jq pattern: `(.dependencies | all($status_map[.] == true))`
+
+**Pattern: Priority Sorting in jq**
+- Alphabetical sort ("high", "low", "medium") produces wrong order
+- Use conditional mapping to numeric values: `if .priority == "high" then 0 elif .priority == "medium" then 1 else 2 end`
+- sort_by() then sorts numerically: high (0) < medium (1) < low (2)
+- This ensures high priority stories always selected first
+
+**Bug Fix Pattern: Meta-Issues**
+- US-032 was a bug fix for the story selection system itself (meta-issue)
+- Meta-issues affect the fundamental operation of the workflow
+- Should be prioritized even among high-priority stories
+- Testing meta-fixes requires thinking through selection scenarios
+- Document selection logic thoroughly to prevent future confusion
+
+**jq Advanced Patterns**
+- Creating lookup maps: `map({(.id): .passes}) | add as $status_map`
+- Using variables in jq: `as $var` to capture intermediate results
+- Nested selects: filter by multiple conditions with `select() | select()`
+- Array operations: `all()` to check if all elements satisfy condition
+- Combining filters: both status check AND dependency check with pipe
+
+**Documentation: Complex Logic Explanation**
+- When fixing a bug, explain both the problem and the solution
+- Provide concrete examples showing before/after behavior
+- Document the "why" behind design decisions
+- Include example data structures to illustrate selection logic
+- Cross-reference documentation sections (loop cycle diagram mentions dependencies)
+
+**Testing Story Selection Logic**
+- Create test scenarios with dependencies: US-020 depends on US-010
+- Verify blocked stories (US-010 incomplete) are not selected
+- Verify stories become eligible once dependencies complete
+- Test priority ordering: high > medium > low
+- Test edge cases: no dependencies, circular dependencies (not handled yet)
+
+**Quality Checks Pattern**
+- Template quality checks remain minimal and effective
+- Shellcheck (optional), PRD exists, CLAUDE.md exists
+- Pattern proven across 15+ stories now
+- Consistency builds confidence in workflow
+
+**Gotchas**
+- jq string sorting is alphabetical: "high" > "medium" > "low" (wrong order!)
+- Must map priority strings to numeric values for correct sorting
+- Empty dependencies array [] needs special handling in filter logic
+- all() function in jq returns true for empty array (desired behavior)
+- Status map needs to be captured with `as $var` to reference in nested queries
+
+**Integration with Existing Workflow**
+- This fix makes Ralph respect prd.json dependency structure
+- Unblocks future stories: US-020, US-022, US-023, US-026, US-029 all have dependencies
+- Ensures architectural dependencies are respected in build order
+- Prevents wasted iterations on stories missing prerequisites
+
+**Future Enhancements Identified**
+- Could detect circular dependencies and warn user
+- Could provide "dependency tree" visualization in prd.json validation
+- Could suggest optimal story ordering based on dependencies
+- Could add --dry-run to show which story would be selected next
+
+---
