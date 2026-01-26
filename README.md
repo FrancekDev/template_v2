@@ -18,6 +18,7 @@ This project provides a **full workflow** from product idea to working applicati
 ## Features
 
 - **🎯 Tech Stack Selection** - Choose your stack (Node.js, Python, React, Go, etc.) and quality checks auto-configure
+- **📄 Non-Code Project Support** - Works great for documentation, research, and content creation projects
 - **🔄 Self-Updating System** - Captures learnings and improves skills over time (via Claudeception)
 - **✅ Automatic Quality Checks** - Linting, type checking, and tests configured based on your tech stack
 - **📚 Rich Skill Library** - Includes Claudeception, Agent-Browser, and Compound-Engineering skills

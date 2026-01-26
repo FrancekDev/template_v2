@@ -194,7 +194,7 @@
       "description": "As a content creator or researcher, I want to use this template for non-code projects like documentation or data analysis, so that I benefit from the workflow system even without writing code.",
       "priority": "medium",
       "complexity": "medium",
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "Tech stack selection includes \"Documentation\" and \"Research/Data Analysis\" options",
         "Non-code projects skip or modify quality checks appropriately",
@@ -676,6 +676,33 @@
       ],
       "dependencies": [],
       "category": "bug-fix"
+    },
+    {
+      "id": "US-033",
+      "title": "Update Test Suite to Validate All Template Changes",
+      "description": "As a template maintainer, I want the test suite (run-tests.sh) to validate all files and features added since US-014, so that structural integrity is properly tested.",
+      "priority": "high",
+      "complexity": "medium",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Add tests for RALPH.md, AGENTS.md, docs/FAQ.md, docs/QUALITY-CHECKS.md",
+        "Validate ralph-loop.sh enhanced functions exist (get_current_story_id, get_prd_mtime, prompt_user_action)",
+        "Test that dependency resolution logic is present in ralph-loop.sh",
+        "Test that per-story iteration tracking variables exist",
+        "Add test suite for prd.json dependency structure validation",
+        "Document in tests/README.md: 'Update run-tests.sh whenever adding files or features'",
+        "Add comment in run-tests.sh: 'REMINDER: Update this file when template structure changes'",
+        "All existing 45 tests still pass",
+        "At least 10 new tests added for post-US-014 changes"
+      ],
+      "dependencies": [
+        "US-014",
+        "US-018",
+        "US-031",
+        "US-032"
+      ],
+      "category": "testing",
+      "notes": "This is a RECURRING task - the test suite should be reviewed and updated at the end of each development cycle. Treat this as living documentation that evolves with the codebase."
     }
   ]
 }

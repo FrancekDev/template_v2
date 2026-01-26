@@ -419,13 +419,18 @@ Report issues at the repository!
 
 ### Can I use this for non-code projects?
 
-**Yes!** Select tech stack option 5 (Documentation) or 6 (Research/Data).
+**Yes!** This template works great for non-code projects.
 
-These have minimal or no quality checks, perfect for:
-- Documentation sites
-- Research reports
-- Data analysis
-- Content creation
+Select tech stack option 5 (Documentation) or 6 (Research/Data Analysis) during setup.
+
+Perfect for:
+- **Documentation projects**: User guides, API docs, wikis, tutorials
+- **Research projects**: Data analysis, academic research, market research
+- **Content creation**: Blog series, ebooks, course materials, technical writing
+
+These tech stacks have minimal or no quality checks, since the outputs are documents and reports rather than code.
+
+**See [NON-CODE-PROJECTS.md](NON-CODE-PROJECTS.md) for comprehensive guide with examples.**
 
 ### Can I run multiple projects simultaneously?
 

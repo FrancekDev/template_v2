@@ -1367,3 +1367,109 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - Could add --dry-run to show which story would be selected next
 
 ---
+
+## [US-009] - Support Non-Code Project Types
+**Date**: 2026-01-26 12:00
+**Status**: ✓ Complete
+
+### What Was Done
+- Created comprehensive docs/NON-CODE-PROJECTS.md guide (550+ lines)
+- Documented three project types: Documentation, Research/Data Analysis, Content Creation
+- Included complete examples: API documentation, data analysis research, tutorial series
+- Updated WORKFLOW.md to reference non-code projects in "Who Is This For?" section
+- Updated README.md features section to highlight non-code project support
+- Enhanced docs/FAQ.md non-code question with link to comprehensive guide
+- Updated phases/2-generate-prd.sh prompt to mention non-code deliverables
+- Updated phases/6-build.sh prompt to mention non-code outputs
+- All quality checks passing (shellcheck optional, PRD exists, CLAUDE.md exists)
+- Files modified: docs/NON-CODE-PROJECTS.md (new), WORKFLOW.md, README.md, docs/FAQ.md, phases/2-generate-prd.sh, phases/6-build.sh, progress.txt, prd.json
+
+### Learnings for Future Iterations
+
+**Pattern: Non-Code Project Adaptation**
+- Existing tech stack selection (US-007) already includes Documentation and Research options
+- Quality checks already appropriately minimal for non-code stacks
+- No code changes needed - workflow naturally supports non-code projects
+- Key insight: user stories adapt to deliverables (code features → doc sections → research analyses)
+- PRD structure works for any decomposable work: features, documentation, research, content
+
+**Documentation: Comprehensive Guides**
+- Create dedicated guides for major features or use cases (NON-CODE-PROJECTS.md)
+- Include table of contents for navigation (long docs)
+- Provide concrete examples with multiple project types
+- Show "before/after" or "bad/good" examples for clarity
+- Cross-reference from multiple entry points: README, WORKFLOW.md, FAQ
+- Use progressive disclosure: quick answer in FAQ → full guide in dedicated doc
+
+**Non-Code Project Structure**
+- Documentation projects: directory of .md files with structure (overview, installation, usage, reference, troubleshooting)
+- Research projects: notebooks/, data/, reports/, visualizations/ directories
+- Content projects: chapters or sections as separate files
+- Quality checks verify deliverable existence, not code correctness
+- Examples guide users: API docs example, data analysis example, tutorial example
+
+**Quality Checks for Non-Code**
+- Documentation: File existence, directory structure, content presence (grep for headers)
+- Research: Minimal or no-op checks (exploratory work has unpredictable outcomes)
+- Optional advanced checks: markdownlint, spell check, link validation, notebook execution
+- Start minimal, add checks as needed (don't over-constrain early exploration)
+
+**User Story Adaptation**
+- Code project story: "Implement user authentication with JWT"
+- Docs project story: "Write authentication guide with code examples"
+- Research project story: "Analyze customer churn patterns with visualizations"
+- Content project story: "Write Tutorial 3: JavaScript Introduction with examples"
+- Acceptance criteria must be measurable: file exists, sections present, word count, examples included
+
+**Phase Adaptation for Non-Code**
+- Phase 1 (Discovery): Questions adapt - deliverables instead of features, audience instead of users
+- Phase 2 (PRD): User stories for deliverable sections instead of code features
+- Phase 3 (Architecture): Document structure or research methodology instead of system architecture
+- Phase 4 (Edge Cases): Completeness checks and dependencies instead of error handling
+- Phase 5 (Validation): Same - check story clarity
+- Phase 6 (Build): Creates docs/reports/analysis instead of code
+
+**Documentation Patterns**
+- Update multiple touchpoints: README features → FAQ → comprehensive guide
+- Each level provides different detail: bullet point → paragraph → full guide
+- Use emoji in features list for visual scanning (📄 for non-code support)
+- Mention in workflow descriptions (phase scripts) so users know it works for them
+- Link to dedicated guide from FAQ and WORKFLOW.md
+
+**Examples Drive Understanding**
+- Three complete examples in guide: API documentation, data analysis, tutorial series
+- Each example shows: goal, user stories, quality checks, architecture/structure
+- Examples demonstrate variety: different project types, different deliverables
+- Include acceptance criteria examples - shows what "done" looks like
+- Show quality check progression: minimal → existence → content → linting
+
+**Best Practices Section**
+- Define clear deliverables (good vs bad user story examples)
+- Use measurable acceptance criteria
+- Order stories logically (outline → sections → review)
+- Keep stories small (one section per story, not entire guide)
+- Use dependencies (overview before advanced topics)
+- Capture learnings (works same for non-code)
+- Customize quality checks (start minimal, add as needed)
+
+**Gotchas**
+- None encountered - existing infrastructure already supports non-code
+- Tech stack selection already had Documentation and Research options (US-007)
+- Quality checks already minimal/no-op for these stacks (US-008)
+- Phases are already generic enough (no code-specific assumptions in prompts)
+- Main gap was documentation explaining how to use for non-code projects
+
+**Integration Points**
+- Tech stack selection (US-007): Documentation and Research options enable non-code
+- Quality checks (US-008): Minimal checks configured for Documentation/Research stacks
+- Ralph loop (US-018, US-031): Works same way, just creates different deliverables
+- Learning system (US-006a/b/c): Captures insights for both code and non-code projects
+- Examples (US-018): Could add non-code prd.json example to examples/ directory
+
+**Future Enhancements**
+- Add example prd.json for documentation project to examples/ directory
+- Add example prd.json for research project to examples/ directory
+- Consider skill file for documentation best practices (similar to react-best-practices)
+- Consider skill file for research methodologies (data cleaning, analysis, reporting)
+
+---

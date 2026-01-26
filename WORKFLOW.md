@@ -35,6 +35,14 @@ Idea → Interview → PRD → Architecture → Edge Cases → Validation → Bu
 - Anyone who wants to move from idea to code systematically
 - Projects that benefit from autonomous, iterative building
 
+**Works for both code and non-code projects:**
+- Software development (web apps, APIs, CLIs)
+- Documentation (user guides, API docs, wikis)
+- Research (data analysis, academic research)
+- Content creation (tutorials, ebooks, courses)
+
+See [docs/NON-CODE-PROJECTS.md](docs/NON-CODE-PROJECTS.md) for detailed guidance on documentation and research projects.
+
 ## Quick Start
 
 ### Prerequisites
