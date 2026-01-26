@@ -22,7 +22,7 @@ This project provides a **full workflow** from product idea to working applicati
 - **🔄 Self-Updating System** - Captures learnings and improves skills over time (via Claudeception)
 - **✅ Automatic Quality Checks** - Linting, type checking, and tests configured based on your tech stack
 - **📚 Rich Skill Library** - Includes Claudeception, Agent-Browser, and Compound-Engineering skills
-- **🤖 Autonomous Building** - Ralph loop builds your app one story at a time with quality gates
+- **🤖 Fully Autonomous Building** - Ralph loop runs unattended with pre-approved permissions, safe for local git-tracked development
 - **📝 Smart Documentation** - Auto-generates and maintains AGENTS.md and progress.txt
 
 ## Quick Start

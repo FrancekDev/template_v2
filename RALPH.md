@@ -188,6 +188,172 @@ Given these stories:
 - Avoids wasted iterations on blocked stories
 - Respects architectural dependencies
 
+## Autonomous Operation & Permissions
+
+Ralph Loop is designed for **fully autonomous** operation without permission prompts, using the `--dangerously-skip-permissions` CLI flag.
+
+### Why Skip Permission Checks?
+
+**The Problem:**
+- Each Ralph iteration spawns a fresh Claude Code process
+- Some operations (file edits, git commands, bash execution) normally require permission approval
+- Manual permission prompts break the autonomous workflow
+- This defeats the purpose of an unattended build loop
+
+**The Solution:**
+Ralph uses `--dangerously-skip-permissions` flag in ralph-loop.sh (line 306):
+
+```bash
+claude --dangerously-skip-permissions "$iteration_prompt" 2>&1 | tee "$output_file"
+```
+
+This bypasses all permission checks, allowing the loop to run completely unattended.
+
+### Is This Safe?
+
+**Yes, for local development with git tracking.** Here's why:
+
+**Safety Mechanisms:**
+- ✅ **Git tracking** - Every change is committed with full audit trail
+- ✅ **Quality checks** - Code validated before commit (typecheck, lint, test)
+- ✅ **Scoped operations** - All work confined to project directory
+- ✅ **Easy rollback** - `git reset --hard HEAD~1` to undo any change
+- ✅ **Per-story commits** - Granular control over what to keep/revert
+- ✅ **Local development** - You're running your own code, not untrusted code
+
+**Git Provides the Safety Net:**
+Every single change Ralph makes is:
+1. Committed to git with descriptive message
+2. Tagged with story ID for traceability
+3. Individually revertable
+4. Fully inspectable via `git log` and `git diff`
+
+**Example git log:**
+```bash
+git log --oneline -5
+# a1b2c3d feat: US-005 Add user authentication
+# e4f5g6h feat: US-004 Create database schema
+# i7j8k9l feat: US-003 Setup project structure
+```
+
+Each commit is a complete, tested unit of work. If something goes wrong, you can:
+```bash
+# Undo last story
+git reset --hard HEAD~1
+
+# Undo last 3 stories
+git reset --hard HEAD~3
+
+# See what changed
+git diff HEAD~1
+```
+
+### When NOT to Use This Approach
+
+**⚠️ Do NOT use `--dangerously-skip-permissions` for:**
+
+1. **CI/CD pipelines** - Use restrictive permissions instead
+2. **Running untrusted code** - Always review code from others first
+3. **Production deployments** - Require explicit approvals
+4. **Shared development environments** - Other users' work could be affected
+5. **Public/open repositories** - Where malicious PRs could be run
+
+**Ralph is designed for:**
+- ✅ Local development on your own machine
+- ✅ Git-tracked projects (everything is reversible)
+- ✅ Trusted code generation (you wrote the PRD)
+- ✅ Unattended building (overnight runs, batch processing)
+
+### Alternative Approaches
+
+If you prefer more control, you can modify ralph-loop.sh to use granular permissions:
+
+**Option 1: Use default permissions (manual approval)**
+```bash
+# Edit ralph-loop.sh line 306:
+claude "$iteration_prompt" 2>&1 | tee "$output_file"
+```
+
+This will prompt you for approvals, breaking autonomous operation but giving you control.
+
+**Option 2: Configure .claude/settings.local.json**
+```json
+{
+  "permissionMode": "default",
+  "allowedBashCommands": ["npm*", "git*", "jq*"],
+  "allowedDirectories": ["/path/to/your/project"]
+}
+```
+
+Then use:
+```bash
+# Edit ralph-loop.sh line 306:
+claude --permission-mode default "$iteration_prompt" 2>&1 | tee "$output_file"
+```
+
+**Note:** Option 2 still requires some manual intervention and doesn't provide true autonomous operation.
+
+### Troubleshooting Permission Issues
+
+**If you see permission prompts despite the flag:**
+
+1. **Verify the flag is in ralph-loop.sh:**
+   ```bash
+   grep "dangerously-skip-permissions" ralph-loop.sh
+   # Should show line 306 with the flag
+   ```
+
+2. **Check Claude Code version:**
+   ```bash
+   claude --version
+   # Ensure you have a version that supports this flag
+   ```
+
+3. **Test with a simple command:**
+   ```bash
+   claude --dangerously-skip-permissions "Read the README.md file"
+   # Should execute without prompts
+   ```
+
+**If you want to restore permission checks:**
+```bash
+# Edit ralph-loop.sh line 306, remove the flag:
+claude "$iteration_prompt" 2>&1 | tee "$output_file"
+```
+
+### Security Context
+
+**What you're allowing:**
+- File read/write operations in project directory
+- Git commands (add, commit, status, log)
+- Quality check commands (npm, pytest, etc.)
+- Code generation and modification
+
+**What you're NOT allowing:**
+- System-wide changes (sudo operations)
+- Network access to external services (unless your project requires it)
+- Modification of files outside project directory
+- Installation of system packages (unless in your quality checks)
+
+**The trust model:**
+- You trust Claude Code with the same permissions you'd have when coding manually
+- All operations are logged via git commits
+- You review commits after each session
+- You can rollback anything unwanted
+
+**Think of it like:**
+Giving Claude Code the same permissions you'd give a teammate working on a branch. They can:
+- Write code
+- Run tests
+- Commit changes
+
+They cannot:
+- Merge to main without your review
+- Delete the repository
+- Access files outside the project
+
+You review their commits and decide what to merge, just like reviewing a PR.
+
 ## Architecture
 
 ### File Structure

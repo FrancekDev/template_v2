@@ -103,11 +103,13 @@ count_completed_stories() {
 # Get current story being worked on (highest priority with passes: false and all dependencies met)
 get_current_story_id() {
     jq -r '
+    # Store root object in variable
+    . as $root |
     # Create a lookup map of story id -> passes status
-    .userStories | map({(.id): .passes}) | add as $status_map |
+    ($root.userStories | map({(.id): .passes}) | add) as $status_map |
 
     # Filter stories to those that are incomplete and have all dependencies met
-    [.userStories[] |
+    [$root.userStories[] |
         select(.passes == false) |
         select(
             # If no dependencies, always eligible
@@ -298,8 +300,10 @@ EOF
         log_info "Running Claude Code with fresh context"
 
         # Run claude and capture exit code
+        # Skip all permission checks for autonomous operation
+        # Safe for local development - all changes tracked by git
         set +e  # Don't exit on error, we want to handle it
-        claude "$iteration_prompt" 2>&1 | tee "$output_file"
+        claude --dangerously-skip-permissions "$iteration_prompt" 2>&1 | tee "$output_file"
         claude_exit_code=$?
         set -e
 

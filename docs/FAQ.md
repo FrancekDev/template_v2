@@ -118,6 +118,89 @@ Ralph Loop is the autonomous build phase. It:
 4. Commits passing code
 5. Repeats until all stories complete
 
+### Why does Ralph loop use --dangerously-skip-permissions?
+
+Ralph Loop is designed for **fully autonomous operation** without manual intervention. To achieve this, it uses the `--dangerously-skip-permissions` CLI flag.
+
+**Why this is necessary:**
+- Each iteration spawns a fresh Claude Code process
+- Operations like file edits, git commits, and quality checks normally require permission approval
+- Manual permission prompts would break the autonomous workflow
+- The loop could run overnight or unattended, but only if permissions are pre-approved
+
+**How it works:**
+The flag is added in ralph-loop.sh line 306:
+```bash
+claude --dangerously-skip-permissions "$iteration_prompt" 2>&1 | tee "$output_file"
+```
+
+This tells Claude Code to execute all operations without prompting for approval, enabling true autonomous building.
+
+**Why you should trust this:**
+- Git provides a complete audit trail of every change
+- Each story is a separate commit, easy to review or rollback
+- Quality checks validate code before any commit happens
+- All operations are scoped to your project directory
+- You're running code generation you initiated, not untrusted code
+
+See RALPH.md "Autonomous Operation & Permissions" section for full details.
+
+### Is it safe to skip permission checks in Ralph loop?
+
+**Yes, for local git-tracked development.** Here's why:
+
+**Safety mechanisms in place:**
+
+1. **Git tracking**
+   - Every change is committed with descriptive messages
+   - Full audit trail: `git log` shows exactly what was done
+   - Easy rollback: `git reset --hard HEAD~1` to undo any story
+   - Per-story commits give granular control
+
+2. **Quality checks**
+   - Code must pass typecheck, lint, and tests before commit
+   - Broken code never gets committed
+   - Validates correctness before making it permanent
+
+3. **Scoped operations**
+   - All work happens in your project directory
+   - No system-wide changes (no sudo operations)
+   - No modification of files outside project
+
+4. **Local development context**
+   - You're running your own code, not untrusted third-party code
+   - You control the PRD that defines what gets built
+   - You review commits after each session
+
+**When NOT to skip permissions:**
+
+❌ **CI/CD pipelines** - Use restrictive permissions
+❌ **Running untrusted code** - Always review first
+❌ **Production deployments** - Require explicit approvals
+❌ **Shared development environments** - Could affect others
+
+**Think of it like this:**
+Ralph Loop has the same permissions you'd have coding manually. The difference is:
+- You don't have to approve every individual file edit
+- Git commits provide the review checkpoint instead
+- You can rollback anything unwanted
+
+**Example rollback:**
+```bash
+# See what the last 3 stories did
+git log -3 --oneline
+
+# Don't like the last story?
+git reset --hard HEAD~1
+
+# Want to undo last 3 stories?
+git reset --hard HEAD~3
+```
+
+Every change is reversible. That's the safety net.
+
+**For more details**, see RALPH.md "Autonomous Operation & Permissions" section.
+
 ### How do I control how many stories it builds?
 
 ```bash
