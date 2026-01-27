@@ -16,6 +16,14 @@
 
 set -e
 
+# Get script directory
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Source dependency checking library
+if [ -f "$SCRIPT_DIR/lib/check-dependencies.sh" ]; then
+    source "$SCRIPT_DIR/lib/check-dependencies.sh"
+fi
+
 # Configuration
 MAX_ITERATIONS=${1:-10}
 MAX_STORIES=${2:-999}  # Default: unlimited stories (999 is effectively unlimited)
@@ -53,6 +61,45 @@ log_error() {
 
 # Check if required files exist
 check_prerequisites() {
+    # Check for core dependencies
+    if [ "$(type -t check_git)" = "function" ] && ! should_skip_checks; then
+        log_info "Checking dependencies..."
+        echo ""
+
+        # Check core tools
+        check_git
+        check_jq true
+        check_claude
+
+        # Check quality check dependencies from prd.json
+        if [ -f "$PRD_FILE" ]; then
+            local quality_checks=$(jq -r '.qualityChecks[]' "$PRD_FILE" 2>/dev/null || echo "")
+            if [ -n "$quality_checks" ]; then
+                echo ""
+                echo "Checking quality check dependencies..."
+                while IFS= read -r check; do
+                    check_quality_check_deps "$check"
+                done <<< "$quality_checks"
+            fi
+        fi
+
+        # Print summary
+        if [ ${#MISSING_DEPS[@]} -gt 0 ]; then
+            echo ""
+            log_error "Missing ${#MISSING_DEPS[@]} required dependencies. See above for details."
+            echo ""
+            echo "Options:"
+            echo "  1. Install the missing dependencies"
+            echo "  2. Skip dependency checks: SKIP_DEPENDENCY_CHECK=1 ./ralph-loop.sh"
+            echo ""
+            exit 1
+        fi
+
+        echo ""
+        log_success "All dependencies are available"
+        echo ""
+    fi
+
     if [ ! -f "$PRD_FILE" ]; then
         log_error "Error: $PRD_FILE not found. Please create a PRD file first."
         exit 1

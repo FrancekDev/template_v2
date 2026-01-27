@@ -2210,3 +2210,91 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - SSH vs HTTPS authentication - cover both in troubleshooting
 - Detached HEAD state confusing for beginners - include recovery steps
 
+---
+
+## [US-027] - Handle Missing or Broken Dependencies
+**Date**: 2026-01-27 10:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Created lib/check-dependencies.sh - comprehensive dependency checking library with 300+ lines
+- Implemented functions for checking: git, jq, Claude Code, Node.js, Python, Go, Chrome, shellcheck
+- Added tech stack dependency checking (node, python, go, documentation)
+- Added quality check command dependency verification
+- Updated one-time-setup.sh to use new dependency checking library
+- Updated ralph-loop.sh to check dependencies before starting build loop
+- Updated phases/2-generate-prd.sh to check for Claude Code
+- Updated phases/6-build.sh to check for git, jq, and Claude Code
+- Created comprehensive docs/DEPENDENCIES.md with installation instructions for all tools
+- Added SKIP_DEPENDENCY_CHECK=1 environment variable for bypassing checks (at user's risk)
+- Files modified: lib/check-dependencies.sh (new), one-time-setup.sh, ralph-loop.sh, phases/2-generate-prd.sh, phases/6-build.sh, docs/DEPENDENCIES.md (new)
+- Quality checks: all passing (shellcheck skipped, PRD exists, CLAUDE.md exists)
+
+### Learnings for Future Iterations
+
+**Pattern: Centralized Dependency Checking**
+- Create a shared library (lib/check-dependencies.sh) that can be sourced by multiple scripts
+- Functions return status codes: 0 = found, 1 = missing (required), 2 = missing (optional)
+- Track missing dependencies in MISSING_DEPS array for summary reporting
+- Use `command -v` to check if commands exist (portable across shells)
+- Check both command existence and version where appropriate
+- Provide clear installation instructions with each check failure
+
+**Pattern: Graceful Degradation**
+- Some dependencies (shellcheck) can be optional with graceful fallback
+- Quality checks that use optional tools should handle missing tools gracefully
+- Always provide skip option: SKIP_DEPENDENCY_CHECK=1 for edge cases
+- Warn users when skipping checks (not recommended but sometimes necessary)
+
+**Pattern: Tech Stack-Specific Dependencies**
+- Different tech stacks require different tools (Node.js vs Python vs Go)
+- Check only dependencies relevant to selected tech stack
+- Read tech stack from .template-config and adjust checks accordingly
+- Documentation projects need minimal dependencies (just core tools)
+
+**Pattern: Quality Check Dependency Validation**
+- Parse quality check commands from prd.json to identify required tools
+- Extract base command (first word) from complex commands
+- Skip shell built-ins (bash, sh) when checking
+- Check for tool existence before running quality checks (prevents cryptic errors)
+
+**OS-Specific Checking**
+- Chrome/Chromium detection differs by OS (macOS vs Linux vs Windows)
+- macOS: Check /Applications/Google Chrome.app directory
+- Linux: Check for google-chrome or chromium-browser commands
+- Use $OSTYPE variable to determine platform
+- Provide OS-specific installation instructions
+
+**Sourcing Pattern**
+- Check if library file exists before sourcing: `[ -f "lib/check-dependencies.sh" ]`
+- Use `source` to load functions into current shell
+- Check if functions are loaded: `[ "$(type -t function_name)" = "function" ]`
+- This prevents errors if script runs without library available
+
+**User Experience**
+- Colored output (green ✓, yellow ⚠, red ✗) makes status immediately clear
+- Group dependency checks by category (core, tech stack, quality checks)
+- Print summary at end showing all missing dependencies together
+- Provide actionable next steps (install X, or skip with Y)
+
+**Documentation Strategy**
+- Separate DEPENDENCIES.md provides comprehensive reference
+- Include installation instructions for all platforms (macOS, Linux, Windows)
+- Document verification commands (`git --version`, `jq --version`)
+- Explain how to use SKIP_DEPENDENCY_CHECK for troubleshooting
+- Provide troubleshooting section (PATH issues, permission errors, etc.)
+
+**Integration Points**
+- one-time-setup.sh: Checks all core dependencies at project initialization
+- ralph-loop.sh: Checks core deps + quality check deps before build loop starts
+- Phase scripts: Check only dependencies needed for that specific phase
+- Each integration point can skip checks with same environment variable
+
+**Gotchas**
+- Must `source` the library, not execute it (to load functions into current shell)
+- Need to reset MISSING_DEPS array or it accumulates across multiple check calls
+- `command -v` is more portable than `which` (works in bash, zsh, etc.)
+- Chrome detection tricky on different platforms (no single command works everywhere)
+- jq is required (not optional) for Phase 6 and Ralph loop - made this explicit
+- Should check for Claude Code CLI (`claude` command) not just assume it exists
+

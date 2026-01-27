@@ -7,6 +7,12 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+
+# Source dependency checking library
+if [ -f "$PROJECT_ROOT/lib/check-dependencies.sh" ]; then
+    source "$PROJECT_ROOT/lib/check-dependencies.sh"
+fi
+
 INPUT_FILE="$PROJECT_ROOT/tasks/prd.md"
 OUTPUT_FILE="$PROJECT_ROOT/prd.json"
 RALPH_SCRIPT="$PROJECT_ROOT/ralph-loop.sh"
@@ -15,6 +21,23 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 echo "  Phase 6: Build"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""
+
+# Check dependencies
+if [ "$(type -t check_jq)" = "function" ] && ! should_skip_checks; then
+    echo "Checking dependencies..."
+    echo ""
+    check_git
+    check_jq true
+    check_claude
+    echo ""
+
+    if [ ${#MISSING_DEPS[@]} -gt 0 ]; then
+        echo "❌ Missing required dependencies. Please install them and try again."
+        echo "   To skip: SKIP_DEPENDENCY_CHECK=1 ./phases/6-build.sh"
+        echo ""
+        exit 1
+    fi
+fi
 
 # Check prerequisites
 if [ ! -f "$INPUT_FILE" ]; then
@@ -25,13 +48,6 @@ fi
 
 if [ ! -f "$RALPH_SCRIPT" ]; then
     echo "❌ Error: Ralph loop script not found at $RALPH_SCRIPT"
-    exit 1
-fi
-
-# Check for jq
-if ! command -v jq &> /dev/null; then
-    echo "❌ Error: jq is not installed"
-    echo "   Install with: brew install jq"
     exit 1
 fi
 

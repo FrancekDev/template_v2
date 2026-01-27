@@ -7,7 +7,16 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Color codes
+# Source dependency checking library
+if [ -f "$SCRIPT_DIR/lib/check-dependencies.sh" ]; then
+    source "$SCRIPT_DIR/lib/check-dependencies.sh"
+else
+    echo "❌ Error: Dependency checking library not found"
+    echo "   Expected: $SCRIPT_DIR/lib/check-dependencies.sh"
+    exit 1
+fi
+
+# Color codes (from lib, but keeping for legacy)
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
@@ -21,24 +30,26 @@ print_header() {
     echo ""
 }
 
-print_success() {
-    echo -e "${GREEN}✓ $1${NC}"
-}
-
-print_warning() {
-    echo -e "${YELLOW}⚠ $1${NC}"
-}
-
 print_header "Claude Build Workflow - One-Time Setup"
 
 echo "This script will initialize your project for the Claude build workflow."
 echo ""
 
-# Check if git is installed
-if ! command -v git &> /dev/null; then
-    echo "❌ Error: git is not installed"
-    echo "   Please install git and run this script again"
-    exit 1
+# Check core dependencies unless skipping
+if ! should_skip_checks; then
+    if ! check_all_core_dependencies; then
+        echo ""
+        echo "❌ Setup cannot continue with missing dependencies."
+        echo ""
+        echo "Options:"
+        echo "  1. Install the missing dependencies listed above"
+        echo "  2. Skip dependency checks (not recommended): SKIP_DEPENDENCY_CHECK=1 ./one-time-setup.sh"
+        echo ""
+        exit 1
+    fi
+else
+    echo "⚠️  Warning: Dependency checks skipped. Setup may fail if dependencies are missing."
+    echo ""
 fi
 
 # Initialize git repository if not already initialized
@@ -222,15 +233,6 @@ echo "  README.md     - General overview"
 echo "  WORKFLOW.md   - Detailed workflow guide (create this next)"
 echo "  CLAUDE.md     - Instructions for autonomous building agent"
 echo ""
-
-# Check for optional dependencies
-echo "Optional dependencies:"
-
-if command -v jq &> /dev/null; then
-    print_success "jq installed (required for phase 6)"
-else
-    print_warning "jq not installed. Install with: brew install jq"
-fi
 
 echo ""
 print_success "Setup complete! Run ./workflow.sh to begin."

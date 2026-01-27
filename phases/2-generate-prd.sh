@@ -7,6 +7,12 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+
+# Source dependency checking library
+if [ -f "$PROJECT_ROOT/lib/check-dependencies.sh" ]; then
+    source "$PROJECT_ROOT/lib/check-dependencies.sh"
+fi
+
 SKILL_FILE="$PROJECT_ROOT/skills/prd/SKILL.md"
 INPUT_FILE="$PROJECT_ROOT/tasks/interview-notes.md"
 OUTPUT_FILE="$PROJECT_ROOT/tasks/prd.md"
@@ -15,6 +21,21 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 echo "  Phase 2: Generate PRD"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""
+
+# Check dependencies
+if [ "$(type -t check_claude)" = "function" ] && ! should_skip_checks; then
+    echo "Checking dependencies..."
+    echo ""
+    check_claude
+    echo ""
+
+    if [ ${#MISSING_DEPS[@]} -gt 0 ]; then
+        echo "❌ Missing required dependencies. Please install them and try again."
+        echo "   To skip: SKIP_DEPENDENCY_CHECK=1 ./phases/2-generate-prd.sh"
+        echo ""
+        exit 1
+    fi
+fi
 
 # Check prerequisites
 if [ ! -f "$SKILL_FILE" ]; then
