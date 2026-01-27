@@ -433,7 +433,7 @@
       "description": "As a developer, I want the template to handle network failures and unavailable resources gracefully, so that I can work offline or when external services are down.",
       "priority": "high",
       "complexity": "medium",
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "Skill integration (US-002, US-003, US-004) handles GitHub repository unavailability",
         "Clear error message when skill sources can't be fetched",

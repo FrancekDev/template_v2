@@ -24,6 +24,7 @@ This project provides a **full workflow** from product idea to working applicati
 - **📚 Rich Skill Library** - Includes Claudeception, Agent-Browser, and Compound-Engineering skills
 - **🤖 Fully Autonomous Building** - Ralph loop runs unattended with pre-approved permissions, safe for local git-tracked development
 - **📝 Smart Documentation** - Auto-generates and maintains AGENTS.md and progress.txt
+- **🌐 Offline-Ready** - Works offline with automatic fallback to cached resources (see [OFFLINE-WORK.md](docs/OFFLINE-WORK.md))
 
 ## Quick Start
 

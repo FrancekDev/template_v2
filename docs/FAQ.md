@@ -498,6 +498,100 @@ This template is designed for **macOS Bash 3.2** (the default).
 
 Report issues at the repository!
 
+## Offline and Network Issues
+
+### Can I use this template offline?
+
+**Yes!** The template is designed to work offline after initial setup.
+
+**What works offline:**
+- ✅ All 6 workflow phases
+- ✅ Ralph autonomous build loop (requires Claude API)
+- ✅ Quality checks (if tools installed)
+- ✅ Git operations
+- ✅ All skills (after initial fetch)
+
+**What requires network:**
+- Initial skill downloads
+- Claude API for autonomous building
+- Fetching React best practices (one-time)
+
+**See [OFFLINE-WORK.md](OFFLINE-WORK.md) for complete offline guide.**
+
+### How do I prepare for offline work?
+
+Run these commands while online:
+
+```bash
+# Complete initial setup
+./one-time-setup.sh
+
+# Fetch React best practices (creates cache)
+./lib/fetch-react-best-practices.sh
+
+# Install project dependencies
+npm install  # or pip install, etc.
+```
+
+This downloads and caches all external resources.
+
+### What if skill fetching fails?
+
+The fetch scripts automatically:
+1. **Retry 3 times** with 2-second delays
+2. **Fall back to cache** if available
+3. **Prompt for action** if all else fails
+
+When prompted, you can:
+- Retry fetching
+- Provide local path to files
+- Skip the resource
+- Abort
+
+### Where are external resources cached?
+
+All external resources are cached in `.skill-cache/`:
+
+```bash
+# View cached resources
+ls -la .skill-cache/
+
+# Clear and re-download
+rm -rf .skill-cache/
+./lib/fetch-skill.sh ...
+```
+
+This directory is gitignored and safe to delete/refresh.
+
+### Can I work offline with Claude Code?
+
+The workflow phases work offline, but **Ralph Loop requires Claude API** access.
+
+**Alternatives when offline:**
+- Run phases manually: `./phases/1-discover.sh`
+- Use cached skills and documentation
+- Resume Ralph Loop when online
+
+### How do I handle "network unavailable" errors?
+
+**For skill fetching:**
+```bash
+# Use the resilient fetch script
+./lib/fetch-skill.sh github <repo-url> <skill-name>
+
+# Or provide local path when prompted
+```
+
+**For React best practices:**
+```bash
+# Run the fetch script
+./lib/fetch-react-best-practices.sh
+
+# Automatically uses cache if offline
+```
+
+Scripts will fall back to cached versions automatically.
+
 ## Advanced Usage
 
 ### Can I use this for non-code projects?

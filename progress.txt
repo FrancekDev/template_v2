@@ -1900,3 +1900,61 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - Test path resolution in different execution contexts (direct run vs sourced)
 - Verify error messages are clear and actionable
 
+
+## [US-021] - Handle Network and External Resource Failures
+**Date**: 2026-01-27 17:35
+**Status**: ✓ Complete
+
+### What Was Done
+- Created lib/fetch-skill.sh utility for network-resilient skill fetching from GitHub or URLs
+- Created lib/fetch-react-best-practices.sh for resilient Vercel guide fetching
+- Implemented automatic retry logic (3 attempts with 2-second delays)
+- Added fallback to cached versions when network unavailable
+- Implemented interactive prompts for manual intervention (retry, local path, skip, abort)
+- Updated .gitignore to include .skill-cache/ and .workflow.lock
+- Created comprehensive docs/OFFLINE-WORK.md guide (200+ lines)
+- Updated docs/FAQ.md with offline work section (Q&A format)
+- Updated README.md features to mention offline-ready capability
+- Files modified: lib/fetch-skill.sh (new), lib/fetch-react-best-practices.sh (new), .gitignore, docs/OFFLINE-WORK.md (new), docs/FAQ.md, README.md
+
+### Learnings for Future Iterations
+
+**Pattern: Network Resilience**
+- External resource fetching should always implement retry logic with exponential backoff
+- Cache external resources in .skill-cache/ directory (gitignored)
+- Provide multiple fallback options: cache, local path, skip
+- Interactive prompts give users control when automation fails
+- ping command is reliable for checking connectivity: `ping -c 1 -W 2 github.com`
+- curl flags for robust fetching: `-fsSL --connect-timeout 10 --max-time 30`
+
+**Pattern: User Experience for Failures**
+- Don't silently fail - always inform user of network issues
+- Offer multiple recovery options in clear menu format
+- Show attempt number during retries: "Attempting fetch (attempt 2/3)..."
+- Color-coded output helps: green for success, yellow for warnings, red for errors
+- Cached versions should be automatic fallback, not requiring user intervention
+
+**Pattern: Documentation for Offline Work**
+- Separate offline guide (OFFLINE-WORK.md) provides comprehensive reference
+- FAQ answers common questions in Q&A format
+- README mentions offline capability with link to detailed guide
+- Document cache locations, refresh procedures, and troubleshooting
+- Explain what works offline vs what requires network
+
+**Gotcha: Shell Script Exit Codes**
+- Using `set -e` makes scripts exit on any error, but we want to handle some errors gracefully
+- Remove `set -e` from network fetching functions that need to try-catch pattern
+- Return explicit exit codes (0=success, 1=failure, 2=skip) for flow control
+
+**Gotcha: Caching Strategy**
+- .skill-cache/ should be gitignored to avoid committing large files
+- Keep original directory structure when caching git repos
+- Single files (like Vercel guide) can be cached as flat files
+- Always create cache directory before writing: `mkdir -p "$CACHE_DIR"`
+
+**Best Practice: Script Reusability**
+- General-purpose fetch-skill.sh handles both GitHub and URL sources
+- Specific fetch-react-best-practices.sh shows how to wrap general utility
+- Scripts show usage information when run without arguments
+- Help flags (-h, --help) provide detailed documentation
+
