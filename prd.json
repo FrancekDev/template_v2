@@ -270,7 +270,7 @@
       "description": "As a budget-conscious developer, I want the template to minimize token usage, so that my API costs stay low.",
       "priority": "medium",
       "complexity": "medium",
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "Workflow phases use concise prompts",
         "Skills avoid unnecessary context loading",
