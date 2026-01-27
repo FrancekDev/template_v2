@@ -1837,3 +1837,66 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - Only optimize repetitive, loop-based prompts that run many times
 - Consolidation is US-016 - this story focuses on monitoring and preventing unbounded growth
 
+
+## [US-020] - Handle Invalid or Corrupted State Files
+**Date**: 2026-01-27 17:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Created lib/validate-state.sh with comprehensive validation and recovery functions
+- Implemented validate_workflow_state() to check .workflow-state file (numeric, in range 0-6)
+- Implemented validate_template_config() to check .template-config file format and content
+- Added backup_state_files() to create timestamped backups before modifications
+- Added restore_state_file() to restore from backups when needed
+- Implemented interactive recovery prompts (prompt_state_recovery, prompt_config_recovery)
+- Updated workflow.sh to source validation library and call validate_and_recover() early
+- Updated workflow.sh to create backups before modifying state files (set_current_phase, save_config)
+- Updated lib/update-quality-checks.sh to validate config before reading
+- Added cleanup_old_backups() to keep only last 5 backups of each type
+- Backups stored in .backups/ directory with timestamps
+- Files modified: lib/validate-state.sh (new), workflow.sh, lib/update-quality-checks.sh
+
+### Learnings for Future Iterations
+
+**Pattern: State File Validation**
+- Always validate external state files before reading them
+- Provide clear, actionable error messages that explain the issue
+- Offer recovery options: reset, restore from backup, manual fix, or exit
+- Create backups automatically before modifying state files (silent operation)
+- Keep limited backup history (5 most recent) to avoid unbounded growth
+
+**Pattern: Library Script Design**
+- When creating sourced library scripts, handle variable initialization carefully
+- Check if parent script has already set variables (STATE_FILE, CONFIG_FILE) before redefining
+- Use ${VAR:-default} pattern for optional variables
+- Extract PROJECT_ROOT from existing variables when possible
+- Source libraries early in parent script, right after variable definitions
+
+**Error Handling in Shell Scripts**
+- Validate file existence, readability, and content format separately
+- Use return codes (0 = success, 1 = failure) consistently
+- Write errors to stderr (>&2) to separate from normal output
+- Provide both automated recovery (for simple cases) and user prompts (for complex cases)
+- Test validation with edge cases: empty files, non-numeric values, out-of-range values
+
+**Backup Strategy**
+- Create backups before any destructive operation (write, modify)
+- Use timestamps in backup filenames for easy identification
+- Store backups in dedicated directory (.backups/)
+- Implement automatic cleanup to prevent backup accumulation
+- Keep backups timestamped for restore capability
+
+**Integration Pattern**
+- When adding validation to existing scripts, do it non-invasively
+- Silent backup operations (redirect to /dev/null) for normal flow
+- Validation should happen early, before business logic
+- Validation failures should stop execution immediately
+- Recovery prompts should be interactive and user-friendly
+
+**Testing Approach for Shell Scripts**
+- Test with valid inputs first (baseline)
+- Test with invalid inputs (non-numeric, out-of-range, empty, missing)
+- Test file permission issues
+- Test path resolution in different execution contexts (direct run vs sourced)
+- Verify error messages are clear and actionable
+

@@ -10,6 +10,9 @@ PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 CONFIG_FILE="$PROJECT_ROOT/.template-config"
 PRD_FILE="$PROJECT_ROOT/prd.json"
 
+# Source validation library
+source "$SCRIPT_DIR/validate-state.sh"
+
 # Color codes
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -64,6 +67,14 @@ main() {
     if [ ! -f "$CONFIG_FILE" ]; then
         echo -e "${RED}Error: .template-config not found${NC}"
         echo "Run ./workflow.sh to select a tech stack first"
+        exit 1
+    fi
+
+    # Validate config file
+    if ! validate_template_config "$CONFIG_FILE"; then
+        echo ""
+        echo -e "${RED}Invalid or corrupted .template-config file${NC}"
+        prompt_config_recovery "$CONFIG_FILE"
         exit 1
     fi
 

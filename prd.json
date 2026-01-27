@@ -413,7 +413,7 @@
       "description": "As a developer, I want the workflow to handle corrupted or invalid state files gracefully, so that I can recover from errors without losing all progress.",
       "priority": "high",
       "complexity": "simple",
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "Workflow detects invalid .workflow-state file (non-numeric, out of range)",
         "Workflow detects corrupted .template-config file (invalid JSON or format)",

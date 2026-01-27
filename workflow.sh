@@ -9,6 +9,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STATE_FILE="$SCRIPT_DIR/.workflow-state"
 CONFIG_FILE="$SCRIPT_DIR/.template-config"
 
+# Source validation library
+source "$SCRIPT_DIR/lib/validate-state.sh"
+
 # Color codes for output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -65,6 +68,12 @@ print_error() {
 
 get_current_phase() {
     if [ -f "$STATE_FILE" ]; then
+        # Validate state file before reading
+        if ! validate_workflow_state "$STATE_FILE" 2>/dev/null; then
+            # Invalid state - return 0 and let main() handle recovery
+            echo "0"
+            return
+        fi
         cat "$STATE_FILE"
     else
         echo "0"
@@ -72,6 +81,8 @@ get_current_phase() {
 }
 
 set_current_phase() {
+    # Create backup before modifying (silently)
+    backup_state_files >/dev/null 2>&1 || true
     echo "$1" > "$STATE_FILE"
 }
 
@@ -122,6 +133,9 @@ get_quality_checks() {
 save_config() {
     local tech_stack=$1
     local project_name=$2
+
+    # Create backup before modifying (silently)
+    backup_state_files >/dev/null 2>&1 || true
 
     cat > "$CONFIG_FILE" <<EOF
 # Template Configuration
@@ -409,6 +423,12 @@ run_phase() {
 main() {
     # Check prerequisites
     check_prerequisites
+
+    # Validate state files and recover if needed
+    if ! validate_and_recover; then
+        print_error "Unable to recover from state file errors"
+        exit 1
+    fi
 
     # Check if tech stack is configured
     local tech_stack=$(get_tech_stack)
