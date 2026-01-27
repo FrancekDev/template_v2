@@ -2133,3 +2133,80 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - Quality check threshold different from general failure threshold (3 vs 2)
 
 ---
+
+## [US-015] - GitHub Workflow Integration
+**Date**: 2026-01-27 18:15
+**Status**: ✓ Complete
+
+### What Was Done
+- Created .gitmessage commit message template with comprehensive format guide
+- Created docs/GIT-WORKFLOW.md (400+ lines) covering:
+  - Initial git setup and configuration
+  - Basic workflow (status, diff, add, commit, log)
+  - Branching strategy and branch management
+  - Commit message guidelines and examples
+  - Common git commands (viewing changes, undoing, stashing)
+  - Working with remote repositories (GitHub)
+  - GitHub CLI examples (gh commands)
+  - Troubleshooting common issues
+  - Integration with template's autonomous workflow
+  - Best practices
+- Verified .gitignore already includes necessary files (.workflow-state, temp files, etc.)
+- Ran all quality checks: shellcheck (skipped), PRD exists, CLAUDE.md exists - all passing
+- Files modified: .gitmessage (new), docs/GIT-WORKFLOW.md (new), progress.txt
+
+### Learnings for Future Iterations
+
+**Pattern: Documentation Organization**
+- Git workflow documentation belongs in docs/ directory alongside other guides (FAQ.md, TOKEN-EFFICIENCY.md, etc.)
+- Comprehensive guides should be 300-400+ lines covering beginner to intermediate use cases
+- Include table of contents for long documents (8+ sections)
+- Structure: Setup → Basic → Advanced → Troubleshooting → Best Practices → Resources
+
+**Git Workflow Best Practices for Template**
+- .gitignore already comprehensive: workflow state files, build outputs, IDE files, OS files, temp files
+- Commit message template (.gitmessage) provides inline guidance and examples
+- Git config can reference template: `git config commit.template .gitmessage`
+- Template's build loop (Phase 6) follows its own commit format: "feat: [STORY-ID] description"
+- Manual commits outside build loop should follow conventional commit format
+
+**Documentation Content Strategy**
+- Start with "why" and "when" before diving into "how"
+- Provide both simple and detailed examples for each concept
+- Include common troubleshooting issues with solutions
+- Cross-reference template-specific features (WORKFLOW.md, CLAUDE.md, build loop)
+- Link to external resources for deeper learning
+- Use code blocks extensively for commands and examples
+
+**Integration with Existing Documentation**
+- docs/ directory already exists with: FAQ.md, NON-CODE-PROJECTS.md, OFFLINE-WORK.md, QUALITY-CHECKS.md, TOKEN-EFFICIENCY.md
+- GIT-WORKFLOW.md fits naturally into this structure
+- Cross-referenced WORKFLOW.md (Phase 6 commit automation), CLAUDE.md (commit message format)
+- No need to update WORKFLOW.md file structure - docs/ already documented
+
+**Commit Message Template Design**
+- Include format examples and type definitions inline
+- Provide both simple and complex commit examples
+- Reference template-specific conventions (US-XXX story IDs)
+- Explain imperative mood, character limits, and structure
+- Include footer conventions (Tests: passing, Checks: all passing)
+
+**Quality Checks Pattern Stability**
+- Template quality checks remain consistent across stories
+- Shellcheck optional (graceful skip when not installed) is a good pattern
+- PRD and CLAUDE.md existence checks provide baseline validation
+- Quality checks designed for simplicity, not comprehensiveness
+
+**GitHub Integration Approach**
+- Focus on basic git (no GitHub Actions - out of scope for v1)
+- Document GitHub CLI (gh) as optional enhancement
+- SSH key setup important for GitHub authentication
+- Remote repository management essential for team collaboration
+
+**Gotchas**
+- .gitignore already well-configured from previous stories - no changes needed
+- git config commit.template is user-specific (not repo-specific) - document but don't enforce
+- GitHub CLI (gh) not installed by default - document as optional
+- SSH vs HTTPS authentication - cover both in troubleshooting
+- Detached HEAD state confusing for beginners - include recovery steps
+
