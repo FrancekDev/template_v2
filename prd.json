@@ -79,7 +79,7 @@
       "description": "As a React developer, I want React best practices integrated into my template, so that my React projects follow current industry standards.",
       "priority": "medium",
       "complexity": "medium",
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "Create skills/react-best-practices/ directory",
         "Extract key practices from Vercel's React best practices guide",
@@ -213,7 +213,7 @@
       "description": "As a developer, I want clear visibility into which workflow phase I'm in and what's been completed, so that I can easily resume or restart the workflow.",
       "priority": "medium",
       "complexity": "simple",
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         ".workflow-state file tracks current phase reliably",
         "workflow.sh displays progress clearly with checkmarks",
@@ -248,7 +248,7 @@
       "description": "As a developer, I want to see what skills are available in my template, so that I know what capabilities I can use.",
       "priority": "low",
       "complexity": "medium",
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "skills/README.md lists all available skills",
         "Each skill has description, usage, and dependencies",
