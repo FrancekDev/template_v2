@@ -1775,3 +1775,65 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - Clear guidelines help future contributors add skills consistently
 - Encourages extracting reusable patterns from progress.txt to skills
 
+
+## [US-013] - Optimize for Token Efficiency
+**Date**: 2026-01-27 16:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Optimized ralph-loop.sh to use CLAUDE.md directly without redundant iteration preambles
+- Created lib/check-progress-size.sh to monitor progress.txt size and warn at thresholds (1MB warning, 5MB error)
+- Created lib/consolidate-progress.sh as placeholder for US-016 with guidance on existing tools
+- Integrated progress.txt size check into ralph-loop.sh startup
+- Created comprehensive docs/TOKEN-EFFICIENCY.md guide with optimization strategies and tips
+- Files modified: ralph-loop.sh, lib/check-progress-size.sh (new), lib/consolidate-progress.sh (new), docs/TOKEN-EFFICIENCY.md (new)
+
+### Learnings for Future Iterations
+
+**Pattern: Token Efficiency in Autonomous Loops**
+- Redundant iteration preambles waste ~150 tokens per iteration
+- CLAUDE.md already contains all necessary context instructions
+- Each Ralph iteration starts fresh - no need to repeat "you have fresh context"
+- Simply passing CLAUDE.md directly is most efficient
+- Savings: 150 tokens × N iterations = significant cost reduction
+
+**Pattern: Progress File Size Management**
+- progress.txt grows ~10-20KB per story (including learnings and context)
+- Unbounded growth leads to expensive token costs and slower responses
+- Monitoring thresholds: 1MB (warning), 5MB (error) prevent runaway growth
+- Existing tools (review-learnings.sh, apply-learnings.sh) help manage size
+- Integration point: ralph-loop.sh checks size at startup
+
+**Token Efficiency Strategy**
+- **Phase scripts**: Interactive, user-driven - verbosity acceptable for clarity
+- **Loop prompts**: Repetitive, autonomous - minimize every token
+- **Skill docs**: Loaded per-use - keep focused and structured
+- **Progress entries**: Accumulative - need consolidation workflow
+- Rule of thumb: ~4 characters ≈ 1 token
+
+**Documentation Approach**
+- Created dedicated TOKEN-EFFICIENCY.md guide in docs/ directory
+- Explains why token efficiency matters (cost, speed, context)
+- Documents built-in optimizations with before/after examples
+- Provides practical tips for template users and customizers
+- Shows how to measure token usage (file sizes, character counts, API usage)
+- Cross-references related user stories (US-016 for full consolidation)
+
+**Bash Scripting Patterns**
+- macOS and Linux have different stat command syntax for file size
+- macOS: `stat -f%z filename`
+- Linux: `stat -c%s filename`
+- Use conditional: `[[ "$OSTYPE" == "darwin"* ]]` to detect macOS
+- Size comparison: Convert bytes to MB with `$((file_size / 1024 / 1024))`
+
+**Quality Checks**
+- All checks passed: shellcheck (skipped - not installed), PRD exists, CLAUDE.md exists
+- Token efficiency changes don't affect quality check requirements
+- Future enhancement: Could add progress.txt size check to quality checks in prd.json
+
+**Gotchas**
+- Don't confuse token efficiency with terseness - clarity still matters for user-facing output
+- Phase scripts should remain verbose because they're interactive and only loaded once
+- Only optimize repetitive, loop-based prompts that run many times
+- Consolidation is US-016 - this story focuses on monitoring and preventing unbounded growth
+

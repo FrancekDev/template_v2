@@ -187,6 +187,11 @@ main() {
     check_prerequisites
     archive_if_needed
 
+    # Check progress.txt size and warn if consolidation needed
+    if [ -f "./lib/check-progress-size.sh" ]; then
+        ./lib/check-progress-size.sh || true  # Continue even if warning
+    fi
+
     # Track initial completed count and stories
     initial_completed=$(count_completed_stories)
     stories_completed_this_run=0
@@ -260,29 +265,15 @@ main() {
         pkill -f "claude" 2>/dev/null || true
         sleep 1
 
-        # Create iteration-specific prompt that emphasizes fresh context
+        # Create iteration-specific prompt (minimal - main instructions in CLAUDE.md)
         iteration_prompt=$(mktemp)
 
-        cat > "$iteration_prompt" <<EOF
-# Iteration $story_iteration for Story $current_story_id - FRESH CONTEXT
-
-**IMPORTANT:** You are starting a NEW iteration with COMPLETELY FRESH CONTEXT.
-You do NOT remember anything from previous iterations in this loop.
-
-Your ONLY memory comes from:
-- **Git commits** - Previous story implementations
-- **progress.txt** - Learnings and patterns discovered
-- **prd.json** - Task completion status
-
----
-
-EOF
-
-        # Append the main prompt
         if [ -f "$PROMPT_FILE" ]; then
-            cat "$PROMPT_FILE" >> "$iteration_prompt"
+            # Use existing CLAUDE.md (already comprehensive)
+            cat "$PROMPT_FILE" > "$iteration_prompt"
         else
-            cat >> "$iteration_prompt" <<'EOF'
+            # Fallback: concise inline instructions
+            cat > "$iteration_prompt" <<'EOF'
 Read prd.json and progress.txt. Pick the highest priority user story where passes: false.
 
 Implement that single story. Run all quality checks (typecheck, lint, test).
