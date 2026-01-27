@@ -1958,3 +1958,68 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - Scripts show usage information when run without arguments
 - Help flags (-h, --help) provide detailed documentation
 
+
+## [US-022] - Handle Claude API Rate Limits and Failures
+**Date**: 2026-01-27 17:45
+**Status**: ✓ Complete
+
+### What Was Done
+- Enhanced ralph-loop.sh with comprehensive API error handling and retry logic
+- Added `detect_api_error()` function to identify rate limits (429), server errors (5xx), network errors, and auth errors
+- Implemented `calculate_backoff()` for exponential backoff delays (5s, 10s, 20s, 40s, capped at 60s)
+- Created `retry_claude_command()` function with configurable retry attempts (default: 3)
+- Added MAX_API_RETRIES configuration parameter (3rd argument to ralph-loop.sh)
+- Updated main loop to use retry_claude_command instead of direct claude invocation
+- Added clear error messages distinguishing between different error types
+- Files modified: ralph-loop.sh
+
+### Learnings for Future Iterations
+
+**Pattern: API Error Handling in Autonomous Loops**
+- Claude API errors need detection via output parsing (grep for error patterns)
+- Different error types require different handling strategies:
+  - Rate limits (429): Always retry with exponential backoff
+  - Server errors (5xx/timeout): Retry with backoff, may be temporary
+  - Network errors: Retry, may be transient connectivity issues
+  - Auth errors (401/403): Fail immediately, user intervention required
+- Error detection patterns: "rate limit", "429", "too many requests", "500", "503", "timeout", "connection refused"
+
+**Exponential Backoff Strategy**
+- Base delay: 5 seconds
+- Formula: base_delay * (2 ** (attempt - 1))
+- Sequence: 5s, 10s, 20s, 40s...
+- Cap maximum delay at 60 seconds to avoid excessive waits
+- This balances quick recovery for transient errors vs. respecting rate limits
+
+**Shell Function Design for Retries**
+- retry_claude_command() encapsulates all retry logic in one place
+- Returns exit code for compatibility with existing error handling
+- Kills existing Claude processes before each retry for fresh context
+- Uses set +e / set -e pattern to capture exit codes without script termination
+- Output captured to temp file for error detection
+
+**Configuration Best Practices**
+- MAX_API_RETRIES as configurable parameter (default: 3)
+- Can be overridden via command line: ./ralph-loop.sh 10 1 5
+- Documented in usage comments at top of script
+- Logged on startup so users know retry configuration
+
+**Integration with Existing Error Handling**
+- Replaced direct claude command with retry_claude_command call
+- Maintains compatibility with existing consecutive_failures logic
+- API errors handled separately from build errors (they're orthogonal concerns)
+- Progress detection (prd.json timestamp) works regardless of retry attempts
+
+**Gotchas**
+- grep patterns must be case-insensitive (-qi flag) to catch variations
+- pkill -f "claude" kills all claude processes - safe for local dev, may need adjustment for multi-user systems
+- Error detection relies on Claude output containing recognizable error messages
+- Temp file must be passed to retry function for error detection to work
+- Need to cleanup iteration_prompt before AND after retry logic
+
+**Quality Checks**
+- Bash syntax validation: bash -n ralph-loop.sh (passed)
+- Shellcheck: not installed, skipped
+- All template quality checks passed (PRD exists, CLAUDE.md exists)
+
+---

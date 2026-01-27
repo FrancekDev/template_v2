@@ -46,7 +46,23 @@ Checks: all passing
 - Document state management approach when implemented
 
 ### API Patterns
-- Document API call patterns, error handling, retries when implemented
+
+#### Error Handling and Retries (ralph-loop.sh)
+- **Error Detection**: Parse command output for specific error patterns using grep
+  - Rate limits: "rate limit", "429", "too many requests"
+  - Server errors: "500", "503", "internal error", "timeout"
+  - Network errors: "connection refused", "connection reset", "network error"
+  - Auth errors: "unauthorized", "401", "403"
+- **Retry Strategy**: Exponential backoff with configurable max attempts
+  - Formula: `base_delay * (2 ** (attempt - 1))` capped at 60s
+  - Sequence: 5s → 10s → 20s → 40s → 60s
+  - Default: 3 retry attempts (configurable via MAX_API_RETRIES)
+- **Error Handling by Type**:
+  - Rate limits/server errors/network errors: Retry with backoff
+  - Auth errors: Fail immediately, require user intervention
+  - Other errors: Return immediately, don't retry
+- **Context Management**: Kill existing processes before retry to ensure fresh context
+- **Function Pattern**: `retry_claude_command()` encapsulates all retry logic and returns exit code
 
 ## Testing Patterns
 

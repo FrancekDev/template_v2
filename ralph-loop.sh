@@ -8,16 +8,17 @@
 # Adapted for Claude Code in VSCode terminal
 #
 # Usage:
-#   ./ralph-loop.sh                    # Complete all stories, max 10 iterations
-#   ./ralph-loop.sh 20                 # Complete all stories, max 20 iterations
-#   ./ralph-loop.sh 20 3               # Complete 3 stories, max 20 iterations
-#   ./ralph-loop.sh 10 1               # Complete 1 story, max 10 iterations
+#   ./ralph-loop.sh                    # Complete all stories, max 10 iterations, 3 API retries
+#   ./ralph-loop.sh 20                 # Complete all stories, max 20 iterations, 3 API retries
+#   ./ralph-loop.sh 20 3               # Complete 3 stories, max 20 iterations, 3 API retries
+#   ./ralph-loop.sh 10 1 5             # Complete 1 story, max 10 iterations, 5 API retries
 
 set -e
 
 # Configuration
 MAX_ITERATIONS=${1:-10}
 MAX_STORIES=${2:-999}  # Default: unlimited stories (999 is effectively unlimited)
+MAX_API_RETRIES=${3:-3}  # Maximum retry attempts for API failures (default: 3)
 PRD_FILE="prd.json"
 PROGRESS_FILE="progress.txt"
 PROMPT_FILE="CLAUDE.md"
@@ -173,6 +174,148 @@ prompt_user_action() {
     esac
 }
 
+# Detect API error type from Claude output
+detect_api_error() {
+    local output_file=$1
+
+    # Check for rate limiting (429)
+    if grep -qi "rate.*limit\|429\|too many requests" "$output_file"; then
+        echo "rate_limit"
+        return 0
+    fi
+
+    # Check for server errors (500, 503, timeout)
+    if grep -qi "500\|503\|internal.*error\|service.*unavailable\|timeout\|timed out" "$output_file"; then
+        echo "server_error"
+        return 0
+    fi
+
+    # Check for network/connection errors
+    if grep -qi "connection.*refused\|connection.*reset\|network.*error\|could not connect" "$output_file"; then
+        echo "network_error"
+        return 0
+    fi
+
+    # Check for API authentication issues
+    if grep -qi "unauthorized\|authentication.*failed\|invalid.*api.*key\|401\|403" "$output_file"; then
+        echo "auth_error"
+        return 0
+    fi
+
+    echo "none"
+    return 0
+}
+
+# Calculate exponential backoff delay
+calculate_backoff() {
+    local attempt=$1
+    local base_delay=5  # Base delay in seconds
+
+    # Exponential backoff: 5s, 10s, 20s, 40s, etc.
+    local delay=$((base_delay * (2 ** (attempt - 1))))
+
+    # Cap at 60 seconds
+    if [ $delay -gt 60 ]; then
+        delay=60
+    fi
+
+    echo $delay
+}
+
+# Retry Claude command with exponential backoff
+retry_claude_command() {
+    local iteration_prompt=$1
+    local output_file=$2
+    local max_retries=$MAX_API_RETRIES
+    local attempt=1
+    local claude_exit_code=0
+
+    while [ $attempt -le $((max_retries + 1)) ]; do
+        # First attempt is not a retry
+        if [ $attempt -gt 1 ]; then
+            local delay=$(calculate_backoff $((attempt - 1)))
+            log_info "Retry attempt $((attempt - 1))/$max_retries in ${delay}s..."
+            sleep $delay
+        fi
+
+        # Kill any existing Claude processes for fresh context
+        pkill -f "claude" 2>/dev/null || true
+        sleep 1
+
+        log_info "Running Claude Code (attempt $attempt/$((max_retries + 1)))..."
+
+        # Run claude and capture exit code
+        set +e
+        claude --dangerously-skip-permissions "$iteration_prompt" 2>&1 | tee "$output_file"
+        claude_exit_code=$?
+        set -e
+
+        # Check for API-specific errors
+        local error_type=$(detect_api_error "$output_file")
+
+        # Success case
+        if [ $claude_exit_code -eq 0 ] && [ "$error_type" = "none" ]; then
+            echo $claude_exit_code
+            return 0
+        fi
+
+        # Handle specific error types
+        case "$error_type" in
+            rate_limit)
+                log_warning "API rate limit detected (429)"
+                if [ $attempt -le $max_retries ]; then
+                    local delay=$(calculate_backoff $attempt)
+                    log_warning "Rate limited. Waiting ${delay}s before retry..."
+                else
+                    log_error "Rate limit exceeded after $max_retries retries"
+                    echo $claude_exit_code
+                    return 1
+                fi
+                ;;
+            server_error)
+                log_warning "API server error detected (5xx or timeout)"
+                if [ $attempt -le $max_retries ]; then
+                    log_warning "Server error. Retrying with exponential backoff..."
+                else
+                    log_error "Server errors persisted after $max_retries retries"
+                    echo $claude_exit_code
+                    return 1
+                fi
+                ;;
+            network_error)
+                log_warning "Network connection error detected"
+                if [ $attempt -le $max_retries ]; then
+                    log_warning "Network issue. Retrying..."
+                else
+                    log_error "Network errors persisted after $max_retries retries"
+                    echo $claude_exit_code
+                    return 1
+                fi
+                ;;
+            auth_error)
+                log_error "Authentication error detected (401/403)"
+                log_error "Please check your Claude API key configuration"
+                echo $claude_exit_code
+                return 1  # Don't retry auth errors
+                ;;
+            none)
+                # Non-API error, return immediately
+                if [ $claude_exit_code -ne 0 ]; then
+                    log_warning "Claude failed with exit code $claude_exit_code (non-API error)"
+                fi
+                echo $claude_exit_code
+                return 0
+                ;;
+        esac
+
+        attempt=$((attempt + 1))
+    done
+
+    # Should never reach here, but return last exit code
+    echo $claude_exit_code
+    return 1
+}
+
 # Main loop
 main() {
     log_info "Starting Ralph Loop for Claude Code"
@@ -182,6 +325,7 @@ main() {
     else
         log_info "Max stories to complete: unlimited"
     fi
+    log_info "API retry attempts: $MAX_API_RETRIES"
     echo ""
 
     check_prerequisites
@@ -260,11 +404,6 @@ main() {
         # Create temporary file for output
         output_file=$(mktemp)
 
-        # Kill any existing Claude processes to ensure completely fresh context
-        log_info "Ensuring fresh context for story $current_story_id (iteration $story_iteration)"
-        pkill -f "claude" 2>/dev/null || true
-        sleep 1
-
         # Create iteration-specific prompt (minimal - main instructions in CLAUDE.md)
         iteration_prompt=$(mktemp)
 
@@ -288,15 +427,10 @@ If ALL stories have passes: true, respond with: <promise>COMPLETE</promise>
 EOF
         fi
 
-        log_info "Running Claude Code with fresh context"
-
-        # Run claude and capture exit code
+        # Run claude with retry logic for API errors
         # Skip all permission checks for autonomous operation
         # Safe for local development - all changes tracked by git
-        set +e  # Don't exit on error, we want to handle it
-        claude --dangerously-skip-permissions "$iteration_prompt" 2>&1 | tee "$output_file"
-        claude_exit_code=$?
-        set -e
+        claude_exit_code=$(retry_claude_command "$iteration_prompt" "$output_file")
 
         # Cleanup iteration prompt
         rm -f "$iteration_prompt"
