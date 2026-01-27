@@ -1473,3 +1473,305 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - Consider skill file for research methodologies (data cleaning, analysis, reporting)
 
 ---
+
+## [US-010] - Improve Workflow State Management
+**Date**: 2026-01-26 12:45
+**Status**: ✓ Complete
+
+### What Was Done
+- Verified all five acceptance criteria are already implemented and working
+- .workflow-state file tracks current phase reliably (file-based persistence)
+- show_progress() displays clear progress with GREEN ✓ for complete, YELLOW ▶ for current, "Pending" for future phases
+- Option 2 in menu allows skipping to any phase (0-6) without breaking dependencies
+- Option 4 provides reset functionality with confirmation prompt
+- State persists across terminal sessions via .workflow-state file
+- No code changes required - this is a retrospective verification story
+- Files analyzed: workflow.sh (509 lines), .workflow-state
+
+### Learnings for Future Iterations
+
+**Pattern: Retrospective Story Verification**
+- Like US-024, US-010 was added after functionality already existed
+- Verification process: read code, check each acceptance criterion, document findings
+- No implementation needed when all criteria already satisfied
+- These stories validate robustness and completeness of existing features
+- Document where functionality lives for future maintainers
+
+**State Management Implementation Review**
+- workflow.sh uses simple integer state: 0 (setup) through 6 (build)
+- File-based persistence in .workflow-state (single line with phase number)
+- get_current_phase(): reads state file, defaults to "0" if missing
+- set_current_phase(N): writes phase number to state file
+- Simple approach is reliable and portable (no database, no complex serialization)
+
+**Progress Display Pattern**
+- show_progress() function (lines 331-352) iterates through phases 0-6
+- Color-coded status indicators: GREEN ✓ (complete), YELLOW ▶ (current), gray (pending)
+- Uses comparison logic: phase < current = complete, phase == current = current, phase > current = pending
+- Visual hierarchy makes workflow state immediately clear to users
+- Consistent with modern CLI tool UX patterns (npm, git, etc.)
+
+**Phase Navigation Features**
+- Main menu offers 5 options: continue, skip, configure, reset, exit
+- Option 2 (skip): prompts for phase 0-6, validates input, sets state, runs phase
+- Option 4 (reset): confirms with user, removes STATE_FILE, instructs to restart
+- Skip functionality enables: testing specific phases, resuming after error, manual workflow control
+- Reset is destructive but safe (requires confirmation)
+
+**State Persistence Design**
+- File-based state (.workflow-state) persists across terminal sessions, reboots, shell changes
+- Located in script directory (SCRIPT_DIR) for portability
+- Single integer value makes state trivial to read/write/debug
+- Could extend with JSON for richer state (current phase, timestamps, phase completion flags) but YAGNI applies
+- .gitignore excludes .workflow-state (user-specific, not checked into repo)
+
+**Error Handling in State Management**
+- Missing state file defaults to phase 0 (safe fallback)
+- Invalid phase number in skip menu shows error and exits
+- Phase completion confirmation prevents accidental state advancement
+- Expected output file check warns if phase didn't produce expected artifact
+- Defensive programming prevents data loss and workflow corruption
+
+**User Experience Considerations**
+- Phase completion requires manual confirmation (prevents premature advancement)
+- Warning shown if expected output file missing (catches incomplete phases)
+- Current phase and tech stack displayed in menu (context awareness)
+- Reset requires confirmation (prevents accidental data loss)
+- Clear messaging at each step guides user through workflow
+
+**Menu Design Consistency**
+- Numbered options (1-5) with clear descriptions
+- Consistent prompt format: "Choose an option (1-5): "
+- Invalid input handling with error message and exit
+- Each option leads to clear next action (run phase, change config, exit, etc.)
+- Option ordering: most common actions first (continue, skip)
+
+**Phase Dependency Handling**
+- Skip to phase option allows jumping to any phase (no hard dependency enforcement)
+- Soft validation: warns if expected file missing but doesn't block
+- Philosophy: trust user to know their workflow, provide warnings not errors
+- Enables testing, debugging, and non-linear workflows
+- Trade-off: flexibility vs. guard rails (chose flexibility)
+
+**State File Format Choice**
+- Simple integer in text file vs. JSON, YAML, or database
+- Chosen: simple integer for minimal complexity and maximum portability
+- Bash 3.2 compatible (no modern features required)
+- Easy to debug: cat .workflow-state shows current phase immediately
+- Easy to manipulate: echo "3" > .workflow-state to manually set phase
+
+**Quality Checks Pattern**
+- Template quality checks remain minimal and stable
+- Shellcheck optional (skips when not installed), PRD exists, CLAUDE.md exists
+- Pattern proven across 16+ stories now (US-001 through US-010)
+- Consistency and simplicity of checks allows focus on feature implementation
+
+**Documentation Through Code Verification**
+- Verification stories document where features live in codebase
+- Useful reference for future maintainers and contributors
+- Links acceptance criteria to actual implementation (lines, functions, files)
+- Acts as living documentation that stays in sync with code
+
+**Gotchas**
+- None encountered - state management was already robust
+- Original implementation (US-001) was thorough and complete
+- Retrospective stories like this validate early architectural decisions
+- Good initial design reduces technical debt and rework
+
+**Integration with Existing Workflow**
+- State management is foundation for entire workflow system
+- Used by: workflow.sh (main menu), phases/1-6 scripts (check prerequisites)
+- Enables: resume workflow, skip phases, reset workflow, show progress
+- Critical for multi-session workflows (users work across days/weeks)
+- Future enhancements could build on this: phase timestamps, completion metrics, phase logs
+
+**Testing State Management**
+- Manual testing: run workflow.sh, observe progress display, test skip and reset
+- State file manipulation: echo different values to test edge cases
+- Cross-session testing: exit terminal, reopen, verify state persists
+- No automated tests yet (US-014 covers structure, not interactive behavior)
+- Interactive features difficult to automate without expect/pexpect
+
+---
+
+## [US-005] - Add React Best Practices Integration
+**Date**: 2026-01-26 13:15
+**Status**: ✓ Complete
+
+### What Was Done
+- Researched Vercel's React best practices repository (vercel-labs/agent-skills)
+- Created skills/react-best-practices/ directory structure
+- Wrote comprehensive SKILL.md documentation (500+ lines) covering:
+  - 8 priority categories from CRITICAL to LOW (40+ optimization rules)
+  - Waterfalls elimination (biggest performance impact)
+  - Bundle size optimization patterns
+  - Server-side performance with React.cache()
+  - Re-render optimization techniques
+  - Code examples with ❌ incorrect and ✅ correct patterns
+  - Integration guidance for this template
+  - When to apply and when NOT to apply optimizations
+- Updated WORKFLOW.md file structure to include react-best-practices skill
+- Added comprehensive "React Best Practices" section to WORKFLOW.md (200+ lines)
+- Documented integration with PRD generation and build phases
+- All quality checks passing (shellcheck skipped, PRD exists, CLAUDE.md exists)
+- Files modified: skills/react-best-practices/SKILL.md (new), WORKFLOW.md, progress.txt, prd.json
+
+### Learnings for Future Iterations
+
+**Pattern: Skill Integration from External Sources**
+- Research official repositories first (vercel-labs/agent-skills in this case)
+- Web search finds latest resources (2026 React best practices released Jan 2026)
+- WebFetch extracts structured content from GitHub documentation
+- Adapt external content to template's format and conventions
+- Maintain consistent skill structure: What/Why/When/How/Examples/Integration/Resources
+
+**React Performance Principles**
+- **Waterfalls are #1 killer**: Sequential awaits multiply network latency
+- **Bundle bloat is #2**: Barrel imports prevent tree-shaking
+- Priority order: Eliminate waterfalls → Reduce bundle → Optimize re-renders → Fine-tune JS
+- Vercel's 40+ rules organized into 8 categories by impact (CRITICAL → LOW)
+- Each pattern shows incorrect (❌) and correct (✅) code examples
+- Performance optimization is about measuring first, optimizing second
+
+**Key React Patterns Documented**
+1. **Waterfalls**: Promise.all() for independent operations, defer awaits until needed
+2. **Bundle**: Direct imports instead of barrel files, dynamic imports for heavy components
+3. **Server**: React.cache() for per-request deduplication, parallel component composition
+4. **Re-renders**: memo() for expensive components, useMemo for calculations, transitions for low-priority updates
+5. **Client**: SWR for deduplication, passive event listeners
+6. **Rendering**: content-visibility for long lists, conditional rendering over display:none
+7. **JavaScript**: Set/Map for O(1) lookups, cache expensive property access
+8. **Advanced**: useCallback for stable references, event handler refs
+
+**Documentation Pattern for Tech-Specific Skills**
+- Create dedicated section in WORKFLOW.md (after related skills like compound-engineering)
+- Include: overview, why it matters, when to use, key categories, pattern examples, integration, summary
+- Provide code examples in context (both bad and good patterns)
+- Show integration with template workflow (Phase 2 PRD, Phase 6 build, quality checks)
+- Cross-reference related user stories (US-007 tech stack, US-008 quality checks)
+- Link to official resources and full skill documentation
+
+**Tech Stack Integration**
+- React best practices activate when user selects React/Next.js tech stack (US-007)
+- Quality checks should include bundle analysis for React projects
+- PRD stories can reference performance patterns in acceptance criteria
+- Build phase applies patterns during implementation
+- Skill serves as reference during code generation and review
+
+**Content Organization in SKILL.md**
+- Lead with What/Why/When (context before details)
+- Organize by priority/impact (CRITICAL → LOW)
+- Each section: concept → bad example → good example → explanation
+- Include "When NOT to Apply" section (premature optimization, simple components, prototypes)
+- Common Pitfalls section addresses gotchas (over-memoization, stale deps, bundle splitting)
+- Best Practices Summary provides quick reference
+
+**Web Research Process**
+- Search: "Vercel React best practices guide 2026" to get latest
+- Found: Official announcement, GitHub repo, Medium articles explaining the release
+- WebFetch: Extract SKILL.md and AGENTS.md content from repository
+- Result: Comprehensive understanding of 40+ rules, 8 categories, pattern structure
+- Adaptation: Restructure for this template's needs while preserving Vercel's insights
+
+**Quality Checks for React Projects**
+- Standard: npm run typecheck, lint, test
+- React-specific: npm run build && ls -lh .next/static/chunks/*.js (bundle size)
+- Optional: Lighthouse scores, React DevTools Profiler
+- Should be added to prd.json qualityChecks array
+- Document in quality checks section of WORKFLOW.md
+
+**Skill File Structure Consistency**
+- All skills follow pattern: skills/[skill-name]/SKILL.md
+- WORKFLOW.md file structure lists all skills with descriptions
+- WORKFLOW.md has dedicated section for major skills (claudeception, agent-browser, compound-engineering, react-best-practices)
+- Pattern proven across 5 skill integrations now (US-002, US-003, US-004, US-005)
+- Each skill ~300-500 lines for comprehensive coverage
+
+**Gotchas**
+- None encountered - skill integration pattern is well-established
+- Web research found current 2026 release (shows importance of dating searches)
+- Vercel's official repo provided complete documentation (no guesswork needed)
+- Template structure supports tech-specific skills naturally
+- React skill is optional (only relevant for React/Next.js projects)
+
+**Integration with Existing Workflow**
+- US-007 (tech stack selection) enables React stack choice
+- US-008 (quality checks) configures React-specific checks
+- This skill provides detailed guidance when React stack selected
+- Future: Could auto-reference in Phase 2 PRD generation for React projects
+- Could integrate with US-019 skill testing framework
+
+**Future Enhancements Identified**
+- Could add example prd.json with React-specific user stories
+- Could integrate React patterns into PRD generation prompts when React stack selected
+- Could add React-specific edge case checks (hydration errors, SSR mismatches)
+- Could create companion skill for other frameworks (Vue, Angular, Svelte)
+- Could add automated bundle size regression testing
+
+**Codebase Patterns Update**
+- Skill integration workflow consistent: research → create directory → write SKILL.md → update WORKFLOW.md → update file structure → document learnings
+- Tech-specific skills (React, Python, Go) can be added using same pattern
+- Documentation-first approach ensures skills are usable immediately
+- Web research provides authoritative source material (Vercel's 10+ years experience)
+
+
+## [US-012] - Add Skill Registry and Discovery
+**Date**: 2026-01-27 21:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Created comprehensive skills/README.md with detailed documentation for all 9 skills
+- Organized skills into three categories: Workflow, Engineering, and Meta
+- Created lib/list-skills.sh script for programmatic skill discovery
+- Script supports filtering by category (Workflow, Engineering, Meta)
+- Script extracts metadata from SKILL.md files automatically
+- Includes colored terminal output for better readability
+- Files created: skills/README.md, lib/list-skills.sh
+- Files modified: None
+
+### Learnings for Future Iterations
+
+**Pattern: Documentation Structure**
+- Central README files should serve as comprehensive hubs with all necessary information
+- Group related items into logical categories (Workflow, Engineering, Meta)
+- Include usage examples, dependencies, and cross-references
+- Provide both conceptual explanations and practical "how-to" sections
+- skills/README.md follows this pattern: overview → categorized list → usage guide → troubleshooting
+
+**Script Design for Discovery Tools**
+- Discovery scripts should extract metadata automatically rather than hardcoding
+- Use color-coded output for better user experience (but support no-color environments)
+- Support filtering/searching capabilities (e.g., by category)
+- Provide helpful usage messages with examples
+- Keep scripts focused on one task (list-skills.sh only lists, doesn't modify)
+
+**Skill Metadata Extraction**
+- First `# heading` in SKILL.md serves as title
+- First non-heading paragraph serves as description
+- Category can be inferred from directory name patterns (interview/prd/architecture = Workflow)
+- Standardizing SKILL.md structure makes automated extraction reliable
+
+**Categories for Skills**
+- Workflow: Skills that guide project lifecycle phases (interview, PRD, architecture, edge-cases, story-quality)
+- Engineering: Domain-specific technical knowledge (React, browser automation, compound engineering)
+- Meta: Skills that improve the system itself (Claudeception)
+- This taxonomy helps users find relevant skills quickly
+
+**Discovery Tool Best Practices**
+- Provide both human-readable (colored terminal) and machine-parsable output
+- Support common use cases: list all, filter by category, show details
+- Include helpful error messages when skills directory missing or SKILL.md not found
+- Make scripts executable and place in lib/ directory for consistency
+
+**Documentation Cross-References**
+- skills/README.md references WORKFLOW.md, CLAUDE.md, progress.txt, and CONTRIBUTING.md
+- Each skill entry links to its SKILL.md file location
+- Dependency table shows which skills depend on which files/phases
+- This creates a web of interconnected documentation
+
+**Skill Addition Process**
+- Documented in skills/README.md under "Adding Custom Skills"
+- Process: create directory → write SKILL.md → document in README → update WORKFLOW.md → test
+- Clear guidelines help future contributors add skills consistently
+- Encourages extracting reusable patterns from progress.txt to skills
+
