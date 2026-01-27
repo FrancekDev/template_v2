@@ -310,7 +310,7 @@
       "description": "As a developer, I want basic GitHub workflow tips in the template, so that I can effectively use version control with my projects.",
       "priority": "low",
       "complexity": "simple",
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         ".gitignore includes common files (.workflow-state, temp files, etc.)",
         "Documentation explains basic git workflow (commit, push, branches)",
