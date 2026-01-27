@@ -1,0 +1,40 @@
+{
+  "project": "Test Project",
+  "version": "1.0",
+  "qualityChecks": ["echo test"],
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Story 1",
+      "description": "Test",
+      "priority": "high",
+      "complexity": "simple",
+      "passes": false,
+      "acceptanceCriteria": ["Test"],
+      "dependencies": ["US-002"],
+      "category": "test"
+    },
+    {
+      "id": "US-002",
+      "title": "Story 2",
+      "description": "Test",
+      "priority": "high",
+      "complexity": "simple",
+      "passes": false,
+      "acceptanceCriteria": ["Test"],
+      "dependencies": ["US-003"],
+      "category": "test"
+    },
+    {
+      "id": "US-003",
+      "title": "Story 3",
+      "description": "Test",
+      "priority": "high",
+      "complexity": "simple",
+      "passes": false,
+      "acceptanceCriteria": ["Test"],
+      "dependencies": ["US-001"],
+      "category": "test"
+    }
+  ]
+}

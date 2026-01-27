@@ -1,0 +1,34 @@
+{
+  "project": "Test Project",
+  "version": "1.0",
+  "qualityChecks": ["echo test"],
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Missing fields story",
+      "description": "This story is missing several required fields"
+    },
+    {
+      "id": "US-002",
+      "title": "Invalid priority",
+      "description": "Test",
+      "priority": "super-high",
+      "complexity": "simple",
+      "passes": false,
+      "acceptanceCriteria": ["Test"],
+      "dependencies": [],
+      "category": "test"
+    },
+    {
+      "id": "US-003",
+      "title": "Invalid dependency reference",
+      "description": "Test",
+      "priority": "high",
+      "complexity": "simple",
+      "passes": false,
+      "acceptanceCriteria": ["Test"],
+      "dependencies": ["US-999"],
+      "category": "test"
+    }
+  ]
+}

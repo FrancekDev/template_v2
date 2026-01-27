@@ -105,6 +105,16 @@ check_prerequisites() {
         exit 1
     fi
 
+    # Validate PRD file structure and content
+    if [ -f "$SCRIPT_DIR/lib/validate-prd.sh" ]; then
+        echo ""
+        if ! "$SCRIPT_DIR/lib/validate-prd.sh" "$PRD_FILE"; then
+            log_error "PRD validation failed. Fix errors above before running build."
+            exit 1
+        fi
+        echo ""
+    fi
+
     if [ ! -f "$PROMPT_FILE" ]; then
         log_warning "Warning: $PROMPT_FILE not found. Using default prompt."
     fi

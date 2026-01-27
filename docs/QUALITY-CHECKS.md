@@ -123,16 +123,116 @@ To add custom checks, edit `prd.json` manually:
 
 Or modify `lib/update-quality-checks.sh` to add permanent custom checks for your tech stack.
 
+## PRD Validation
+
+Before the build phase starts, the system automatically validates your `prd.json` file to catch structural issues early.
+
+### What Gets Validated
+
+1. **JSON Syntax**: Ensures prd.json is valid JSON
+2. **Required Root Fields**: Checks for `project`, `version`, `qualityChecks`, `userStories`
+3. **Quality Checks**: Validates qualityChecks is an array with non-empty strings
+4. **User Story Structure**: Each story must have required fields:
+   - `id`, `title`, `description`
+   - `priority` (high/medium/low), `complexity` (simple/medium/complex)
+   - `passes` (boolean), `acceptanceCriteria` (array), `dependencies` (array), `category`
+5. **Dependency References**: All dependency IDs must reference existing stories
+6. **Circular Dependencies**: Detects and reports dependency cycles
+7. **Unique Story IDs**: No duplicate story IDs allowed
+
+### Running Validation Manually
+
+To validate your prd.json at any time:
+
+```bash
+./lib/validate-prd.sh
+# or specify a different file:
+./lib/validate-prd.sh path/to/custom-prd.json
+```
+
+**Successful validation:**
+```
+✓ Valid JSON syntax
+✓ PRD validation passed! No issues found.
+```
+
+**Validation errors:**
+```
+✗ PRD validation failed with 3 error(s):
+✗ Missing required root field: 'version'
+✗ Story US-001: Invalid priority 'super-high' (must be: high, medium, or low)
+✗ Story US-002: Invalid dependency reference 'US-999' (story does not exist)
+```
+
+### Automatic Validation
+
+PRD validation runs automatically:
+- **Before build phase**: Ralph loop validates prd.json on startup
+- **Build fails immediately**: If validation fails, build does not start
+- **Clear error messages**: Shows exactly what needs to be fixed
+
+This prevents:
+- Cryptic jq parsing errors during the build
+- Invalid dependencies breaking story selection
+- Malformed stories causing build failures mid-process
+
+### Fixing Validation Errors
+
+**Invalid JSON Syntax:**
+```bash
+# See detailed syntax errors:
+jq . prd.json
+```
+
+**Missing Required Fields:**
+Add missing fields to your prd.json. Example:
+```json
+{
+  "project": "My Project",
+  "version": "1.0",
+  "qualityChecks": ["npm test"],
+  "userStories": [...]
+}
+```
+
+**Circular Dependencies:**
+Review your dependency structure. Example of circular dependency:
+```
+US-001 depends on US-002
+US-002 depends on US-003
+US-003 depends on US-001  ← Creates a cycle!
+```
+
+Fix by removing one dependency or restructuring stories.
+
+**Invalid Story Structure:**
+Ensure each story has all required fields with correct types:
+```json
+{
+  "id": "US-001",
+  "title": "Story title",
+  "description": "Story description",
+  "priority": "high",
+  "complexity": "medium",
+  "passes": false,
+  "acceptanceCriteria": ["Criterion 1", "Criterion 2"],
+  "dependencies": [],
+  "category": "feature"
+}
+```
+
 ## Build Phase Behavior
 
 During Phase 6 (Ralph autonomous build loop):
 
-1. **Before Each Commit**: ALL quality checks run
-2. **If Any Check Fails**: Code is NOT committed
-3. **Agent Iterates**: Fixes issues until checks pass
-4. **Only Then**: Commits the working code
+1. **PRD Validation**: Validates prd.json structure before starting
+2. **Before Each Commit**: ALL quality checks run
+3. **If Any Check Fails**: Code is NOT committed
+4. **Agent Iterates**: Fixes issues until checks pass
+5. **Only Then**: Commits the working code
 
 This ensures:
+- Valid PRD structure before build begins
 - No broken code in your git history
 - Quality standards maintained automatically
 - Type safety, code style, and tests enforced

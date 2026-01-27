@@ -1,0 +1,21 @@
+{
+  "project": "Test Project",
+  "version": "1.0",
+  "qualityChecks": [
+    "echo test"
+  ],
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Test Story",
+      "description": "Test",
+      "priority": "high",
+      "complexity": "simple",
+      "passes": false,
+      "acceptanceCriteria": ["Test"],
+      "dependencies": [],
+      "category": "test"
+    }
+  ]
+  INVALID SYNTAX HERE
+}

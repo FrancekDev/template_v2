@@ -2298,3 +2298,55 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - jq is required (not optional) for Phase 6 and Ralph loop - made this explicit
 - Should check for Claude Code CLI (`claude` command) not just assume it exists
 
+
+---
+
+## [US-028] - Handle Malformed or Invalid PRD/JSON Files
+**Date**: 2026-01-27 18:15
+**Status**: ✓ Complete
+
+### What Was Done
+- Created lib/validate-prd.sh script with comprehensive PRD validation
+- Integrated validation into ralph-loop.sh's check_prerequisites function
+- Added validation for: JSON syntax, required root fields, user story structure, dependencies, circular dependencies
+- Created test fixtures to validate error detection: invalid JSON, missing fields, circular deps, invalid story structure
+- All quality checks passing
+- Files modified: lib/validate-prd.sh (new), ralph-loop.sh, tests/fixtures/prd-validation/* (new)
+
+### Learnings for Future Iterations
+
+**Pattern: PRD Validation**
+- PRD validation runs before build starts, in check_prerequisites function
+- Validation script (lib/validate-prd.sh) can be run standalone: `./lib/validate-prd.sh [prd-file]`
+- Script validates: JSON syntax, root fields (project, version, qualityChecks, userStories), story structure, dependencies
+- Uses jq for JSON parsing and validation - all validation functions return 0 to continue checking (avoid early exit with set -e)
+- Clear error messages show exactly what's wrong and where
+- Exit code 0 = valid, exit code 1 = validation failures
+
+**Gotcha: jq -e with Boolean False**
+- `jq -e '.field'` returns exit code 1 when field value is boolean `false`
+- Solution: Use `jq -e 'has("field")'` to check field existence instead
+- This correctly distinguishes between "field missing" vs "field is false"
+
+**Gotcha: set -e with Validation Functions**
+- With `set -e`, returning 1 from validation functions causes immediate script exit
+- Solution: Validation functions should return 0 and accumulate errors in VALIDATION_ERRORS array
+- Final check in main() examines error count and exits with appropriate code
+
+**Testing Pattern**
+- Created test fixtures in tests/fixtures/prd-validation/ for each error type
+- Test cases: invalid-json.json, missing-fields.json, circular-deps.json, invalid-story-structure.json
+- Validates the validator catches all expected error types
+- Exit code testing: `./script.sh; echo $?` to verify failure cases
+
+**Circular Dependency Detection**
+- Used depth-first search (DFS) to detect cycles in dependency graph
+- Tracks visited path to show full cycle: "US-001 -> US-002 -> US-003 -> US-001"
+- Reports cycle for each starting node (some duplication in error messages, but thorough)
+
+**Integration Pattern**
+- Validation integrated into ralph-loop.sh before build begins
+- Checks if validation script exists before calling (graceful degradation)
+- Validation failures stop build with clear error message
+- Users can also run validation manually for testing: `./lib/validate-prd.sh`
+

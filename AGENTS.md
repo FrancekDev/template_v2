@@ -81,9 +81,40 @@ Checks: all passing
 
 (Add gotchas and solutions as they're discovered)
 
+## Utility Scripts (lib/)
+
+### PRD Validation (lib/validate-prd.sh)
+- **Purpose**: Validates prd.json structure and content before build
+- **Usage**: `./lib/validate-prd.sh [prd-file]` (defaults to prd.json)
+- **Returns**: Exit code 0 on success, 1 on validation failure
+- **Integration**: Automatically called by ralph-loop.sh in check_prerequisites()
+- **Validations Performed**:
+  - JSON syntax (using `jq empty`)
+  - Required root fields: project, version, qualityChecks, userStories
+  - Quality checks are non-empty strings in an array
+  - User story structure: all required fields present with correct types
+  - Dependency references: all referenced story IDs exist
+  - Circular dependencies: DFS-based cycle detection
+  - Unique story IDs: no duplicates allowed
+- **Error Handling**:
+  - Accumulates all errors in VALIDATION_ERRORS array
+  - Shows all errors at once (doesn't fail on first error)
+  - Clear error messages indicate which story and which field
+  - Returns 0 from validation functions (avoid early exit with set -e)
+- **Key Gotchas**:
+  - Use `jq -e 'has("field")'` not `jq -e '.field'` for boolean false values
+  - Validation functions return 0 to continue checking all rules
+  - Final exit code determined by error count in main()
+
 ## Dependencies
 
-(List key dependencies and their purposes as they're added)
+### Build Tools
+- **jq**: JSON parsing and manipulation (required for prd.json processing)
+- **shellcheck**: Shell script linting (optional but recommended)
+
+### Runtime
+- **Claude Code**: Autonomous agent execution (`claude` command)
+- **Git**: Version control for tracking iterations
 
 ## Future Iteration Notes
 
