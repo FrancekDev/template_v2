@@ -8,10 +8,11 @@
 # Adapted for Claude Code in VSCode terminal
 #
 # Usage:
-#   ./ralph-loop.sh                    # Complete all stories, max 10 iterations, 3 API retries
-#   ./ralph-loop.sh 20                 # Complete all stories, max 20 iterations, 3 API retries
-#   ./ralph-loop.sh 20 3               # Complete 3 stories, max 20 iterations, 3 API retries
-#   ./ralph-loop.sh 10 1 5             # Complete 1 story, max 10 iterations, 5 API retries
+#   ./ralph-loop.sh                    # Complete all stories, max 10 iterations, 3 API retries, 3 QC failures
+#   ./ralph-loop.sh 20                 # Complete all stories, max 20 iterations, 3 API retries, 3 QC failures
+#   ./ralph-loop.sh 20 3               # Complete 3 stories, max 20 iterations, 3 API retries, 3 QC failures
+#   ./ralph-loop.sh 10 1 5             # Complete 1 story, max 10 iterations, 5 API retries, 3 QC failures
+#   ./ralph-loop.sh 10 1 5 5           # Complete 1 story, max 10 iterations, 5 API retries, 5 QC failures
 
 set -e
 
@@ -19,6 +20,7 @@ set -e
 MAX_ITERATIONS=${1:-10}
 MAX_STORIES=${2:-999}  # Default: unlimited stories (999 is effectively unlimited)
 MAX_API_RETRIES=${3:-3}  # Maximum retry attempts for API failures (default: 3)
+MAX_QUALITY_CHECK_FAILURES=${4:-3}  # Maximum consecutive quality check failures before prompting (default: 3)
 PRD_FILE="prd.json"
 PROGRESS_FILE="progress.txt"
 PROMPT_FILE="CLAUDE.md"
@@ -142,20 +144,86 @@ get_prd_mtime() {
     fi
 }
 
+# Detect quality check failures in Claude output
+detect_quality_check_failure() {
+    local output_file=$1
+
+    # Check for common quality check failure patterns
+    if grep -qi "typecheck.*fail\|lint.*fail\|test.*fail\|quality.*check.*fail" "$output_file"; then
+        echo "true"
+        return 0
+    fi
+
+    # Check for specific tool failures
+    if grep -qi "tsc.*error\|eslint.*error\|pytest.*failed\|jest.*failed" "$output_file"; then
+        echo "true"
+        return 0
+    fi
+
+    # Check for quality check command failures in bash output
+    if grep -qi "npm run.*failed\|command.*failed.*exit code" "$output_file"; then
+        echo "true"
+        return 0
+    fi
+
+    echo "false"
+    return 0
+}
+
+# Extract and display quality check errors
+show_quality_check_errors() {
+    local output_file=$1
+
+    echo ""
+    log_error "════════════════════════════════════════════════════════════"
+    log_error "Quality Check Failure Details"
+    log_error "════════════════════════════════════════════════════════════"
+    echo ""
+
+    # Show relevant error lines (last 50 lines or error context)
+    if grep -qi "error\|fail\|✗" "$output_file"; then
+        grep -i "error\|fail\|✗" "$output_file" | tail -50
+    else
+        tail -30 "$output_file"
+    fi
+
+    echo ""
+    log_info "To debug quality checks individually, try:"
+
+    # Extract quality checks from prd.json
+    if [ -f "$PRD_FILE" ]; then
+        jq -r '.qualityChecks[]' "$PRD_FILE" 2>/dev/null | while read -r check; do
+            echo "  $check"
+        done
+    fi
+
+    echo ""
+    log_info "See docs/QUALITY-CHECKS.md for troubleshooting common issues"
+    echo ""
+}
+
 # Prompt user for action after failures
 prompt_user_action() {
     local story_id=$1
     local consecutive_failures=$2
+    local is_quality_check_failure=$3
 
     echo ""
-    log_warning "Story $story_id has failed $consecutive_failures consecutive times."
+    if [ "$is_quality_check_failure" = "true" ]; then
+        log_warning "Story $story_id: Quality checks have failed $consecutive_failures consecutive times."
+    else
+        log_warning "Story $story_id has failed $consecutive_failures consecutive times."
+    fi
     echo ""
     echo "What would you like to do?"
     echo "  (r) Retry - Try the story again"
-    echo "  (s) Skip - Mark as incomplete and move to next story"
+    echo "  (s) Skip story - Mark as incomplete and move to next story"
+    if [ "$is_quality_check_failure" = "true" ]; then
+        echo "  (c) Skip checks - Continue without quality checks (not recommended)"
+    fi
     echo "  (a) Abort - Stop the loop"
     echo ""
-    read -r -p "Choice [r/s/a]: " choice
+    read -r -p "Choice [r/s/c/a]: " choice
 
     case "$choice" in
         r|R)
@@ -163,6 +231,14 @@ prompt_user_action() {
             ;;
         s|S)
             echo "skip"
+            ;;
+        c|C)
+            if [ "$is_quality_check_failure" = "true" ]; then
+                echo "skip_checks"
+            else
+                log_warning "Invalid choice (skip checks only available for quality check failures), defaulting to retry"
+                echo "retry"
+            fi
             ;;
         a|A)
             echo "abort"
@@ -326,6 +402,7 @@ main() {
         log_info "Max stories to complete: unlimited"
     fi
     log_info "API retry attempts: $MAX_API_RETRIES"
+    log_info "Quality check failure threshold: $MAX_QUALITY_CHECK_FAILURES"
     echo ""
 
     check_prerequisites
@@ -345,6 +422,8 @@ main() {
     last_story_id=""
     story_iteration=0
     consecutive_failures=0
+    consecutive_quality_check_failures=0
+    skip_quality_checks=false
 
     # Global iteration counter (for total loop safety)
     global_iteration=0
@@ -379,6 +458,8 @@ main() {
             fi
             story_iteration=0
             consecutive_failures=0
+            consecutive_quality_check_failures=0
+            skip_quality_checks=false
             last_story_id="$current_story_id"
         fi
 
@@ -440,6 +521,7 @@ EOF
 
         # Determine iteration status
         iteration_status="unknown"
+        is_quality_check_failure=false
 
         # Check if completion signal was found
         if grep -q "<promise>COMPLETE</promise>" "$output_file"; then
@@ -451,11 +533,22 @@ EOF
             exit 0
         fi
 
+        # Detect quality check failures
+        quality_check_failed=$(detect_quality_check_failure "$output_file")
+
         # Check if prd.json was modified (progress made)
         if [ "$prd_mtime_after" -gt "$prd_mtime_before" ]; then
             iteration_status="success"
             consecutive_failures=0
+            consecutive_quality_check_failures=0
             log_success "Progress detected: prd.json was modified"
+        elif [ "$quality_check_failed" = "true" ]; then
+            iteration_status="quality_check_failed"
+            is_quality_check_failure=true
+            consecutive_failures=$((consecutive_failures + 1))
+            consecutive_quality_check_failures=$((consecutive_quality_check_failures + 1))
+            log_error "Quality checks failed"
+            show_quality_check_errors "$output_file"
         elif [ $claude_exit_code -ne 0 ]; then
             iteration_status="failed"
             consecutive_failures=$((consecutive_failures + 1))
@@ -472,13 +565,24 @@ EOF
         log_info "Iteration $story_iteration/$MAX_ITERATIONS - Story $current_story_id - Status: [$iteration_status]"
 
         # Check for consecutive failures
-        if [ $consecutive_failures -ge 2 ]; then
-            user_action=$(prompt_user_action "$current_story_id" "$consecutive_failures")
+        # Use quality check threshold if it's a quality check failure, otherwise use 2
+        failure_threshold=2
+        if [ "$is_quality_check_failure" = "true" ]; then
+            failure_threshold=$MAX_QUALITY_CHECK_FAILURES
+            check_counter=$consecutive_quality_check_failures
+        else
+            failure_threshold=2
+            check_counter=$consecutive_failures
+        fi
+
+        if [ $check_counter -ge $failure_threshold ]; then
+            user_action=$(prompt_user_action "$current_story_id" "$check_counter" "$is_quality_check_failure")
 
             case "$user_action" in
                 retry)
                     log_info "Retrying story $current_story_id..."
                     consecutive_failures=0  # Reset failure counter for fresh attempt
+                    consecutive_quality_check_failures=0
                     ;;
                 skip)
                     log_warning "Skipping story $current_story_id"
@@ -486,7 +590,19 @@ EOF
                     # Just move to next story by continuing loop
                     last_story_id=""  # Force story change detection
                     consecutive_failures=0
+                    consecutive_quality_check_failures=0
                     continue
+                    ;;
+                skip_checks)
+                    log_warning "Skipping quality checks for story $current_story_id (not recommended!)"
+                    log_warning "This will allow commits without passing quality checks."
+                    skip_quality_checks=true
+                    consecutive_failures=0
+                    consecutive_quality_check_failures=0
+                    # Update prd.json to temporarily disable quality checks
+                    jq '.qualityChecks = ["bash -c \"echo \\\"Quality checks skipped by user\\\"\""]' "$PRD_FILE" > "$PRD_FILE.tmp"
+                    mv "$PRD_FILE.tmp" "$PRD_FILE"
+                    log_warning "Quality checks disabled in prd.json - restore them before final commit!"
                     ;;
                 abort)
                     log_error "Build loop aborted by user"

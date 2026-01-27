@@ -2023,3 +2023,113 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - All template quality checks passed (PRD exists, CLAUDE.md exists)
 
 ---
+
+## [US-025] - Handle Quality Check Failures and Infinite Loops
+**Date**: 2026-01-27 12:00
+**Status**: ✓ Complete
+
+### What Was Done
+- Enhanced ralph-loop.sh with quality check failure detection and handling (150+ lines added)
+- Added detect_quality_check_failure() function to identify quality check failures in output
+- Added show_quality_check_errors() function to display full error output for debugging
+- Modified prompt_user_action() to include "skip checks" option for quality check failures
+- Added configurable MAX_QUALITY_CHECK_FAILURES parameter (default: 3)
+- Added separate tracking for consecutive_quality_check_failures vs general failures
+- Changed failure threshold from 2 to 3 for quality check failures specifically
+- Added logic to temporarily disable quality checks if user chooses "skip checks"
+- Updated QUALITY-CHECKS.md with detailed troubleshooting section (200+ lines added)
+- Added "Quality Check Failure Handling" section explaining the build loop behavior
+- Added "Running Individual Quality Checks" section with examples for Node.js, Python, Go
+- Expanded troubleshooting with TypeScript, linting, testing, and Python-specific issues
+- Files modified: ralph-loop.sh, docs/QUALITY-CHECKS.md
+
+### Learnings for Future Iterations
+
+**Pattern: Intelligent Failure Detection**
+- Different types of failures require different handling strategies
+- Quality check failures (tests, lint, typecheck) should be detected separately from:
+  - API failures (rate limits, server errors)
+  - Network failures (connection issues)
+  - General failures (crashes, exit codes)
+  - No progress (agent didn't modify files)
+- Pattern matching in output files can identify failure types: grep for "typecheck.*fail", "test.*fail", etc.
+- Specific error patterns vary by tool: "tsc.*error", "eslint.*error", "pytest.*failed"
+- Detection must be comprehensive but avoid false positives
+
+**Pattern: User-Friendly Failure Prompts**
+- After N consecutive failures, give user control over next action
+- Failure threshold should be configurable (not hardcoded)
+- Different failure types may warrant different thresholds (quality checks: 3, general: 2)
+- Prompt options should be contextual:
+  - Always offer: retry, skip story, abort
+  - Conditionally offer: skip checks (only for quality check failures)
+- Show relevant information: failure count, failure type, suggested debug commands
+- Invalid choices should default to safest option (retry, not abort)
+
+**Pattern: Error Output Display**
+- When quality checks fail, show full error context to help debugging
+- Extract relevant lines from output: grep for "error", "fail", "✗"
+- Limit output to last 50 error lines (prevent overwhelming user)
+- Show individual check commands so user can run them manually
+- Reference documentation for common issues (docs/QUALITY-CHECKS.md)
+- Separate error display section with clear visual boundaries (color, separators)
+
+**Pattern: Configurable Thresholds**
+- Build loop accepts multiple configuration parameters via command line
+- Parameters: MAX_ITERATIONS, MAX_STORIES, MAX_API_RETRIES, MAX_QUALITY_CHECK_FAILURES
+- Default values are sensible for most cases (3 retries, 3 failures)
+- Parameters documented in usage header and logged at startup
+- Allows flexibility without code changes: ./ralph-loop.sh 10 1 5 5
+
+**Pattern: Temporary Check Bypass**
+- "Skip checks" option is available but strongly discouraged (NOT RECOMMENDED)
+- When used, directly modifies prd.json to replace checks with echo command
+- Warns user that quality checks are disabled
+- Reminds user to restore checks before final commit
+- This is a "break glass" option for emergencies, not normal workflow
+- Alternative: lib/update-quality-checks.sh to restore standard checks
+
+**Shell Scripting Patterns**
+- Track multiple types of failures with separate counters: consecutive_failures, consecutive_quality_check_failures
+- Reset ALL counters when moving to new story (fresh start)
+- Use boolean flags for state: is_quality_check_failure, skip_quality_checks
+- Conditional threshold logic: if quality check failure, use MAX_QUALITY_CHECK_FAILURES, else use 2
+- Case statement handles user choices: r|R for case-insensitive matching
+- Functions return strings ("true"/"false") for boolean-like behavior in shell
+
+**Documentation Best Practices for Troubleshooting**
+- Group issues by category: TypeScript, Linting, Tests, Python-specific, General
+- For each issue: problem statement → solution with code example
+- Include both automatic solutions (auto-fix) and manual solutions
+- Show individual command examples for debugging specific checks
+- Explain WHY an issue occurs, not just HOW to fix it
+- Cross-reference related sections (update-quality-checks.sh for restoring checks)
+- Use markdown code blocks with language hints for syntax highlighting
+
+**Build Loop Failure Handling Philosophy**
+- Quality checks are critical for code quality, should not be easy to bypass
+- Multiple consecutive failures indicate real problem, not temporary glitch
+- User intervention needed when automation can't resolve issue
+- Options should guide user to correct action: retry > skip story > skip checks > abort
+- Full error output empowers user to debug effectively
+- Individual check commands let user iterate faster during debugging
+- Reset counters on retry to give fresh attempts without penalty
+
+**Integration with Existing ralph-loop.sh**
+- Added features integrate cleanly with existing failure tracking (lines 145-496)
+- API retry logic (retry_claude_command) remains unchanged
+- Story selection and iteration counting unchanged
+- New quality check detection runs AFTER completion check, BEFORE general failure check
+- Priority: completion signal > quality check failure > API failure > no progress
+- All new variables reset when changing stories (maintains per-story isolation)
+
+**Gotchas**
+- grep pattern matching must be comprehensive: "typecheck.*fail" matches "typecheck failed", "typecheck failing", etc.
+- Show full error output BEFORE prompting user (so they can see what failed)
+- Don't show "skip checks" option for non-quality-check failures (would be confusing)
+- jq modifying prd.json requires temp file and mv (atomic operation)
+- User might not realize skipped checks persist until prd.json is modified/restored
+- Reset failure counters on retry (otherwise user can't actually retry effectively)
+- Quality check threshold different from general failure threshold (3 vs 2)
+
+---

@@ -137,9 +137,71 @@ This ensures:
 - Quality standards maintained automatically
 - Type safety, code style, and tests enforced
 
+### Quality Check Failure Handling
+
+The build loop intelligently handles quality check failures:
+
+1. **Detection**: Automatically detects when quality checks fail (vs other types of failures)
+2. **Error Display**: Shows full error output to help debug the issue
+3. **Retry Threshold**: After 3 consecutive quality check failures, prompts for action
+4. **User Options**:
+   - **Retry**: Try the story again (resets failure counter)
+   - **Skip story**: Move to next story, leaving current one incomplete
+   - **Skip checks**: Temporarily disable quality checks (NOT RECOMMENDED)
+   - **Abort**: Stop the build loop entirely
+
+**Example failure prompt:**
+```
+⚠ Story US-025: Quality checks have failed 3 consecutive times.
+
+What would you like to do?
+  (r) Retry - Try the story again
+  (s) Skip story - Mark as incomplete and move to next story
+  (c) Skip checks - Continue without quality checks (not recommended)
+  (a) Abort - Stop the loop
+
+Choice [r/s/c/a]:
+```
+
+### Running Individual Quality Checks
+
+To debug a failing check, you can run them individually:
+
+**Node.js/TypeScript:**
+```bash
+npm run typecheck  # Type checking only
+npm run lint       # Linting only
+npm test           # Tests only
+```
+
+**Python:**
+```bash
+python -m mypy .      # Type checking only
+python -m pylint .    # Linting only
+pytest                # Tests only
+pytest tests/test_specific.py  # Specific test file
+```
+
+**Go:**
+```bash
+go vet ./...      # Vetting only
+go test ./...     # Tests only
+go test -v ./pkg/specific  # Specific package with verbose output
+```
+
+This allows you to:
+- Focus on one type of issue at a time
+- Get faster feedback during debugging
+- Understand which specific check is failing
+
 ## Troubleshooting
 
-### "npm run typecheck: command not found"
+### Common Quality Check Issues
+
+#### TypeScript Errors
+
+**"npm run typecheck: command not found"**
+
 Add to your `package.json`:
 ```json
 {
@@ -149,20 +211,133 @@ Add to your `package.json`:
 }
 ```
 
-### "mypy: command not found"
+**"Cannot find module" errors**
+
+Install missing dependencies:
+```bash
+npm install @types/node @types/react  # or whatever types are missing
+```
+
+**"Argument of type X is not assignable to parameter of type Y"**
+
+Fix type mismatches in your code or update type definitions.
+
+#### Linting Errors
+
+**"npm run lint: command not found"**
+
+Add to your `package.json`:
+```json
+{
+  "scripts": {
+    "lint": "eslint . --ext .ts,.tsx,.js,.jsx"
+  }
+}
+```
+
+**ESLint configuration missing**
+
+Create `.eslintrc.json`:
+```json
+{
+  "extends": ["eslint:recommended"],
+  "env": {
+    "node": true,
+    "es2021": true
+  }
+}
+```
+
+**Auto-fix linting errors**
+
+Many linting errors can be auto-fixed:
+```bash
+npm run lint -- --fix
+```
+
+#### Test Failures
+
+**"Tests failed" but tests pass locally**
+
+- Check environment variables are set correctly
+- Ensure test database/fixtures are initialized
+- Verify async operations complete before assertions
+- Check for race conditions in tests
+
+**"npm test: command not found"**
+
+Add to your `package.json`:
+```json
+{
+  "scripts": {
+    "test": "jest"  // or vitest, mocha, etc.
+  }
+}
+```
+
+**Specific test failing**
+
+Run just that test to debug:
+```bash
+npm test -- tests/specific-test.spec.ts
+```
+
+#### Python-Specific Issues
+
+**"mypy: command not found"**
+
 Install mypy:
 ```bash
 pip install mypy
 ```
 
-### "Quality check failed but code looks correct"
-1. Check the specific error message
-2. Verify tools are installed: `npm list`, `pip list`, etc.
-3. Run the failing check manually to debug
-4. Update the check in `prd.json` if needed
+**"pylint: command not found"**
 
-### "Want to skip checks for testing"
-Not recommended, but you can temporarily edit `prd.json`:
+Install pylint:
+```bash
+pip install pylint
+```
+
+**Type checking errors in Python**
+
+Add type hints to your code:
+```python
+def process_data(data: list[str]) -> dict[str, int]:
+    # implementation
+```
+
+**Pylint too strict**
+
+Configure `.pylintrc` to adjust rules:
+```ini
+[MESSAGES CONTROL]
+disable=C0111,  # missing-docstring
+        R0903   # too-few-public-methods
+```
+
+#### General Issues
+
+**"Quality check failed but code looks correct"**
+
+1. Read the full error output shown by the build loop
+2. Run the failing check individually to see details
+3. Verify tools are installed: `npm list`, `pip list`, etc.
+4. Check tool versions match project requirements
+5. Update the check in `prd.json` if requirements changed
+
+**Build loop stuck in quality check failures**
+
+After 3 consecutive failures, you'll be prompted for action:
+- **(r) Retry**: If you just fixed the issue
+- **(s) Skip story**: If the issue requires more investigation
+- **(c) Skip checks**: Only as last resort for urgent fixes (NOT RECOMMENDED)
+- **(a) Abort**: To stop and manually fix issues
+
+**Want to skip checks temporarily**
+
+The build loop offers this option after 3 failures, but it's NOT RECOMMENDED.
+
+If you must skip checks manually, temporarily edit `prd.json`:
 ```json
 {
   "qualityChecks": [
@@ -172,6 +347,8 @@ Not recommended, but you can temporarily edit `prd.json`:
 ```
 
 **Remember to restore proper checks before final commit!**
+
+Use `./lib/update-quality-checks.sh` to restore standard checks for your tech stack.
 
 ## Examples
 
