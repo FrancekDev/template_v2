@@ -511,8 +511,10 @@ your-project/
 │   │   └── SKILL.md          # Continuous learning system
 │   ├── agent-browser/
 │   │   └── SKILL.md          # Browser automation capabilities
-│   └── compound-engineering/
-│       └── SKILL.md          # Compound engineering methodology
+│   ├── compound-engineering/
+│   │   └── SKILL.md          # Compound engineering methodology
+│   └── react-best-practices/
+│       └── SKILL.md          # React and Next.js optimization patterns
 │
 ├── phases/                    # Phase scripts
 │   ├── 1-discover.sh         # Discovery interview
@@ -1763,6 +1765,242 @@ The result: development **accelerates** over time rather than slowing down. The 
 - **US-002** - Claudeception skill (learning extraction)
 - **US-006a** - Capture learnings in progress.txt
 - **US-018** - Ralph autonomous build loop
+
+---
+
+## React Best Practices: Build Performant React Applications
+
+### What Is It?
+
+The React Best Practices skill provides comprehensive optimization patterns for React and Next.js applications, curated by Vercel based on over 10 years of production experience. It contains 40+ rules organized into 8 priority categories, from eliminating waterfalls to advanced rendering patterns.
+
+### Why Use It?
+
+React performance issues typically fall into these categories:
+1. **Waterfalls** - Sequential data loading multiplies network latency (biggest impact)
+2. **Bundle bloat** - Shipping unnecessary code slows initial load
+3. **Unnecessary re-renders** - Wasted computation degrades responsiveness
+4. **Server inefficiency** - Poor server-side patterns increase database load
+
+Following these practices prevents common pitfalls and ensures your React applications perform well at scale.
+
+### When to Use This Skill
+
+Reference React best practices when:
+- Writing new React components or Next.js pages
+- Implementing data fetching (client or server-side)
+- Reviewing code for performance issues
+- Refactoring existing React/Next.js code
+- Optimizing bundle size or load times
+- Building production-ready React applications
+
+### The 8 Priority Categories
+
+**1. Eliminating Waterfalls (CRITICAL)**
+- Defer `await` until needed
+- Parallelize with `Promise.all()`
+- Handle partial dependencies
+- Implement Suspense boundaries
+
+**2. Bundle Size Optimization (CRITICAL)**
+- Avoid barrel file imports
+- Use dynamic imports for heavy components
+- Defer third-party scripts
+- Conditional module loading
+
+**3. Server-Side Performance (HIGH)**
+- Per-request deduplication with `React.cache()`
+- Parallel data fetching via component composition
+- Minimize serialized props
+
+**4. Client-Side Data Fetching (MEDIUM-HIGH)**
+- SWR for automatic deduplication
+- Passive event listeners for scroll/touch
+
+**5. Re-render Optimization (MEDIUM)**
+- Extract to memoized components
+- `useMemo` for expensive calculations
+- Use transitions for non-urgent updates
+- Lazy state initialization
+
+**6. Rendering Performance (MEDIUM)**
+- `content-visibility` for long lists
+- Conditional rendering over `display: none`
+
+**7. JavaScript Performance (LOW-MEDIUM)**
+- Cache expensive lookups
+- Use Set/Map for fast lookups
+
+**8. Advanced Patterns (LOW)**
+- `useCallback` for stable references
+- Event handler refs
+
+### Key Patterns with Examples
+
+#### Eliminating Waterfalls
+
+```typescript
+// ❌ Sequential: 3 network round trips
+async function getData() {
+  const user = await fetchUser()
+  const posts = await fetchPosts()
+  const comments = await fetchComments()
+  return { user, posts, comments }
+}
+
+// ✅ Parallel: 1 round trip
+async function getData() {
+  const [user, posts, comments] = await Promise.all([
+    fetchUser(),
+    fetchPosts(),
+    fetchComments()
+  ])
+  return { user, posts, comments }
+}
+```
+
+#### Bundle Size Optimization
+
+```typescript
+// ❌ Imports entire library tree
+import { Button, Card, Modal } from '@ui/components'
+
+// ✅ Only includes Button component
+import Button from '@ui/components/Button'
+```
+
+#### Server-Side Performance
+
+```typescript
+import { cache } from 'react'
+
+// ✅ Deduplicated per request
+const getUser = cache((userId: string) => {
+  return db.users.findUnique({ where: { id: userId } })
+})
+
+// Multiple components calling getUser('123') = 1 database query
+```
+
+#### Re-render Optimization
+
+```typescript
+// ✅ Memoized component skips re-render
+const MemoizedList = memo(ExpensiveList)
+
+function Parent() {
+  const [count, setCount] = useState(0)
+  const items = useMemo(() => generateItems(), [])
+
+  return (
+    <>
+      <button onClick={() => setCount(c => c + 1)}>Count: {count}</button>
+      <MemoizedList items={items} />
+    </>
+  )
+}
+```
+
+### Integration with This Template
+
+#### During PRD Generation (Phase 2)
+
+When using the React tech stack:
+- User stories reference performance patterns when applicable
+- Acceptance criteria include performance considerations
+- Example: "Implement user list with pagination and memoization"
+
+#### During Build Phase (Phase 6)
+
+When building React features:
+1. Apply waterfall elimination patterns to data fetching
+2. Use dynamic imports for heavy components
+3. Implement proper memoization for expensive operations
+4. Follow server-side best practices for Next.js server components
+
+#### Quality Checks
+
+React/Next.js projects should include:
+- Bundle size analysis: `npm run build` and check output
+- Lighthouse performance scores
+- React DevTools Profiler for re-render analysis
+
+Add these to your `prd.json` quality checks:
+
+```json
+{
+  "qualityChecks": [
+    "npm run typecheck",
+    "npm run lint",
+    "npm test",
+    "npm run build && ls -lh .next/static/chunks/*.js"
+  ]
+}
+```
+
+### Best Practices Summary
+
+**Critical (Fix First)**:
+1. Parallelize independent async operations with `Promise.all()`
+2. Use direct imports instead of barrel files
+3. Dynamic import heavy components
+4. Defer awaits until actually needed
+
+**High Priority**:
+1. Use `React.cache()` for server-side deduplication
+2. Minimize serialized props to client components
+3. Implement Suspense boundaries for parallel loading
+
+**Medium Priority**:
+1. Memoize expensive components and calculations
+2. Use transitions for non-urgent updates
+3. Implement passive event listeners for scroll/touch
+
+**Ongoing**:
+1. Monitor bundle size with each build
+2. Profile re-renders with React DevTools
+3. Measure Core Web Vitals in production
+4. Update practices as React evolves
+
+### When NOT to Apply
+
+- **Premature optimization**: Don't optimize until you measure a problem
+- **Over-memoization**: `memo()` and `useMemo()` have overhead
+- **Simple components**: Small, fast components don't need optimization
+- **Prototypes**: Focus on functionality first, optimize later
+
+### Common Pitfalls
+
+1. **Over-parallelization**: Too many parallel requests can overwhelm servers
+2. **Stale memoization**: Forgetting to include dependencies in dependency arrays
+3. **Bundle splitting**: Too many dynamic imports increase request count
+4. **Cache invalidation**: Not updating cached data when underlying data changes
+
+### Installation (Optional)
+
+The official Vercel skill can be installed via:
+
+```bash
+npx skills add @vercel/react-best-practices
+```
+
+Or reference the included guide directly in your projects.
+
+### Resources
+
+- **GitHub Repository:** [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills/tree/main/skills/react-best-practices)
+- **Vercel Blog:** [Introducing React Best Practices](https://vercel.com/blog/introducing-react-best-practices)
+- **React Documentation:** [react.dev](https://react.dev)
+- **Next.js Documentation:** [nextjs.org/docs](https://nextjs.org/docs)
+- **Full Documentation:** `skills/react-best-practices/SKILL.md`
+
+### Related User Stories
+
+- **US-005** - Add React Best Practices Integration (this story)
+- **US-007** - Tech stack selection (enables React stack)
+- **US-008** - Configure quality checks based on tech stack
+
+---
 
 ## Additional Resources
 

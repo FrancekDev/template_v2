@@ -1,0 +1,708 @@
+{
+  "project": "Universal Project Template with Autonomous Workflow",
+  "version": "1.1",
+  "qualityChecks": [
+    "bash -c 'shellcheck phases/*.sh lib/*.sh tests/*.sh 2>/dev/null || echo \"Shellcheck not installed, skipping\"'",
+    "bash -c '[ -f tasks/prd.md ] && echo \"PRD exists\" || exit 1'",
+    "bash -c '[ -f CLAUDE.md ] && echo \"CLAUDE.md exists\" || exit 1'"
+  ],
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Fix Workflow Shell Compatibility",
+      "description": "As a macOS user, I want the workflow.sh script to run without errors, so that I can use the template on macOS's default Bash 3.2.",
+      "priority": "high",
+      "complexity": "simple",
+      "passes": true,
+      "acceptanceCriteria": [
+        "Script runs on Bash 3.2+ without associative array errors",
+        "All phase functions work correctly",
+        "State tracking works across workflow runs"
+      ],
+      "dependencies": [],
+      "category": "setup"
+    },
+    {
+      "id": "US-002",
+      "title": "Integrate Claudeception Skill",
+      "description": "As a developer, I want the Claudeception skill integrated into my template, so that the system can automatically learn from each project and improve its skills over time.",
+      "priority": "high",
+      "complexity": "medium",
+      "passes": true,
+      "acceptanceCriteria": [
+        "Claudeception skill cloned/copied into skills/claudeception/",
+        "SKILL.md file properly formatted and accessible",
+        "Skill is loadable via Claude Code's Skill tool",
+        "Documentation updated in WORKFLOW.md explaining how to use it",
+        "Test the skill by extracting a learning from a sample session"
+      ],
+      "dependencies": [],
+      "category": "skills"
+    },
+    {
+      "id": "US-003",
+      "title": "Integrate Agent-Browser Skill",
+      "description": "As a developer, I want browser automation capabilities in my template, so that I can build and test web applications with automated browser interactions.",
+      "priority": "high",
+      "complexity": "medium",
+      "passes": true,
+      "acceptanceCriteria": [
+        "Agent-browser skill integrated into skills/agent-browser/",
+        "SKILL.md file properly formatted",
+        "Dependencies documented (browser drivers, etc.)",
+        "Example usage provided in documentation",
+        "Tested with a simple browser automation task"
+      ],
+      "dependencies": [],
+      "category": "skills"
+    },
+    {
+      "id": "US-004",
+      "title": "Integrate Compound-Engineering Skill",
+      "description": "As a developer, I want compound engineering capabilities in my template, so that I can handle complex, multi-step engineering tasks efficiently.",
+      "priority": "high",
+      "complexity": "medium",
+      "passes": true,
+      "acceptanceCriteria": [
+        "Compound-engineering skill integrated into skills/compound-engineering/",
+        "SKILL.md file properly formatted",
+        "Documentation explains when to use this skill",
+        "Example usage provided",
+        "Tested with a multi-step engineering task"
+      ],
+      "dependencies": [],
+      "category": "skills"
+    },
+    {
+      "id": "US-005",
+      "title": "Add React Best Practices Integration",
+      "description": "As a React developer, I want React best practices integrated into my template, so that my React projects follow current industry standards.",
+      "priority": "medium",
+      "complexity": "medium",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Create skills/react-best-practices/ directory",
+        "Extract key practices from Vercel's React best practices guide",
+        "Format as a SKILL.md file",
+        "Include code examples and patterns",
+        "Add to PRD generation phase as optional guidance"
+      ],
+      "dependencies": [
+        "US-007"
+      ],
+      "category": "skills"
+    },
+    {
+      "id": "US-006a",
+      "title": "Capture Learnings in progress.txt",
+      "description": "As a developer, I want the system to automatically capture learnings during the build phase, so that insights from each project are recorded for future improvement.",
+      "priority": "high",
+      "complexity": "medium",
+      "passes": true,
+      "acceptanceCriteria": [
+        "Build phase (phase 6) appends learnings to progress.txt after each story completion",
+        "Learnings include: story ID, date/time, what was done, patterns discovered, gotchas",
+        "Format follows the structure defined in CLAUDE.md",
+        "Triggered automatically at end of each story or on-demand via Claudeception skill",
+        "Documentation explains what gets captured and why"
+      ],
+      "dependencies": [
+        "US-002"
+      ],
+      "category": "self-updating"
+    },
+    {
+      "id": "US-006b",
+      "title": "User Review and Approval Workflow",
+      "description": "As a developer, I want to review and approve learnings before they update skills, so that bad insights don't persist in my template.",
+      "priority": "high",
+      "complexity": "simple",
+      "passes": true,
+      "acceptanceCriteria": [
+        "Script/command to review pending learnings (e.g., ./review-learnings.sh)",
+        "Shows diff of proposed changes to SKILL.md or AGENTS.md files",
+        "User can approve, reject, or edit before applying",
+        "Rejected learnings are marked but kept in progress.txt for reference",
+        "Clear CLI prompts guide user through review process"
+      ],
+      "dependencies": [
+        "US-006a"
+      ],
+      "category": "self-updating"
+    },
+    {
+      "id": "US-006c",
+      "title": "Apply Approved Updates to Skills",
+      "description": "As a developer, I want approved learnings to automatically update relevant skill files, so that the template improves without manual editing.",
+      "priority": "high",
+      "complexity": "medium",
+      "passes": true,
+      "acceptanceCriteria": [
+        "System identifies which SKILL.md or AGENTS.md files need updates",
+        "Applies approved learnings to correct files",
+        "Updates are atomic (all or nothing, no partial updates)",
+        "Creates backup of files before modification",
+        "Logs all changes with timestamps",
+        "Documentation explains how updates are applied"
+      ],
+      "dependencies": [
+        "US-006b"
+      ],
+      "category": "self-updating"
+    },
+    {
+      "id": "US-007",
+      "title": "Add Tech Stack Selection During Workflow",
+      "description": "As a developer, I want to select my tech stack during the workflow (early in phase 1 or 2), so that the template configures quality checks and best practices for my chosen technology.",
+      "priority": "high",
+      "complexity": "complex",
+      "passes": true,
+      "acceptanceCriteria": [
+        "workflow.sh prompts for tech stack selection during the workflow",
+        "Options include: Node.js/TypeScript, Python, React/Next.js, Go, Documentation, Research/Data, Other/Agnostic",
+        "Selection is stored in .template-config file",
+        "Quality check commands are configured based on selection",
+        "Relevant best practice skills are activated",
+        "Documentation files reference appropriate tech stack patterns",
+        "Can re-run selection to change tech stack"
+      ],
+      "dependencies": [],
+      "category": "configuration"
+    },
+    {
+      "id": "US-008",
+      "title": "Configure Quality Checks Based on Tech Stack",
+      "description": "As a developer, I want quality checks automatically configured for my tech stack, so that I don't have to manually set up linting, type checking, and testing.",
+      "priority": "high",
+      "complexity": "medium",
+      "passes": true,
+      "acceptanceCriteria": [
+        "Quality checks in prd.json match selected tech stack",
+        "Build phase (phase 6) runs appropriate commands",
+        "Failed checks prevent commit (as per CLAUDE.md instructions)",
+        "Documentation explains how to customize checks",
+        "Works for at least: Node.js, Python, React"
+      ],
+      "dependencies": [
+        "US-007"
+      ],
+      "category": "configuration"
+    },
+    {
+      "id": "US-009",
+      "title": "Support Non-Code Project Types",
+      "description": "As a content creator or researcher, I want to use this template for non-code projects like documentation or data analysis, so that I benefit from the workflow system even without writing code.",
+      "priority": "medium",
+      "complexity": "medium",
+      "passes": true,
+      "acceptanceCriteria": [
+        "Tech stack selection includes \"Documentation\" and \"Research/Data Analysis\" options",
+        "Non-code projects skip or modify quality checks appropriately",
+        "PRD generation adapts to non-code deliverables",
+        "Build phase handles non-code output (markdown, reports, etc.)",
+        "Documentation explains non-code use cases"
+      ],
+      "dependencies": [
+        "US-007"
+      ],
+      "category": "configuration"
+    },
+    {
+      "id": "US-010",
+      "title": "Improve Workflow State Management",
+      "description": "As a developer, I want clear visibility into which workflow phase I'm in and what's been completed, so that I can easily resume or restart the workflow.",
+      "priority": "medium",
+      "complexity": "simple",
+      "passes": false,
+      "acceptanceCriteria": [
+        ".workflow-state file tracks current phase reliably",
+        "workflow.sh displays progress clearly with checkmarks",
+        "Can skip to any phase without breaking dependencies",
+        "Reset option works correctly",
+        "State persists across terminal sessions"
+      ],
+      "dependencies": [],
+      "category": "workflow"
+    },
+    {
+      "id": "US-011",
+      "title": "Create Template Documentation Hub",
+      "description": "As a new user, I want comprehensive documentation that explains how to use the template, so that I can get started quickly without confusion.",
+      "priority": "high",
+      "complexity": "medium",
+      "passes": true,
+      "acceptanceCriteria": [
+        "README.md covers: what it is, quick start, features, requirements",
+        "WORKFLOW.md explains the 6-phase process in detail",
+        "CLAUDE.md contains instructions for the autonomous agent",
+        "Each skill has clear SKILL.md documentation",
+        "CONTRIBUTING.md explains how to add new skills",
+        "FAQ section addresses common issues"
+      ],
+      "dependencies": [],
+      "category": "documentation"
+    },
+    {
+      "id": "US-012",
+      "title": "Add Skill Registry and Discovery",
+      "description": "As a developer, I want to see what skills are available in my template, so that I know what capabilities I can use.",
+      "priority": "low",
+      "complexity": "medium",
+      "passes": false,
+      "acceptanceCriteria": [
+        "skills/README.md lists all available skills",
+        "Each skill has description, usage, and dependencies",
+        "Command to list installed skills (e.g., ./list-skills.sh)",
+        "Skills are categorized (workflow, engineering, testing, etc.)",
+        "Documentation explains how to add custom skills"
+      ],
+      "dependencies": [
+        "US-002",
+        "US-003",
+        "US-004",
+        "US-005"
+      ],
+      "category": "skills"
+    },
+    {
+      "id": "US-013",
+      "title": "Optimize for Token Efficiency",
+      "description": "As a budget-conscious developer, I want the template to minimize token usage, so that my API costs stay low.",
+      "priority": "medium",
+      "complexity": "medium",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Workflow phases use concise prompts",
+        "Skills avoid unnecessary context loading",
+        "Progress.txt consolidation prevents unbounded growth",
+        "Documentation includes tips for reducing token usage",
+        "Autonomous build loop chunks work efficiently"
+      ],
+      "dependencies": [
+        "US-006c"
+      ],
+      "category": "optimization"
+    },
+    {
+      "id": "US-014",
+      "title": "Create End-to-End Test Project",
+      "description": "As a template maintainer, I want an end-to-end test that validates the full workflow, so that I know the template works before using it for real projects.",
+      "priority": "high",
+      "complexity": "medium",
+      "passes": true,
+      "acceptanceCriteria": [
+        "Test project in tests/ directory",
+        "Runs through all 6 phases automatically",
+        "Validates output files are created correctly",
+        "Tests at least one tech stack (Node.js or Python)",
+        "Can be run with ./run-tests.sh",
+        "Documents test coverage and limitations"
+      ],
+      "dependencies": [
+        "US-007",
+        "US-008"
+      ],
+      "category": "testing"
+    },
+    {
+      "id": "US-015",
+      "title": "GitHub Workflow Integration",
+      "description": "As a developer, I want basic GitHub workflow tips in the template, so that I can effectively use version control with my projects.",
+      "priority": "low",
+      "complexity": "simple",
+      "passes": false,
+      "acceptanceCriteria": [
+        ".gitignore includes common files (.workflow-state, temp files, etc.)",
+        "Documentation explains basic git workflow (commit, push, branches)",
+        "Commit message templates in .gitmessage",
+        "Example GitHub commands in docs",
+        "No automated GitHub Actions (out of scope for v1)"
+      ],
+      "dependencies": [],
+      "category": "documentation"
+    },
+    {
+      "id": "US-016",
+      "title": "Add Progress Consolidation Tool",
+      "description": "As a developer using the template over time, I want progress.txt to stay manageable, so that it doesn't become too large and consume excessive tokens.",
+      "priority": "medium",
+      "complexity": "medium",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Script or command to consolidate progress.txt",
+        "Extracts reusable patterns and moves to AGENTS.md or skills",
+        "Archives old entries to progress-archive.txt",
+        "Prompts user to review before consolidation",
+        "Runs automatically when progress.txt exceeds size threshold",
+        "Documentation explains consolidation process"
+      ],
+      "dependencies": [
+        "US-002",
+        "US-006a",
+        "US-006b",
+        "US-006c"
+      ],
+      "category": "optimization"
+    },
+    {
+      "id": "US-017",
+      "title": "Improve Phase Transition Experience",
+      "description": "As a developer going through the workflow, I want smooth transitions between phases, so that I know what to do next without confusion.",
+      "priority": "low",
+      "complexity": "simple",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Each phase script ends with clear \"next steps\" message",
+        "Phase completion validation before moving forward",
+        "Helpful error messages when prerequisites are missing",
+        "Option to review phase output before marking complete",
+        "Confirmation before overwriting existing files"
+      ],
+      "dependencies": [],
+      "category": "workflow"
+    },
+    {
+      "id": "US-018",
+      "title": "Verify and Document Ralph Autonomous Build Loop",
+      "description": "As a developer, I want the Ralph autonomous build loop verified and documented, so that I understand how phase 6 works and can trust it to build my projects reliably.",
+      "priority": "high",
+      "complexity": "medium",
+      "passes": true,
+      "acceptanceCriteria": [
+        "Test the existing Ralph build system with a sample project",
+        "Verify it correctly reads prd.json and implements stories iteratively",
+        "Verify it runs quality checks and only commits when passing",
+        "Verify it updates progress.txt with learnings",
+        "Verify it handles failures gracefully (retry, skip, or stop)",
+        "Document how Ralph works in WORKFLOW.md or dedicated RALPH.md",
+        "Document common issues and troubleshooting",
+        "Create example prd.json that demonstrates a complete build"
+      ],
+      "dependencies": [
+        "US-008"
+      ],
+      "category": "build-system"
+    },
+    {
+      "id": "US-019",
+      "title": "Create Skill Testing Framework",
+      "description": "As a template maintainer, I want a framework to test individual skills, so that I can ensure each skill works correctly before using it in projects.",
+      "priority": "medium",
+      "complexity": "medium",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Create test-skills.sh script that tests all skills in skills/ directory",
+        "Validates SKILL.md files exist and are properly formatted",
+        "Tests that skills can be loaded by Claude Code's Skill tool",
+        "Runs basic functionality tests for each skill (if applicable)",
+        "Reports which skills pass/fail with clear error messages",
+        "Documentation explains how to add tests for new skills",
+        "Can run tests for specific skills: ./test-skills.sh claudeception"
+      ],
+      "dependencies": [
+        "US-002",
+        "US-003",
+        "US-004",
+        "US-005"
+      ],
+      "category": "testing"
+    },
+    {
+      "id": "US-020",
+      "title": "Handle Invalid or Corrupted State Files",
+      "description": "As a developer, I want the workflow to handle corrupted or invalid state files gracefully, so that I can recover from errors without losing all progress.",
+      "priority": "high",
+      "complexity": "simple",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Workflow detects invalid .workflow-state file (non-numeric, out of range)",
+        "Workflow detects corrupted .template-config file (invalid JSON or format)",
+        "Invalid files trigger clear error messages explaining the issue",
+        "User is prompted to reset or fix the state",
+        "Option to restore from backup if available",
+        "Workflow doesn't crash on file read errors"
+      ],
+      "dependencies": [
+        "US-010"
+      ],
+      "category": "edge-cases"
+    },
+    {
+      "id": "US-021",
+      "title": "Handle Network and External Resource Failures",
+      "description": "As a developer, I want the template to handle network failures and unavailable resources gracefully, so that I can work offline or when external services are down.",
+      "priority": "high",
+      "complexity": "medium",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Skill integration (US-002, US-003, US-004) handles GitHub repository unavailability",
+        "Clear error message when skill sources can't be fetched",
+        "Option to retry, skip, or provide local path for skills",
+        "React best practices (US-005) handles Vercel guide being unavailable",
+        "Fallback to cached or local copy if available",
+        "Documentation explains how to work offline"
+      ],
+      "dependencies": [
+        "US-002",
+        "US-003",
+        "US-004",
+        "US-005"
+      ],
+      "category": "edge-cases"
+    },
+    {
+      "id": "US-022",
+      "title": "Handle Claude API Rate Limits and Failures",
+      "description": "As a developer, I want the autonomous build loop to handle API rate limits and failures gracefully, so that my build doesn't fail permanently when the API is temporarily unavailable.",
+      "priority": "high",
+      "complexity": "medium",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Build loop detects API rate limit errors (429 status)",
+        "Implements exponential backoff retry strategy",
+        "Pauses and notifies user when rate limited",
+        "Saves progress before retrying",
+        "Handles API failures (500 errors, timeouts) with retry",
+        "Maximum retry attempts configurable (default: 3)",
+        "Clear error messages distinguish between rate limits, failures, and other errors"
+      ],
+      "dependencies": [
+        "US-018",
+        "US-013"
+      ],
+      "category": "edge-cases"
+    },
+    {
+      "id": "US-023",
+      "title": "Handle Concurrent Workflow Processes",
+      "description": "As a developer, I want to be prevented from running multiple workflow instances simultaneously, so that state files don't get corrupted by concurrent writes.",
+      "priority": "medium",
+      "complexity": "medium",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Workflow creates a lock file (.workflow.lock) when starting",
+        "Detects existing lock file and warns user",
+        "Shows PID of process holding the lock",
+        "Offers to remove stale locks (process no longer running)",
+        "Lock is automatically removed on clean exit",
+        "Lock removal on crash or Ctrl+C (trap cleanup)"
+      ],
+      "dependencies": [
+        "US-010"
+      ],
+      "category": "edge-cases"
+    },
+    {
+      "id": "US-024",
+      "title": "Handle Empty or Missing Required Files",
+      "description": "As a developer, I want clear error messages when required files are missing, so that I know what to create or fix.",
+      "priority": "high",
+      "complexity": "simple",
+      "passes": true,
+      "acceptanceCriteria": [
+        "Phase 2 validates interview notes exist before generating PRD",
+        "Phase 3 validates PRD exists before architecture planning",
+        "Phase 4 validates PRD exists before edge case analysis",
+        "Phase 6 validates prd.json exists before build",
+        "Build loop handles empty user story list (no stories to build)",
+        "Each validation provides clear, actionable error message",
+        "Suggests previous phase to run if file is missing"
+      ],
+      "dependencies": [],
+      "category": "edge-cases"
+    },
+    {
+      "id": "US-025",
+      "title": "Handle Quality Check Failures and Infinite Loops",
+      "description": "As a developer, I want the build loop to handle quality check failures intelligently, so that I don't get stuck in an infinite loop of failed checks.",
+      "priority": "high",
+      "complexity": "medium",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Build loop tracks number of consecutive quality check failures",
+        "After N failures (default: 3), prompts user for action",
+        "User options: retry, skip story, skip checks, abort build",
+        "Failed checks show full error output for debugging",
+        "Option to run individual check for testing: npm run typecheck",
+        "Documentation explains how to fix common quality check issues"
+      ],
+      "dependencies": [
+        "US-008",
+        "US-018"
+      ],
+      "category": "edge-cases"
+    },
+    {
+      "id": "US-026",
+      "title": "Handle Disk Space and Resource Limits",
+      "description": "As a developer, I want to be warned when disk space is low, so that the build doesn't fail halfway through due to full disk.",
+      "priority": "medium",
+      "complexity": "simple",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Check available disk space before starting build phase",
+        "Warn if less than 100MB free",
+        "Error if less than 50MB free",
+        "Check progress.txt size before appending",
+        "Warn if progress.txt exceeds 1MB",
+        "Suggest consolidation when limits approached"
+      ],
+      "dependencies": [
+        "US-016"
+      ],
+      "category": "edge-cases"
+    },
+    {
+      "id": "US-027",
+      "title": "Handle Missing or Broken Dependencies",
+      "description": "As a developer, I want to be notified of missing dependencies early, so that I can install them before the workflow fails.",
+      "priority": "high",
+      "complexity": "medium",
+      "passes": false,
+      "acceptanceCriteria": [
+        "one-time-setup.sh checks for required tools: git, jq, Claude Code",
+        "Workflow phases check for their specific dependencies",
+        "Agent-browser skill checks for browser drivers",
+        "Quality checks verify tools exist before running (npm, pytest, etc.)",
+        "Clear installation instructions for each missing dependency",
+        "Option to skip dependency checks (at user's risk)"
+      ],
+      "dependencies": [
+        "US-003",
+        "US-008"
+      ],
+      "category": "edge-cases"
+    },
+    {
+      "id": "US-028",
+      "title": "Handle Malformed or Invalid PRD/JSON Files",
+      "description": "As a developer, I want validation of PRD and JSON files before processing, so that malformed data doesn't cause cryptic errors during the build.",
+      "priority": "high",
+      "complexity": "medium",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Validate prd.json is valid JSON before build",
+        "Check required fields exist: userStories, qualityChecks, etc.",
+        "Validate user story structure: id, description, acceptanceCriteria, passes",
+        "Detect circular dependencies in stories",
+        "Validate quality check commands are non-empty strings",
+        "Clear error messages point to specific validation failures",
+        "Option to lint/validate prd.json: ./validate-prd.sh"
+      ],
+      "dependencies": [
+        "US-018"
+      ],
+      "category": "edge-cases"
+    },
+    {
+      "id": "US-029",
+      "title": "Handle Progress File Corruption and Recovery",
+      "description": "As a developer, I want to recover from progress.txt corruption, so that I don't lose all learnings from previous iterations.",
+      "priority": "medium",
+      "complexity": "medium",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Backup progress.txt before each modification",
+        "Detect corrupted progress.txt (invalid format, encoding issues)",
+        "Option to restore from most recent backup",
+        "Keep last 5 backups with timestamps",
+        "Validate markdown format before accepting entries",
+        "Recovery mode to manually edit and validate progress.txt"
+      ],
+      "dependencies": [
+        "US-006a",
+        "US-016"
+      ],
+      "category": "edge-cases"
+    },
+    {
+      "id": "US-030",
+      "title": "Handle Empty Build Scenarios",
+      "description": "As a developer, I want graceful handling when there's nothing to build, so that the workflow completes successfully even with no work to do.",
+      "priority": "medium",
+      "complexity": "simple",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Build loop detects when all stories have passes: true",
+        "Shows success message: \"All stories complete!\"",
+        "Generates final summary report",
+        "Offers to consolidate progress.txt",
+        "Exits cleanly with success status",
+        "Documents that empty builds are valid scenarios"
+      ],
+      "dependencies": [
+        "US-018"
+      ],
+      "category": "edge-cases"
+    },
+    {
+      "id": "US-031",
+      "title": "Fix Ralph Loop Multi-Story Continuation",
+      "description": "As a developer, I want the Ralph loop to continue autonomously through multiple stories with per-story iteration limits, so that multi-story builds complete without manual intervention.",
+      "priority": "high",
+      "complexity": "medium",
+      "passes": true,
+      "acceptanceCriteria": [
+        "Iteration counter resets between stories (each story gets MAX_ITERATIONS attempts)",
+        "Validate 'claude' command exit code (0 = success, non-zero = error)",
+        "Detect when prd.json was not modified (no progress made) in an iteration",
+        "After 2 consecutive failed iterations, prompt: retry, skip story, or abort",
+        "Log progress: 'Iteration X/MAX - Story US-XXX - Status: [success|failed|no_progress]'",
+        "Verify story count increases after successful iteration",
+        "Context clears between stories (fresh memory for each story)",
+        "Test: './ralph-loop.sh 10 2' completes 2 stories autonomously",
+        "Document troubleshooting for 'loop stops after 1 story' in RALPH.md"
+      ],
+      "dependencies": [
+        "US-018"
+      ],
+      "category": "build-system"
+    },
+    {
+      "id": "US-032",
+      "title": "Fix Ralph Loop Story Selection to Respect Dependencies",
+      "description": "As a developer using Ralph loop, I want the story selection to respect dependencies, so that the loop does not try to implement stories whose dependencies are not yet complete.",
+      "priority": "high",
+      "complexity": "medium",
+      "passes": true,
+      "acceptanceCriteria": [
+        "get_current_story_id() function checks if all dependencies are met before selecting a story",
+        "Priority sorting uses numeric values (high=0, medium=1, low=2) instead of alphabetical",
+        "Only stories with passes: false AND all dependencies passes: true are considered",
+        "Stories with no dependencies are always eligible for selection",
+        "Test: With US-020 (deps: US-010) incomplete and US-010 incomplete, should select US-010 not US-020",
+        "Test: With US-020 (deps: US-010) incomplete and US-010 complete, should select US-020",
+        "Update RALPH.md to document dependency resolution in story selection"
+      ],
+      "dependencies": [],
+      "category": "bug-fix"
+    },
+    {
+      "id": "US-033",
+      "title": "Update Test Suite to Validate All Template Changes",
+      "description": "As a template maintainer, I want the test suite (run-tests.sh) to validate all files and features added since US-014, so that structural integrity is properly tested.",
+      "priority": "high",
+      "complexity": "medium",
+      "passes": false,
+      "acceptanceCriteria": [
+        "Add tests for RALPH.md, AGENTS.md, docs/FAQ.md, docs/QUALITY-CHECKS.md",
+        "Validate ralph-loop.sh enhanced functions exist (get_current_story_id, get_prd_mtime, prompt_user_action)",
+        "Test that dependency resolution logic is present in ralph-loop.sh",
+        "Test that per-story iteration tracking variables exist",
+        "Add test suite for prd.json dependency structure validation",
+        "Document in tests/README.md: 'Update run-tests.sh whenever adding files or features'",
+        "Add comment in run-tests.sh: 'REMINDER: Update this file when template structure changes'",
+        "All existing 45 tests still pass",
+        "At least 10 new tests added for post-US-014 changes"
+      ],
+      "dependencies": [
+        "US-014",
+        "US-018",
+        "US-031",
+        "US-032"
+      ],
+      "category": "testing",
+      "notes": "This is a RECURRING task - the test suite should be reviewed and updated at the end of each development cycle. Treat this as living documentation that evolves with the codebase."
+    }
+  ]
+}

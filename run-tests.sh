@@ -9,6 +9,12 @@
 # 4. Running basic workflow validation tests
 # 5. Cleaning up test environment
 #
+# REMINDER: Update this test suite whenever the template structure changes!
+# - New files or directories added? Add validation tests.
+# - New features in ralph-loop.sh? Add function existence tests.
+# - New skills integrated? Add to test_skills().
+# - See US-033 in prd.json for requirements.
+#
 
 set -e  # Exit on error
 
@@ -162,6 +168,8 @@ test_template_structure() {
     assert_file_exists "WORKFLOW.md" "WORKFLOW.md exists"
     assert_file_exists "README.md" "README.md exists"
     assert_file_exists "CONTRIBUTING.md" "CONTRIBUTING.md exists"
+    assert_file_exists "RALPH.md" "RALPH.md exists"
+    assert_file_exists "AGENTS.md" "AGENTS.md exists"
     assert_file_exists "prd.json" "prd.json exists"
 
     # Directories
@@ -184,6 +192,11 @@ test_template_structure() {
     assert_file_exists "lib/review-learnings.sh" "review-learnings.sh exists"
     assert_file_exists "lib/apply-learnings.sh" "apply-learnings.sh exists"
     assert_file_exists "lib/update-quality-checks.sh" "update-quality-checks.sh exists"
+
+    # Documentation files
+    assert_file_exists "docs/FAQ.md" "docs/FAQ.md exists"
+    assert_file_exists "docs/QUALITY-CHECKS.md" "docs/QUALITY-CHECKS.md exists"
+    assert_file_exists "docs/NON-CODE-PROJECTS.md" "docs/NON-CODE-PROJECTS.md exists"
 }
 
 # Test Suite 3: Validate Test Project Setup
@@ -270,6 +283,122 @@ test_skills() {
     assert_file_exists "skills/compound-engineering/SKILL.md" "Compound-engineering SKILL.md exists"
 }
 
+# Test Suite 6: Ralph Loop Functions
+test_ralph_loop_functions() {
+    log_info ""
+    log_info "====================================="
+    log_info "Test Suite 6: Ralph Loop Functions"
+    log_info "====================================="
+
+    # Check for enhanced functions added in US-031 and US-032
+    TESTS_RUN=$((TESTS_RUN + 1))
+    if grep -q "get_current_story_id()" ralph-loop.sh; then
+        log_success "get_current_story_id() function exists"
+        TESTS_PASSED=$((TESTS_PASSED + 1))
+    else
+        log_error "get_current_story_id() function not found"
+        TESTS_FAILED=$((TESTS_FAILED + 1))
+    fi
+
+    TESTS_RUN=$((TESTS_RUN + 1))
+    if grep -q "get_prd_mtime()" ralph-loop.sh; then
+        log_success "get_prd_mtime() function exists"
+        TESTS_PASSED=$((TESTS_PASSED + 1))
+    else
+        log_error "get_prd_mtime() function not found"
+        TESTS_FAILED=$((TESTS_FAILED + 1))
+    fi
+
+    TESTS_RUN=$((TESTS_RUN + 1))
+    if grep -q "prompt_user_action()" ralph-loop.sh; then
+        log_success "prompt_user_action() function exists"
+        TESTS_PASSED=$((TESTS_PASSED + 1))
+    else
+        log_error "prompt_user_action() function not found"
+        TESTS_FAILED=$((TESTS_FAILED + 1))
+    fi
+
+    # Check for per-story iteration tracking variables
+    TESTS_RUN=$((TESTS_RUN + 1))
+    if grep -q "story_iteration" ralph-loop.sh; then
+        log_success "Per-story iteration tracking implemented"
+        TESTS_PASSED=$((TESTS_PASSED + 1))
+    else
+        log_error "Per-story iteration tracking not found"
+        TESTS_FAILED=$((TESTS_FAILED + 1))
+    fi
+
+    TESTS_RUN=$((TESTS_RUN + 1))
+    if grep -q "consecutive_failures" ralph-loop.sh; then
+        log_success "Consecutive failure tracking implemented"
+        TESTS_PASSED=$((TESTS_PASSED + 1))
+    else
+        log_error "Consecutive failure tracking not found"
+        TESTS_FAILED=$((TESTS_FAILED + 1))
+    fi
+
+    # Check for dependency resolution logic in get_current_story_id
+    TESTS_RUN=$((TESTS_RUN + 1))
+    if grep -A 20 "get_current_story_id()" ralph-loop.sh | grep -q "status_map"; then
+        log_success "Dependency resolution logic present in get_current_story_id()"
+        TESTS_PASSED=$((TESTS_PASSED + 1))
+    else
+        log_error "Dependency resolution logic not found in get_current_story_id()"
+        TESTS_FAILED=$((TESTS_FAILED + 1))
+    fi
+}
+
+# Test Suite 7: PRD Dependency Validation
+test_prd_dependencies() {
+    log_info ""
+    log_info "====================================="
+    log_info "Test Suite 7: PRD Dependency Structure"
+    log_info "====================================="
+
+    # Test that prd.json has proper dependency structure
+    TESTS_RUN=$((TESTS_RUN + 1))
+    local stories_with_deps=$(jq '[.userStories[] | select(.dependencies | length > 0)] | length' prd.json 2>/dev/null)
+    if [ -n "$stories_with_deps" ] && [ "$stories_with_deps" -gt 0 ]; then
+        log_success "prd.json contains stories with dependencies ($stories_with_deps stories)"
+        TESTS_PASSED=$((TESTS_PASSED + 1))
+    else
+        log_error "prd.json has no stories with dependencies"
+        TESTS_FAILED=$((TESTS_FAILED + 1))
+    fi
+
+    # Validate dependency IDs exist
+    TESTS_RUN=$((TESTS_RUN + 1))
+    local all_ids=$(jq -r '.userStories[].id' prd.json 2>/dev/null | sort)
+    local dep_ids=$(jq -r '.userStories[].dependencies[]' prd.json 2>/dev/null | sort | uniq)
+    local invalid_deps=0
+
+    while IFS= read -r dep_id; do
+        if ! echo "$all_ids" | grep -q "^${dep_id}$"; then
+            log_error "Invalid dependency reference: $dep_id"
+            invalid_deps=$((invalid_deps + 1))
+        fi
+    done <<< "$dep_ids"
+
+    if [ "$invalid_deps" -eq 0 ]; then
+        log_success "All dependency IDs are valid"
+        TESTS_PASSED=$((TESTS_PASSED + 1))
+    else
+        log_error "$invalid_deps invalid dependency references found"
+        TESTS_FAILED=$((TESTS_FAILED + 1))
+    fi
+
+    # Test priority values are valid
+    TESTS_RUN=$((TESTS_RUN + 1))
+    local invalid_priorities=$(jq -r '.userStories[] | select(.priority != "high" and .priority != "medium" and .priority != "low") | .id' prd.json 2>/dev/null)
+    if [ -z "$invalid_priorities" ]; then
+        log_success "All story priorities are valid (high/medium/low)"
+        TESTS_PASSED=$((TESTS_PASSED + 1))
+    else
+        log_error "Invalid priority values found in: $invalid_priorities"
+        TESTS_FAILED=$((TESTS_FAILED + 1))
+    fi
+}
+
 # Print test summary
 print_summary() {
     log_info ""
@@ -307,6 +436,8 @@ main() {
     test_test_project
     test_prd_structure
     test_skills
+    test_ralph_loop_functions
+    test_prd_dependencies
 
     # Print summary
     print_summary

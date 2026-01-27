@@ -198,6 +198,18 @@ For full workflow validation, you can manually test:
 
 ## Contributing
 
+**⚠️ IMPORTANT: Keep Tests Up-to-Date**
+
+The test suite is **living documentation** that must evolve with the template. Whenever you:
+- Add new files to the template (documentation, scripts, configs)
+- Add new directories or skills
+- Enhance ralph-loop.sh or workflow.sh functions
+- Complete user stories that change template structure
+
+**You MUST update run-tests.sh accordingly.** See US-033 in prd.json for requirements.
+
+---
+
 To add new tests:
 
 1. **Add test function** to run-tests.sh following the pattern:
