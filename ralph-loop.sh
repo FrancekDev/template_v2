@@ -713,6 +713,34 @@ EOF
         # Check if all stories are complete
         if [ "$current_story_id" = "NONE" ]; then
             show_summary_report
+
+            # Offer to consolidate progress.txt
+            echo ""
+            log_success "All stories complete! 🎉"
+            echo ""
+
+            # Check if consolidation would be beneficial
+            if [ -f "$PROGRESS_FILE" ]; then
+                file_size=$(du -k "$PROGRESS_FILE" | cut -f1)
+                # Offer consolidation if file > 100KB
+                if [ $file_size -gt 100 ]; then
+                    echo -e "${YELLOW}Your progress.txt is ${file_size}KB.${NC}"
+                    echo "Would you like to consolidate it to reduce token usage?"
+                    echo ""
+                    echo -n "Run consolidation? (y/n): "
+                    read -r consolidate_choice
+
+                    if [ "$consolidate_choice" = "y" ] || [ "$consolidate_choice" = "Y" ]; then
+                        if [ -f "./lib/consolidate-progress.sh" ]; then
+                            echo ""
+                            ./lib/consolidate-progress.sh
+                        else
+                            log_warning "Consolidation script not found at ./lib/consolidate-progress.sh"
+                        fi
+                    fi
+                fi
+            fi
+
             exit 0
         fi
 
