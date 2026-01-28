@@ -350,7 +350,7 @@
       "description": "As a developer going through the workflow, I want smooth transitions between phases, so that I know what to do next without confusion.",
       "priority": "low",
       "complexity": "simple",
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "Each phase script ends with clear \"next steps\" message",
         "Phase completion validation before moving forward",
