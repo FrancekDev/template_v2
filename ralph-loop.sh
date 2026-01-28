@@ -35,6 +35,11 @@ PROMPT_FILE="CLAUDE.md"
 BRANCH_FILE=".last-branch"
 ARCHIVE_DIR="archive"
 
+# Session tracking
+SESSION_START_TIME=""
+STORY_START_TIME=""
+STATS_FILE=".ralph-stats.json"
+
 # Colors for output
 BLUE='\033[0;34m'
 GREEN='\033[0;32m'
@@ -57,6 +62,37 @@ log_warning() {
 
 log_error() {
     echo -e "${RED}✗ ${NC}$1"
+}
+
+# Timing helpers
+get_timestamp() {
+    date +%s
+}
+
+format_duration() {
+    local seconds=$1
+    local hours=$((seconds / 3600))
+    local minutes=$(((seconds % 3600) / 60))
+    local secs=$((seconds % 60))
+
+    if [ $hours -gt 0 ]; then
+        echo "${hours}h ${minutes}m ${secs}s"
+    elif [ $minutes -gt 0 ]; then
+        echo "${minutes}m ${secs}s"
+    else
+        echo "${secs}s"
+    fi
+}
+
+calculate_average_time() {
+    local total=$1
+    local count=$2
+
+    if [ $count -eq 0 ]; then
+        echo 0
+    else
+        echo $((total / count))
+    fi
 }
 
 # Check if required files exist
@@ -190,6 +226,158 @@ get_current_story_id() {
     # Return first story ID or "NONE"
     .[0].id // "NONE"
     ' "$PRD_FILE"
+}
+
+# Get story title from prd.json
+get_story_title() {
+    local story_id=$1
+    jq -r ".userStories[] | select(.id == \"$story_id\") | .title" "$PRD_FILE"
+}
+
+# Get short description (first 100 chars)
+get_story_description_short() {
+    local story_id=$1
+    jq -r ".userStories[] | select(.id == \"$story_id\") | .description[:100]" "$PRD_FILE"
+}
+
+# Show progress bar
+show_progress_bar() {
+    local current=$1
+    local total=$2
+    local width=50
+
+    # Calculate percentage
+    local percentage=0
+    if [ $total -gt 0 ]; then
+        percentage=$((current * 100 / total))
+    fi
+
+    # Calculate filled blocks
+    local filled=$((width * current / total))
+    if [ $filled -gt $width ]; then
+        filled=$width
+    fi
+
+    # Build progress bar
+    local bar="["
+    for ((i=0; i<filled; i++)); do
+        bar="${bar}█"
+    done
+    for ((i=filled; i<width; i++)); do
+        bar="${bar}░"
+    done
+    bar="${bar}]"
+
+    echo -e "${BLUE}Overall Progress: ${bar} ${percentage}% (${current}/${total})${NC}"
+}
+
+# Show time estimate
+show_time_estimate() {
+    local completed=$1
+    local total=$2
+    local elapsed=$3
+
+    if [ $completed -eq 0 ]; then
+        echo -e "${BLUE}Time remaining: calculating...${NC}"
+        return
+    fi
+
+    local avg_time=$((elapsed / completed))
+    local remaining=$((total - completed))
+    local estimated_remaining=$((avg_time * remaining))
+
+    echo -e "${BLUE}Time remaining (estimate): $(format_duration $estimated_remaining)${NC}"
+}
+
+# Show end-of-run summary report
+show_summary_report() {
+    if [ ! -f "$STATS_FILE" ]; then
+        return
+    fi
+
+    local session_end=$(get_timestamp)
+    local session_start=$(jq -r '.session_start' "$STATS_FILE" 2>/dev/null || echo "$session_end")
+    local total_time=$((session_end - session_start))
+
+    local completed_count=$(jq '.completed_stories | length' "$STATS_FILE" 2>/dev/null || echo 0)
+    local failed_count=$(jq '.failed_stories | length' "$STATS_FILE" 2>/dev/null || echo 0)
+
+    # Calculate averages
+    local total_duration=0
+    local total_iterations=0
+    if [ $completed_count -gt 0 ]; then
+        total_duration=$(jq '[.completed_stories[].duration] | add' "$STATS_FILE" 2>/dev/null || echo 0)
+        total_iterations=$(jq '[.completed_stories[].iterations] | add' "$STATS_FILE" 2>/dev/null || echo 0)
+    fi
+
+    local avg_time=$(calculate_average_time $total_duration $completed_count)
+    local avg_iterations=0
+    if [ $completed_count -gt 0 ]; then
+        avg_iterations=$((total_iterations / completed_count))
+    fi
+
+    echo ""
+    echo "════════════════════════════════════════════════════════════"
+    log_success "BUILD SESSION COMPLETE"
+    echo "════════════════════════════════════════════════════════════"
+    echo ""
+    log_info "SESSION STATISTICS"
+    echo "Total session time: $(format_duration $total_time)"
+    echo "Stories completed: $completed_count"
+    echo "Stories failed/skipped: $failed_count"
+    if [ $completed_count -gt 0 ]; then
+        echo "Average time per story: $(format_duration $avg_time)"
+        echo "Average iterations per story: $avg_iterations"
+    fi
+
+    # Show completed stories
+    if [ $completed_count -gt 0 ]; then
+        echo ""
+        echo "════════════════════════════════════════════════════════════"
+        log_success "COMPLETED STORIES ($completed_count)"
+        echo "════════════════════════════════════════════════════════════"
+        echo ""
+
+        jq -r '.completed_stories[] | "  \(.id): \(.title)\n    Duration: \(.duration)s | Iterations: \(.iterations)"' "$STATS_FILE" | while IFS= read -r line; do
+            if [[ "$line" =~ ^[[:space:]]*US- ]]; then
+                echo -e "${GREEN}✓${NC} $line"
+            else
+                # Format duration
+                if [[ "$line" =~ Duration:\ ([0-9]+)s ]]; then
+                    local dur="${BASH_REMATCH[1]}"
+                    local formatted=$(format_duration $dur)
+                    line=$(echo "$line" | sed "s/Duration: ${dur}s/Duration: $formatted/")
+                fi
+                echo "    $line"
+            fi
+        done
+    fi
+
+    # Show failed/skipped stories
+    if [ $failed_count -gt 0 ]; then
+        echo ""
+        echo "════════════════════════════════════════════════════════════"
+        log_warning "FAILED/SKIPPED STORIES ($failed_count)"
+        echo "════════════════════════════════════════════════════════════"
+        echo ""
+
+        jq -r '.failed_stories[] | "  \(.id): \(.title)\n    Reason: \(.reason)"' "$STATS_FILE" | while IFS= read -r line; do
+            if [[ "$line" =~ ^[[:space:]]*US- ]]; then
+                echo -e "${RED}✗${NC} $line"
+            else
+                echo "    $line"
+            fi
+        done
+    fi
+
+    # Overall progress
+    echo ""
+    echo "════════════════════════════════════════════════════════════"
+    local current_completed=$(count_completed_stories)
+    local total_stories=$(jq '.userStories | length' "$PRD_FILE")
+    show_progress_bar $current_completed $total_stories
+    echo "════════════════════════════════════════════════════════════"
+    echo ""
 }
 
 # Verify that all stories are actually complete
@@ -472,6 +660,23 @@ main() {
     check_prerequisites
     archive_if_needed
 
+    # Initialize session tracking
+    SESSION_START_TIME=$(get_timestamp)
+    cat > "$STATS_FILE" <<EOF
+{
+  "session_start": $SESSION_START_TIME,
+  "completed_stories": [],
+  "failed_stories": [],
+  "iterations_per_story": {},
+  "time_per_story": {}
+}
+EOF
+
+    # Check available disk space before starting build
+    if [ -f "./lib/check-disk-space.sh" ]; then
+        ./lib/check-disk-space.sh || exit 1  # Exit on critical disk space
+    fi
+
     # Check progress.txt size and warn if consolidation needed
     if [ -f "./lib/check-progress-size.sh" ]; then
         ./lib/check-progress-size.sh || true  # Continue even if warning
@@ -507,10 +712,7 @@ main() {
 
         # Check if all stories are complete
         if [ "$current_story_id" = "NONE" ]; then
-            echo ""
-            log_success "════════════════════════════════════════════════════════════"
-            log_success "All tasks completed successfully!"
-            log_success "════════════════════════════════════════════════════════════"
+            show_summary_report
             exit 0
         fi
 
@@ -525,6 +727,7 @@ main() {
             consecutive_quality_check_failures=0
             skip_quality_checks=false
             last_story_id="$current_story_id"
+            STORY_START_TIME=$(get_timestamp)
         fi
 
         # Increment per-story iteration counter
@@ -539,7 +742,29 @@ main() {
 
         echo ""
         echo "════════════════════════════════════════════════════════════"
-        log_info "Story: $current_story_id | Iteration $story_iteration/$MAX_ITERATIONS"
+
+        # Story header with title
+        story_title=$(get_story_title "$current_story_id")
+        log_info "Story: $current_story_id - $story_title"
+        log_info "Iteration: $story_iteration/$MAX_ITERATIONS"
+
+        # Story duration so far
+        if [ -n "$STORY_START_TIME" ]; then
+            current_time=$(get_timestamp)
+            story_elapsed=$((current_time - STORY_START_TIME))
+            echo -e "${BLUE}Story duration so far: $(format_duration $story_elapsed)${NC}"
+        fi
+
+        # Overall progress bar
+        current_completed=$(count_completed_stories)
+        total_stories=$(jq '.userStories | length' "$PRD_FILE")
+        echo ""
+        show_progress_bar $current_completed $total_stories
+
+        # Time estimate
+        session_elapsed=$(($(get_timestamp) - SESSION_START_TIME))
+        show_time_estimate $current_completed $total_stories $session_elapsed
+
         echo "════════════════════════════════════════════════════════════"
         echo ""
 
@@ -593,10 +818,7 @@ EOF
             if verify_all_stories_complete; then
                 # Verification passed - all stories are actually complete
                 rm "$output_file"
-                echo ""
-                log_success "════════════════════════════════════════════════════════════"
-                log_success "All tasks completed successfully!"
-                log_success "════════════════════════════════════════════════════════════"
+                show_summary_report
                 exit 0
             else
                 # Verification failed - Claude signaled completion but stories remain
@@ -619,6 +841,21 @@ EOF
             consecutive_failures=0
             consecutive_quality_check_failures=0
             log_success "Progress detected: prd.json was modified"
+
+            # Track story completion timing
+            if [ -n "$STORY_START_TIME" ]; then
+                story_end_time=$(get_timestamp)
+                story_duration=$((story_end_time - STORY_START_TIME))
+
+                # Update stats file
+                local temp_stats=$(mktemp)
+                jq --arg id "$current_story_id" \
+                   --arg title "$story_title" \
+                   --argjson duration "$story_duration" \
+                   --argjson iterations "$story_iteration" \
+                   '.completed_stories += [{"id": $id, "title": $title, "duration": $duration, "iterations": $iterations}]' \
+                   "$STATS_FILE" > "$temp_stats" && mv "$temp_stats" "$STATS_FILE"
+            fi
         elif [ "$quality_check_failed" = "true" ]; then
             iteration_status="quality_check_failed"
             is_quality_check_failure=true
@@ -663,6 +900,15 @@ EOF
                     ;;
                 skip)
                     log_warning "Skipping story $current_story_id"
+
+                    # Track skipped story
+                    local temp_stats=$(mktemp)
+                    jq --arg id "$current_story_id" \
+                       --arg title "$(get_story_title "$current_story_id")" \
+                       --arg reason "Skipped after $check_counter failures" \
+                       '.failed_stories += [{"id": $id, "title": $title, "reason": $reason}]' \
+                       "$STATS_FILE" > "$temp_stats" && mv "$temp_stats" "$STATS_FILE"
+
                     # Mark story as having issues in a comment (preserve passes: false)
                     # Just move to next story by continuing loop
                     last_story_id=""  # Force story change detection
@@ -693,11 +939,9 @@ EOF
         stories_completed_this_run=$((current_completed - initial_completed))
 
         if [ "$stories_completed_this_run" -ge "$MAX_STORIES" ]; then
-            echo ""
-            log_success "════════════════════════════════════════════════════════════"
-            log_success "Completed $stories_completed_this_run stories (target: $MAX_STORIES)"
-            log_success "Stopping as requested. Run ./ralph-loop.sh again to continue."
-            log_success "════════════════════════════════════════════════════════════"
+            show_summary_report
+            log_info "Completed $stories_completed_this_run stories (target: $MAX_STORIES)"
+            log_info "Run ./ralph-loop.sh again to continue with remaining stories."
             exit 0
         fi
 

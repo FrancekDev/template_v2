@@ -2697,3 +2697,73 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - Lock files are advisory only - malicious or buggy scripts can ignore them
 - Keep lock file simple (just PID) - more complex metadata adds fragility
 
+
+## [US-035] - Ralph Loop Output Improvements
+**Date**: 2026-01-28 18:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Added timing infrastructure: get_timestamp(), format_duration(), calculate_average_time()
+- Added story title extraction: get_story_title(), get_story_description_short()
+- Added progress visualization: show_progress_bar() with 50-char ASCII bars
+- Added time estimation: show_time_estimate() based on average story duration
+- Added comprehensive summary report: show_summary_report() with session statistics
+- Enhanced story header to show title, duration, progress bar, time estimate
+- Added session tracking via .ralph-stats.json (completed/failed stories with timing)
+- Updated story completion to track duration and iterations in stats file
+- Updated skip/abort to track failed stories with reasons in stats file
+- Replaced all exit points with show_summary_report() calls
+- Added .ralph-stats.json to .gitignore
+- Updated RALPH.md with "Enhanced Output Features" section documenting new displays
+- Files modified: ralph-loop.sh, .gitignore, RALPH.md
+
+### Learnings for Future Iterations
+
+**Pattern: Session Statistics Tracking**
+- Use .ralph-stats.json to track session-level data (start time, completed/failed stories)
+- Initialize stats file at session start with empty arrays
+- Update stats file after each story completion/failure using jq
+- Store story-level metrics: duration (seconds), iterations, title, id
+- Generate summary report from stats file at end of session
+- Add stats files to .gitignore to prevent committing session-specific data
+
+**Progress Visualization Best Practices**
+- ASCII progress bars: Use 50-char width with █ (filled) and ░ (empty) blocks
+- Show percentage alongside count: "15% (5/33)"
+- Display overall progress (not per-story) for context
+- Update progress bar during each iteration header
+- Use ANSI color codes for visual hierarchy (BLUE for info, GREEN for success)
+
+**Time Tracking Patterns**
+- Use Unix timestamps (date +%s) for all timing
+- Track two levels: SESSION_START_TIME (global) and STORY_START_TIME (per-story)
+- Calculate durations by subtracting timestamps
+- Format durations as "Xh Ym Zs" for readability (not raw seconds)
+- Provide time estimates based on average story duration
+- Handle edge cases: division by zero when no stories completed yet
+
+**Enhanced Headers Strategy**
+- Story headers should include: ID, title, iteration counter, duration, progress, estimate
+- Use box-drawing characters (═) for visual separation
+- Layer information: specific (story) → general (session progress) → predictive (time estimate)
+- Keep headers consistent width (60 chars) for clean output
+
+**Summary Report Design**
+- Structure: Session Stats → Completed Stories → Failed Stories → Overall Progress
+- Use visual indicators: ✓ for success, ✗ for failure, ⚠ for warnings
+- Format durations consistently throughout (not raw seconds)
+- Show both counts and percentages for context
+- Include actionable data: iterations per story, reasons for failures
+
+**jq for Stats File Updates**
+- Use --arg for string values, --argjson for numbers
+- Append to arrays with +=
+- Always use temporary file pattern: jq ... > temp && mv temp original
+- Store structured data: objects with id, title, duration, iterations, reason fields
+
+**Documentation Integration**
+- Add new features to relevant docs immediately (RALPH.md for ralph-loop.sh changes)
+- Include example output showing the actual display format
+- Explain benefits (visibility, planning, debugging) not just mechanics
+- Cross-reference related features (stats file → summary report)
+

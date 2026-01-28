@@ -510,6 +510,134 @@ Contains instructions for the autonomous agent:
 
 See CLAUDE.md for full instructions.
 
+## Enhanced Output Features
+
+Ralph Loop now includes comprehensive progress visualization and end-of-run reporting to provide better visibility during autonomous story execution.
+
+### Progress Visualization
+
+**Story Header with Context:**
+```
+════════════════════════════════════════════════════════════
+ℹ Story: US-026 - Handle Disk Space and Resource Limits
+ℹ Iteration: 1/10
+Story duration so far: 2m 15s
+Overall Progress: [███████░░░░░░░░░░░░░░░░░░░░░░░░░░] 15% (5/33)
+Time remaining (estimate): 18m 30s
+════════════════════════════════════════════════════════════
+```
+
+**What You See:**
+- **Story ID and Title**: Full context about current work
+- **Iteration Counter**: Current iteration / Max iterations for this story
+- **Story Duration**: How long this specific story has been running
+- **Progress Bar**: Visual representation of overall completion (50-char width)
+- **Time Estimate**: Projected remaining time based on average story duration
+
+**Progress Bar Details:**
+- 50-character width with █ (filled) and ░ (empty) blocks
+- Percentage and count display: `15% (5/33)`
+- Updates dynamically as stories complete
+
+### End-of-Run Summary Report
+
+When Ralph Loop completes (all stories done, max stories reached, or manual completion), it displays a comprehensive summary:
+
+```
+════════════════════════════════════════════════════════════
+✓ BUILD SESSION COMPLETE
+════════════════════════════════════════════════════════════
+
+ℹ SESSION STATISTICS
+Total session time: 1h 23m 15s
+Stories completed: 5
+Stories failed/skipped: 1
+Average time per story: 16m 39s
+Average iterations per story: 2
+
+════════════════════════════════════════════════════════════
+✓ COMPLETED STORIES (5)
+════════════════════════════════════════════════════════════
+
+  ✓ US-026: Handle Disk Space and Resource Limits
+    Duration: 12m 30s | Iterations: 3
+  ✓ US-029: Handle Progress File Corruption
+    Duration: 18m 45s | Iterations: 2
+  ✓ US-030: Handle Empty Build Scenarios
+    Duration: 15m 20s | Iterations: 1
+  ...
+
+════════════════════════════════════════════════════════════
+⚠ FAILED/SKIPPED STORIES (1)
+════════════════════════════════════════════════════════════
+
+  ✗ US-037: Complex Integration Test
+    Reason: Skipped after 3 failures
+
+════════════════════════════════════════════════════════════
+Overall Progress:
+[███████████████████████████████████░░░░░░░░░░] 70% (23/33)
+════════════════════════════════════════════════════════════
+```
+
+**Summary Sections:**
+
+1. **Session Statistics**: Total runtime, stories completed/failed, averages
+2. **Completed Stories**: List of successfully implemented stories with timing
+3. **Failed/Skipped Stories**: Stories that couldn't be completed with reasons
+4. **Overall Progress**: Final progress bar showing project completion
+
+### Session Statistics File
+
+Ralph now maintains a `.ralph-stats.json` file during execution:
+
+```json
+{
+  "session_start": 1738088400,
+  "completed_stories": [
+    {
+      "id": "US-026",
+      "title": "Handle Disk Space and Resource Limits",
+      "duration": 750,
+      "iterations": 3
+    }
+  ],
+  "failed_stories": [
+    {
+      "id": "US-037",
+      "title": "Complex Integration Test",
+      "reason": "Skipped after 3 failures"
+    }
+  ],
+  "iterations_per_story": {"US-026": 3},
+  "time_per_story": {"US-026": 750}
+}
+```
+
+**File Details:**
+- Created automatically at session start
+- Updated after each story completion/failure
+- Used to generate end-of-run summary
+- Automatically excluded from git (in `.gitignore`)
+- Safe to delete between sessions
+
+### Benefits
+
+**Better Visibility:**
+- See exactly which story is being worked on
+- Track progress across multiple stories
+- Understand time investment per story
+
+**Planning:**
+- Time estimates help schedule long builds
+- Identify which stories take longest
+- Adjust story complexity based on duration data
+
+**Debugging:**
+- Failed story list helps identify problem areas
+- Duration data reveals bottlenecks
+- Iteration counts show complexity
+
 ## Usage
 
 ### Basic Usage

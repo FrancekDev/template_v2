@@ -2,6 +2,7 @@
 .workflow-state
 .template-config
 .workflow.lock
+.ralph-stats.json
 
 # Skill cache
 .skill-cache/
