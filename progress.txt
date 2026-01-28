@@ -2890,3 +2890,111 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - User input read with -r flag to preserve backslashes
 
 ---
+## [US-029] - Handle Progress File Corruption and Recovery
+**Date**: 2026-01-28 18:44
+**Status**: ✓ Complete
+
+### What Was Done
+- Created centralized backup utility script: lib/progress-backup.sh
+- Implemented automatic backup rotation (keeps last 5 backups)
+- Added corruption detection and validation for progress.txt
+- Built interactive recovery mode with 4 recovery options
+- Implemented restore functionality from timestamped backups
+- Updated all progress.txt modification scripts to use centralized backup:
+  - lib/capture-learning.sh
+  - lib/apply-learnings.sh
+  - lib/review-learnings.sh
+  - lib/consolidate-progress.sh
+- Created comprehensive lib/AGENTS.md documenting all helper scripts
+- Updated CLAUDE.md with recovery tools documentation
+- Updated .gitignore to exclude .backups/ and logs/
+- Files modified: 8 files, 857 insertions(+), 18 deletions(-)
+
+### Learnings for Future Iterations
+
+**Pattern: Centralized Utility Scripts**
+- When multiple scripts need the same functionality, create a centralized utility script
+- Use function-based design with command dispatch pattern (main function with case statement)
+- Make utilities callable as both library (source) and standalone command
+- Example: progress-backup.sh provides backup, validate, detect, restore, recover commands
+
+**Pattern: Defensive Programming for Critical Files**
+- Always backup before modification, especially for files that accumulate knowledge over time
+- Implement automatic rotation to prevent unlimited disk usage
+- Validate after modification to catch corruption early
+- Provide multiple recovery paths (restore, manual edit, fresh start)
+
+**Validation Strategy**
+- Check multiple aspects: encoding (UTF-8), structure (required sections), format (markdown)
+- Provide specific error messages pointing to exact issues
+- Don't just fail - offer recovery options
+- Use progressive validation: quick checks first, then deeper analysis
+
+**Backup Rotation Pattern**
+- Keep fixed number of backups (5 works well for most use cases)
+- Sort by timestamp, delete oldest when limit exceeded
+- Log all rotations for audit trail
+- Store backups in dedicated directory (.backups/) excluded from git
+
+**Recovery Mode Design**
+- Provide clear status of current file (valid/corrupted/missing)
+- Offer multiple recovery paths based on user comfort level:
+  1. Automated restore from backup (safest, easiest)
+  2. Manual editing with validation (for experienced users)
+  3. Fresh start from template (last resort)
+  4. Exit without changes (if issue was false alarm)
+- Create safety backup before any recovery operation
+
+**Integration Pattern**
+- Update existing scripts incrementally to use new utility
+- Maintain backward compatibility with fallback behavior
+- Test each integration point separately
+- Document changes in both code comments and external docs
+
+**Documentation Approach**
+- Create directory-level AGENTS.md files for related scripts
+- Document patterns, not just individual tools
+- Include common gotchas and troubleshooting tips
+- Link to related user stories for context
+- Provide quick reference commands and examples
+
+**Testing Recovery Systems**
+- Test validation with valid files (should pass)
+- Test validation with intentionally corrupted files (should fail gracefully)
+- Test backup creation and listing
+- Test rotation (create 6+ backups, verify oldest deleted)
+- Test recovery mode workflow end-to-end
+- Verify all scripts still work after integration
+
+**Error Handling in Bash**
+- Use `set -e` to exit on error
+- Provide fallback behavior when utility scripts unavailable
+- Check for required files before operations
+- Use meaningful exit codes (0 = success, 1 = error)
+- Wrap critical operations in validation checks
+
+**Shell Script Color Output**
+- Use consistent color scheme across all scripts:
+  - Green (✓): Success
+  - Yellow (⚠): Warning  
+  - Red (✗): Error
+  - Blue: Headers and informational
+  - Cyan: Supplemental info
+- Define colors at script start: `GREEN='\033[0;32m'`, `NC='\033[0m'`
+- Always reset color with `${NC}` after colored text
+
+**File Path Handling**
+- Always use absolute paths in scripts: `SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"`
+- Derive PROJECT_ROOT from SCRIPT_DIR: `PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"`
+- Reference files relative to PROJECT_ROOT, never with hardcoded paths
+- This ensures scripts work regardless of invocation location
+
+**Gotchas Encountered**
+- Bash 3.2 on macOS doesn't support `date -d`, use `date -v` instead
+- Always check if utility script exists before sourcing/calling it
+- Use `|| true` with grep to prevent set -e from exiting on no matches
+- Temporary files should be cleaned up in all code paths (use trap if needed)
+- Test validation logic with real progress.txt, not just synthetic examples
+
+---
+
