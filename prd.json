@@ -327,7 +327,7 @@
       "description": "As a developer using the template over time, I want progress.txt to stay manageable, so that it doesn't become too large and consume excessive tokens.",
       "priority": "medium",
       "complexity": "medium",
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "Script or command to consolidate progress.txt",
         "Extracts reusable patterns and moves to AGENTS.md or skills",
