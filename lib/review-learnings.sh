@@ -7,7 +7,7 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 PROGRESS_FILE="$PROJECT_ROOT/progress.txt"
-BACKUP_FILE="$PROJECT_ROOT/progress.txt.backup"
+BACKUP_SCRIPT="$SCRIPT_DIR/progress-backup.sh"
 
 # Colors for output
 GREEN='\033[0;32m'
@@ -30,9 +30,14 @@ if [ ! -f "$PROGRESS_FILE" ]; then
     exit 1
 fi
 
-# Create backup before making changes
-cp "$PROGRESS_FILE" "$BACKUP_FILE"
-echo -e "${CYAN}📋 Created backup: progress.txt.backup${NC}"
+# Create backup before making changes using centralized backup script
+echo "Creating backup..."
+if "$BACKUP_SCRIPT" backup "$PROGRESS_FILE" "review-learnings" > /dev/null 2>&1; then
+    echo -e "${CYAN}📋 Created backup${NC}"
+else
+    echo -e "${YELLOW}⚠ Could not create backup via progress-backup.sh, creating simple backup${NC}"
+    cp "$PROGRESS_FILE" "$PROJECT_ROOT/progress.txt.backup"
+fi
 echo ""
 
 # Function to extract learning entries from progress.txt

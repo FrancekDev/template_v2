@@ -4,6 +4,10 @@
 
 set -e
 
+# Get script directory and project root
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+
 # Colors for output
 BLUE='\033[0;34m'
 GREEN='\033[0;32m'
@@ -12,10 +16,11 @@ RED='\033[0;31m'
 NC='\033[0m' # No Color
 
 # File paths
-PROGRESS_FILE="progress.txt"
-LOG_DIR="logs"
+PROGRESS_FILE="$PROJECT_ROOT/progress.txt"
+LOG_DIR="$PROJECT_ROOT/logs"
 LOG_FILE="$LOG_DIR/apply-learnings.log"
-BACKUP_DIR=".backups"
+BACKUP_DIR="$PROJECT_ROOT/.backups"
+BACKUP_SCRIPT="$SCRIPT_DIR/progress-backup.sh"
 
 # Counters
 APPLIED_COUNT=0
@@ -250,8 +255,10 @@ mark_as_applied() {
     local story_id="$1"
     local temp_file=$(mktemp)
 
-    # Create backup of progress.txt
-    create_backup "$PROGRESS_FILE" > /dev/null
+    # Create backup using centralized backup script
+    if "$BACKUP_SCRIPT" backup "$PROGRESS_FILE" "mark-applied" > /dev/null 2>&1; then
+        log_message "Created backup before marking $story_id as applied"
+    fi
 
     # Add [APPLIED] tag to the story header
     while IFS= read -r line; do
@@ -264,6 +271,12 @@ mark_as_applied() {
     done < "$PROGRESS_FILE"
 
     mv "$temp_file" "$PROGRESS_FILE"
+
+    # Validate after modification
+    if ! "$BACKUP_SCRIPT" validate "$PROGRESS_FILE" > /dev/null 2>&1; then
+        log_message "WARNING: progress.txt validation failed after marking $story_id"
+    fi
+
     log_message "Marked $story_id as [APPLIED] in progress.txt"
 }
 

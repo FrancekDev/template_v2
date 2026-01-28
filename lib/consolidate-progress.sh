@@ -20,6 +20,7 @@ ARCHIVE_FILE="$PROJECT_ROOT/progress-archive.txt"
 BACKUP_DIR="$PROJECT_ROOT/.backups"
 LOG_DIR="$PROJECT_ROOT/logs"
 LOG_FILE="$LOG_DIR/consolidate-progress.log"
+BACKUP_SCRIPT="$SCRIPT_DIR/progress-backup.sh"
 
 # Thresholds
 KEEP_DAYS=30
@@ -41,18 +42,27 @@ log_message() {
     echo "[$timestamp] $message" >> "$LOG_FILE"
 }
 
-# Create backup function
+# Create backup function using centralized backup script
 create_backup() {
     local file="$1"
-    local timestamp=$(date '+%Y%m%d_%H%M%S')
-    local backup_file="$BACKUP_DIR/$(basename "$file").$timestamp.backup"
+    local reason="${2:-consolidate}"
 
-    mkdir -p "$BACKUP_DIR"
-
-    if [ -f "$file" ]; then
-        cp "$file" "$backup_file"
+    if [ -f "$BACKUP_SCRIPT" ]; then
+        local backup_file=$("$BACKUP_SCRIPT" backup "$file" "$reason" 2>&1)
         log_message "Created backup: $backup_file"
         echo "$backup_file"
+    else
+        # Fallback to old method if backup script not found
+        local timestamp=$(date '+%Y%m%d_%H%M%S')
+        local backup_file="$BACKUP_DIR/$(basename "$file").$timestamp.backup"
+
+        mkdir -p "$BACKUP_DIR"
+
+        if [ -f "$file" ]; then
+            cp "$file" "$backup_file"
+            log_message "Created backup (fallback): $backup_file"
+            echo "$backup_file"
+        fi
     fi
 }
 
@@ -322,6 +332,17 @@ fi
 
 # Cleanup temp files
 rm -f "$temp_patterns" "$temp_entries" "$temp_archive"
+
+# Validate consolidated progress.txt
+echo ""
+echo "Validating consolidated progress.txt..."
+if [ -f "$BACKUP_SCRIPT" ] && "$BACKUP_SCRIPT" validate "$PROGRESS_FILE" > /dev/null 2>&1; then
+    echo -e "${GREEN}✓ Validation passed${NC}"
+    log_message "Validation passed after consolidation"
+else
+    echo -e "${YELLOW}⚠ Validation warning - file may have minor formatting issues${NC}"
+    log_message "WARNING: Validation failed after consolidation"
+fi
 
 # Show new file stats
 new_size=$(du -h "$PROGRESS_FILE" | cut -f1)

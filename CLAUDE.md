@@ -115,9 +115,34 @@ This script:
 6. Progress.txt entry marked as `[APPLIED]`
 
 **Backup and recovery:**
-- Backups stored in `.backups/` with timestamps
+- Automatic backups created before all progress.txt modifications
+- Backups stored in `.backups/` with timestamps (keeps last 5)
 - Change log in `logs/apply-learnings.log`
-- Can restore from backups if needed
+- Centralized backup utility: `./lib/progress-backup.sh`
+
+**Recovery tools** (see US-029):
+If progress.txt becomes corrupted or you need to restore a previous version:
+```bash
+# Check file status
+./lib/progress-backup.sh detect
+
+# List available backups
+./lib/progress-backup.sh list
+
+# Restore from a backup (1-5)
+./lib/progress-backup.sh restore progress.txt 1
+
+# Interactive recovery mode
+./lib/progress-backup.sh recover
+```
+
+Recovery mode options:
+1. Restore from automatic backup
+2. Manually edit the file with validation
+3. Create fresh progress.txt from template
+4. Exit without changes
+
+All scripts (capture-learning.sh, apply-learnings.sh, review-learnings.sh, consolidate-progress.sh) automatically create backups and validate changes.
 
 #### Consolidate Patterns
 At the **top** of progress.txt, maintain a "Codebase Patterns" section with general, reusable insights (not story-specific details).

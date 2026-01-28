@@ -7,6 +7,7 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 PROGRESS_FILE="$PROJECT_ROOT/progress.txt"
+BACKUP_SCRIPT="$SCRIPT_DIR/progress-backup.sh"
 
 # Colors for output
 GREEN='\033[0;32m'
@@ -101,6 +102,17 @@ fi
 # Format date/time
 DATETIME=$(date +"%Y-%m-%d %H:%M")
 
+# Create backup before modifying progress.txt
+if [ -f "$PROGRESS_FILE" ]; then
+    echo ""
+    echo "Creating backup..."
+    if "$BACKUP_SCRIPT" backup "$PROGRESS_FILE" "capture-learning" > /dev/null 2>&1; then
+        echo -e "${GREEN}✓ Backup created${NC}"
+    else
+        echo -e "${YELLOW}⚠ Could not create backup (continuing anyway)${NC}"
+    fi
+fi
+
 # Create temporary file with the new entry
 TEMP_FILE=$(mktemp)
 
@@ -122,6 +134,15 @@ EOF
 # Append to progress.txt
 cat "$TEMP_FILE" >> "$PROGRESS_FILE"
 rm "$TEMP_FILE"
+
+# Validate after modification
+echo ""
+echo "Validating progress.txt..."
+if "$BACKUP_SCRIPT" validate "$PROGRESS_FILE" > /dev/null 2>&1; then
+    echo -e "${GREEN}✓ Validation passed${NC}"
+else
+    echo -e "${YELLOW}⚠ Validation warning (file may have minor formatting issues)${NC}"
+fi
 
 echo ""
 echo -e "${GREEN}✓ Learning captured successfully!${NC}"

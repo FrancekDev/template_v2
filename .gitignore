@@ -37,3 +37,7 @@ Thumbs.db
 *.tmp
 *.bak
 ~*
+
+# Backups and logs
+.backups/
+logs/
