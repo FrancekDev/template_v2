@@ -683,7 +683,7 @@
       "description": "As a template maintainer, I want the test suite (run-tests.sh) to validate all files and features added since US-014, so that structural integrity is properly tested.",
       "priority": "high",
       "complexity": "medium",
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "Add tests for RALPH.md, AGENTS.md, docs/FAQ.md, docs/QUALITY-CHECKS.md",
         "Validate ralph-loop.sh enhanced functions exist (get_current_story_id, get_prd_mtime, prompt_user_action)",

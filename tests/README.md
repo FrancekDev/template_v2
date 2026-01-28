@@ -73,6 +73,17 @@ This PRD is designed to:
 - Validates SKILL.md files are present
 - Ensures skills are properly documented
 
+**Suite 6: Ralph Loop Functions**
+- Validates enhanced functions in ralph-loop.sh (get_current_story_id, get_prd_mtime, prompt_user_action)
+- Checks per-story iteration tracking variables
+- Verifies consecutive failure tracking implementation
+- Confirms dependency resolution logic is present
+
+**Suite 7: PRD Dependency Structure**
+- Validates stories with dependencies exist in prd.json
+- Ensures all dependency IDs reference valid stories
+- Checks that priority values are valid (high/medium/low)
+
 ## Test Coverage
 
 ### What Is Tested
@@ -84,6 +95,10 @@ This PRD is designed to:
 ✓ Skill integration
 ✓ PRD JSON structure and validity
 ✓ Test environment setup and cleanup
+✓ Ralph loop enhanced functions (US-031, US-032)
+✓ Per-story iteration tracking
+✓ Dependency resolution logic
+✓ PRD dependency validation
 
 ### What Is NOT Tested
 

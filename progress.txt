@@ -2414,3 +2414,58 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - Must preserve newlines in entry_buffer with explicit $'\n' concatenation
 
 ---
+
+## [US-033] - Update Test Suite to Validate All Template Changes
+**Date**: 2026-01-28 07:35
+**Status**: ✓ Complete
+
+### What Was Done
+- Reviewed existing test suite in run-tests.sh (59 tests total)
+- Confirmed Test Suite 6 (Ralph Loop Functions) validates enhanced functions from US-031 and US-032
+- Confirmed Test Suite 7 (PRD Dependency Structure) validates dependency resolution
+- Updated tests/README.md to document Test Suites 6 and 7
+- Updated "What Is Tested" section with new capabilities
+- Ran complete test suite: all 59 tests passing
+- Files modified: tests/README.md
+
+### Learnings for Future Iterations
+
+**Pattern: Test Suite Maintenance**
+- The test suite is **living documentation** that must be updated whenever template structure changes
+- run-tests.sh includes a header reminder: "REMINDER: Update this test suite whenever the template structure changes!"
+- Tests are organized into logical suites: Dependencies, File Structure, Skills, Ralph Loop Functions, PRD Dependencies
+- Current test count: 59 tests covering 7 test suites
+- Test framework uses assert_file_exists, assert_dir_exists, and assert_command_exists helper functions
+
+**Test Coverage Strategy**
+- Focus on **structural validation** rather than functional execution (no API calls, fast and deterministic)
+- Test what can be validated without external dependencies (file existence, JSON structure, function presence)
+- Use grep to verify function existence in bash scripts (e.g., grep -q "get_current_story_id()" ralph-loop.sh)
+- Use jq for JSON validation (valid syntax, required fields, dependency references)
+- Test suites are cumulative: each new feature should add corresponding tests
+
+**Documentation Synchronization**
+- tests/README.md must be kept in sync with run-tests.sh
+- When adding new test suites, update both the test script AND the README
+- README sections to update: Test Structure (list suites), What Is Tested (capabilities), Related Documentation
+- Include clear examples and troubleshooting guidance in README
+
+**Quality Validation**
+- All 59 tests passed, confirming:
+  - Core dependencies available (bash, git, jq)
+  - Template file structure complete (phases, lib, skills, docs)
+  - Ralph loop enhanced functions present (get_current_story_id, get_prd_mtime, prompt_user_action)
+  - Per-story iteration tracking implemented
+  - Dependency resolution logic working
+  - PRD dependency structure valid (24 stories with dependencies, all IDs valid)
+
+**Best Practices for Test Maintenance**
+- US-033 is a **RECURRING task** - review and update tests at the end of each development cycle
+- When implementing new user stories, ask: "What structural changes need test coverage?"
+- Test file naming conventions: assert functions for validation, log functions for output
+- Keep tests fast: 59 tests run in under 2 seconds
+- Cleanup test environments (temporary directories) after completion
+
+**Gotchas**
+- None encountered - test suite was already comprehensive and up-to-date from previous iterations
+- Key insight: previous iterations already implemented Test Suites 6 and 7, demonstrating good maintenance practices
