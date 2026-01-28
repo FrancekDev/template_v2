@@ -211,6 +211,80 @@ For full workflow validation, you can manually test:
    - Check git commits were created
    - Check all user stories have passes: true
 
+## Skill Testing Framework
+
+### Overview
+
+The template includes a dedicated skill testing framework via `test-skills.sh` that validates individual skills in the `skills/` directory.
+
+### Quick Start
+
+Test all skills:
+```bash
+./test-skills.sh
+```
+
+Test a specific skill:
+```bash
+./test-skills.sh claudeception
+./test-skills.sh agent-browser
+./test-skills.sh compound-engineering
+```
+
+### What Gets Tested
+
+For each skill, the framework validates:
+1. **SKILL.md exists** - Every skill must have a SKILL.md file
+2. **File is not empty** - SKILL.md must contain content
+3. **Markdown header** - File must start with a markdown header (#)
+4. **"What" or "Overview" section** - Explains what the skill is (recommended)
+5. **"When" or "Usage" section** - Explains when/how to use it (recommended)
+6. **Code examples** - Contains code blocks with examples (recommended)
+7. **Reasonable file size** - At least 100 bytes, warns if over 50KB
+
+### Test Output
+
+The script provides colored output:
+- **[PASS]** - Test passed (green)
+- **[FAIL]** - Test failed (red)
+- **[WARN]** - Warning about recommended sections (yellow)
+- **[INFO]** - Informational messages (blue)
+
+Example output:
+```
+Testing skill: claudeception
+========================================
+[PASS] SKILL.md exists
+[PASS] SKILL.md is not empty
+[PASS] SKILL.md starts with markdown header
+[PASS] Contains 'What' or 'Overview' section
+[PASS] Contains 'When' or 'Usage' section
+[PASS] Contains code examples
+[PASS] SKILL.md has reasonable size (8534 bytes)
+
+Skills Tested:  1
+Tests Run:      7
+Tests Passed:   7
+Tests Failed:   0
+```
+
+### When to Use
+
+Run skill tests when:
+- Adding a new skill to the template
+- Modifying existing SKILL.md files
+- Before committing skill documentation changes
+- Validating skill integration after cloning skills from external sources
+- As part of pre-commit checks
+
+### Integration with run-tests.sh
+
+The skill testing framework is independent of `run-tests.sh` but follows the same testing patterns. You can integrate skill tests into your workflow by:
+
+1. **Manual testing**: Run `./test-skills.sh` before commits
+2. **In quality checks**: Add to prd.json qualityChecks if desired
+3. **In CI/CD**: Add to automated test pipelines
+
 ## Contributing
 
 **⚠️ IMPORTANT: Keep Tests Up-to-Date**

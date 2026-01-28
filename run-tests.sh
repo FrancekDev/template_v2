@@ -193,6 +193,10 @@ test_template_structure() {
     assert_file_exists "lib/apply-learnings.sh" "apply-learnings.sh exists"
     assert_file_exists "lib/update-quality-checks.sh" "update-quality-checks.sh exists"
 
+    # Test scripts
+    assert_file_exists "run-tests.sh" "run-tests.sh exists"
+    assert_file_exists "test-skills.sh" "test-skills.sh exists"
+
     # Documentation files
     assert_file_exists "docs/FAQ.md" "docs/FAQ.md exists"
     assert_file_exists "docs/QUALITY-CHECKS.md" "docs/QUALITY-CHECKS.md exists"
@@ -281,6 +285,64 @@ test_skills() {
     assert_file_exists "skills/claudeception/SKILL.md" "Claudeception SKILL.md exists"
     assert_file_exists "skills/agent-browser/SKILL.md" "Agent-browser SKILL.md exists"
     assert_file_exists "skills/compound-engineering/SKILL.md" "Compound-engineering SKILL.md exists"
+}
+
+# Test Suite 5b: Skill Testing Framework
+test_skill_testing_framework() {
+    log_info ""
+    log_info "====================================="
+    log_info "Test Suite 5b: Skill Testing Framework"
+    log_info "====================================="
+
+    # Test that test-skills.sh exists and is executable
+    assert_file_exists "test-skills.sh" "test-skills.sh exists"
+
+    TESTS_RUN=$((TESTS_RUN + 1))
+    if [ -x "test-skills.sh" ]; then
+        log_success "test-skills.sh is executable"
+        TESTS_PASSED=$((TESTS_PASSED + 1))
+    else
+        log_error "test-skills.sh is not executable"
+        TESTS_FAILED=$((TESTS_FAILED + 1))
+    fi
+
+    # Test that test-skills.sh contains key functions
+    TESTS_RUN=$((TESTS_RUN + 1))
+    if grep -q "validate_skill_md()" test-skills.sh; then
+        log_success "validate_skill_md() function exists in test-skills.sh"
+        TESTS_PASSED=$((TESTS_PASSED + 1))
+    else
+        log_error "validate_skill_md() function not found in test-skills.sh"
+        TESTS_FAILED=$((TESTS_FAILED + 1))
+    fi
+
+    TESTS_RUN=$((TESTS_RUN + 1))
+    if grep -q "assert_file_exists()" test-skills.sh; then
+        log_success "assert_file_exists() function exists in test-skills.sh"
+        TESTS_PASSED=$((TESTS_PASSED + 1))
+    else
+        log_error "assert_file_exists() function not found in test-skills.sh"
+        TESTS_FAILED=$((TESTS_FAILED + 1))
+    fi
+
+    TESTS_RUN=$((TESTS_RUN + 1))
+    if grep -q "assert_content_exists()" test-skills.sh; then
+        log_success "assert_content_exists() function exists in test-skills.sh"
+        TESTS_PASSED=$((TESTS_PASSED + 1))
+    else
+        log_error "assert_content_exists() function not found in test-skills.sh"
+        TESTS_FAILED=$((TESTS_FAILED + 1))
+    fi
+
+    # Test that script can run without errors (using a known good skill)
+    TESTS_RUN=$((TESTS_RUN + 1))
+    if ./test-skills.sh claudeception >/dev/null 2>&1; then
+        log_success "test-skills.sh runs successfully on claudeception skill"
+        TESTS_PASSED=$((TESTS_PASSED + 1))
+    else
+        log_error "test-skills.sh failed when testing claudeception skill"
+        TESTS_FAILED=$((TESTS_FAILED + 1))
+    fi
 }
 
 # Test Suite 6: Ralph Loop Functions
@@ -466,6 +528,7 @@ main() {
     test_test_project
     test_prd_structure
     test_skills
+    test_skill_testing_framework
     test_ralph_loop_functions
     test_prd_dependencies
 

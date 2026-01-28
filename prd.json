@@ -389,7 +389,7 @@
       "description": "As a template maintainer, I want a framework to test individual skills, so that I can ensure each skill works correctly before using it in projects.",
       "priority": "medium",
       "complexity": "medium",
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "Create test-skills.sh script that tests all skills in skills/ directory",
         "Validates SKILL.md files exist and are properly formatted",

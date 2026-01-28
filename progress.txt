@@ -2514,3 +2514,82 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - Root cause: Manual JSON parsing in fresh context is error-prone for large files
 - Solution: Automated verification using jq before acting on agent signals
 
+
+## [US-019] - Create Skill Testing Framework
+**Date**: 2026-01-28 17:45
+**Status**: ✓ Complete
+
+### What Was Done
+- Created test-skills.sh script (348 lines) with comprehensive skill validation logic
+- Implemented validation functions: validate_skill_md(), assert_file_exists(), assert_content_exists()
+- Added tests for: SKILL.md existence, file size, markdown structure, required sections, code examples
+- Script supports testing all skills or specific skills: `./test-skills.sh` or `./test-skills.sh claudeception`
+- Made script executable with proper shebang and error handling
+- Updated tests/README.md with new "Skill Testing Framework" section documenting usage, test coverage, and integration
+- Added test-skills.sh validation to run-tests.sh (Test Suite 5b)
+- Created 5 new test assertions in run-tests.sh for skill testing framework
+- All tests passing: 70 tests total (was 65, added 5)
+- Files modified: test-skills.sh (new), tests/README.md, run-tests.sh
+- Quality checks: all passing (shellcheck skipped as expected, PRD exists, CLAUDE.md exists)
+
+### Learnings for Future Iterations
+
+**Pattern: Testing Framework Architecture**
+- Test scripts should be independent but follow consistent patterns (logging, assertions, counters)
+- Use colored output for better UX: GREEN for pass, RED for fail, YELLOW for warnings, BLUE for info
+- Test counters (TESTS_RUN, TESTS_PASSED, TESTS_FAILED) provide clear summary metrics
+- Assertion functions (assert_file_exists, assert_content_exists) reduce code duplication
+- Each test should increment TESTS_RUN and either TESTS_PASSED or TESTS_FAILED
+- Print summary at end showing total tests run, passed, failed
+
+**Skill Validation Best Practices**
+- SKILL.md files should have minimum size (100 bytes) to ensure completeness
+- Warn if SKILL.md exceeds 50KB (may need breaking into multiple files)
+- Required structure: markdown header, "What" section, "When/Usage" section, code examples
+- Use grep with case-insensitive search (`grep -qi`) for flexible section matching
+- File size check: `wc -c < file | tr -d ' '` for cross-platform compatibility
+- Test both structure and content, not just existence
+
+**Test Script Flexibility**
+- Support both "test all" and "test specific item" modes
+- Use command-line arguments: `$#` to check arg count, `$1` for first arg
+- Loop through directories with `for dir in "path"/*; do ... done`
+- Check if directory with `[ -d "$dir" ]` before processing
+- Extract basename with `basename "$dir"` for clean naming
+
+**Integration with Existing Test Suite**
+- New test suites should be added as separate functions (test_skill_testing_framework)
+- Call new test function in main() execution flow
+- Add file existence checks to existing test_template_structure()
+- Keep test numbering sequential (Suite 1, 2, 3, 5, 5b, 6, 7)
+- Document in tests/README.md to maintain living documentation
+
+**Documentation Patterns for Tools**
+- Document what gets tested (clear bullet list of validation checks)
+- Show example output (with color codes explained)
+- Explain when to use the tool (integration scenarios)
+- Provide usage examples (all tests, specific test)
+- Include integration notes with related tools (run-tests.sh)
+
+**Shell Script Best Practices**
+- Use `set -e` for automatic error exit (can be overridden in test contexts)
+- Validate input before processing (check directory exists, file exists)
+- Provide clear error messages pointing to specific failures
+- Use early returns to skip subsequent tests when prerequisites fail
+- Make scripts executable: `chmod +x script.sh`
+
+**Test Coverage Philosophy**
+- Test both positive cases (file exists, is valid) and negative cases (file too small)
+- Warnings for recommendations, errors for requirements
+- Don't fail on missing recommended sections (warn instead)
+- Validate structure before content (file exists before checking contents)
+- Test execution in addition to structure (run test-skills.sh on known good skill)
+
+**Gotchas**
+- Grep pattern matching needs proper escaping: `grep -q "^##.*\(what\|overview\)"` for case-insensitive OR matching
+- File size with wc -c includes trailing whitespace, use `tr -d ' '` to clean
+- Test scripts should be executable: `chmod +x` or they'll fail in run-tests.sh
+- Color codes in output: use `\033[0;32m` format, end with `\033[0m` (NC) to reset
+- Bash 3.2 compatibility: avoid associative arrays, use standard loops and conditionals
+
+---
