@@ -192,6 +192,13 @@ get_current_story_id() {
     ' "$PRD_FILE"
 }
 
+# Verify that all stories are actually complete
+verify_all_stories_complete() {
+    local incomplete_count
+    incomplete_count=$(jq '[.userStories[] | select(.passes == false)] | length' "$PRD_FILE")
+    [ "$incomplete_count" -eq 0 ]
+}
+
 # Get prd.json modification timestamp
 get_prd_mtime() {
     if [[ "$OSTYPE" == "darwin"* ]]; then
@@ -582,12 +589,25 @@ EOF
 
         # Check if completion signal was found
         if grep -q "<promise>COMPLETE</promise>" "$output_file"; then
-            rm "$output_file"
-            echo ""
-            log_success "════════════════════════════════════════════════════════════"
-            log_success "All tasks completed successfully!"
-            log_success "════════════════════════════════════════════════════════════"
-            exit 0
+            # Verify completion by independently checking prd.json
+            if verify_all_stories_complete; then
+                # Verification passed - all stories are actually complete
+                rm "$output_file"
+                echo ""
+                log_success "════════════════════════════════════════════════════════════"
+                log_success "All tasks completed successfully!"
+                log_success "════════════════════════════════════════════════════════════"
+                exit 0
+            else
+                # Verification failed - Claude signaled completion but stories remain
+                incomplete_count=$(jq '[.userStories[] | select(.passes == false)] | length' "$PRD_FILE")
+                rm "$output_file"
+                echo ""
+                log_warning "⚠ Claude signaled completion, but $incomplete_count stories remain incomplete"
+                log_warning "Continuing with next story..."
+                echo ""
+                # Don't exit - continue the loop to work on remaining stories
+            fi
         fi
 
         # Detect quality check failures

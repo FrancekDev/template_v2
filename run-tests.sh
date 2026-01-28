@@ -346,6 +346,36 @@ test_ralph_loop_functions() {
         log_error "Dependency resolution logic not found in get_current_story_id()"
         TESTS_FAILED=$((TESTS_FAILED + 1))
     fi
+
+    # Check for verify_all_stories_complete function (prevents false completion)
+    TESTS_RUN=$((TESTS_RUN + 1))
+    if grep -q "verify_all_stories_complete()" ralph-loop.sh; then
+        log_success "verify_all_stories_complete() function exists"
+        TESTS_PASSED=$((TESTS_PASSED + 1))
+    else
+        log_error "verify_all_stories_complete() function not found"
+        TESTS_FAILED=$((TESTS_FAILED + 1))
+    fi
+
+    # Check for completion verification logic after <promise>COMPLETE</promise>
+    TESTS_RUN=$((TESTS_RUN + 1))
+    if grep -A 5 "<promise>COMPLETE</promise>" ralph-loop.sh | grep -q "verify_all_stories_complete"; then
+        log_success "Completion verification logic present (prevents false positives)"
+        TESTS_PASSED=$((TESTS_PASSED + 1))
+    else
+        log_error "Completion verification logic not found after <promise>COMPLETE</promise>"
+        TESTS_FAILED=$((TESTS_FAILED + 1))
+    fi
+
+    # Check for warning message when Claude signals false completion
+    TESTS_RUN=$((TESTS_RUN + 1))
+    if grep -q "Claude signaled completion, but.*stories remain incomplete" ralph-loop.sh; then
+        log_success "False completion warning message implemented"
+        TESTS_PASSED=$((TESTS_PASSED + 1))
+    else
+        log_error "False completion warning message not found"
+        TESTS_FAILED=$((TESTS_FAILED + 1))
+    fi
 }
 
 # Test Suite 7: PRD Dependency Validation

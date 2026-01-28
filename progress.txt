@@ -2469,3 +2469,48 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 **Gotchas**
 - None encountered - test suite was already comprehensive and up-to-date from previous iterations
 - Key insight: previous iterations already implemented Test Suites 6 and 7, demonstrating good maintenance practices
+
+## [US-034] - Fix Ralph Loop Premature Termination Due to False Completion Detection
+**Date**: 2026-01-28 14:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Added verify_all_stories_complete() helper function to ralph-loop.sh
+- Modified completion detection logic (lines 584-606) to independently verify prd.json before trusting Claude's <promise>COMPLETE</promise> signal
+- Added warning message when Claude signals completion but stories remain incomplete
+- Loop now continues working on remaining stories instead of exiting prematurely on false completion
+- Added 3 new tests to run-tests.sh to validate the fix:
+  - Test for verify_all_stories_complete() function existence
+  - Test for completion verification logic after <promise>COMPLETE</promise>
+  - Test for false completion warning message
+- All 62 tests pass
+- Files modified: ralph-loop.sh (lines 193-198, 584-606), run-tests.sh (lines 349-373)
+
+### Learnings for Future Iterations
+
+**Pattern: Defense in Depth for Agent Signals**
+- Never trust agent completion signals alone - always verify with independent checks
+- Claude can miscalculate or misread JSON structure in fresh context with 35+ stories
+- Two-stage verification: (1) agent signals intent, (2) script independently validates
+- Fail-safe behavior: continue on false positive rather than exit prematurely
+
+**Testing Verification Logic**
+- Test both the helper function existence AND its integration in the main logic
+- Use grep with context (-A flag) to verify function calls in proximity to key logic
+- Test error messages as well as success paths - warnings are part of the contract
+
+**Ralph Loop Architecture**
+- Ralph has two completion mechanisms: get_current_story_id returns "NONE" (reliable), and grep for <promise>COMPLETE</promise> (unreliable)
+- The grep mechanism fires first, so needs verification before trusting
+- jq is the source of truth for prd.json state, not Claude's interpretation
+
+**Quality Check Pattern**
+- Run quality checks before committing to ensure changes don't break existing functionality
+- Test suite validation helps catch regressions early
+- Always update test suite when adding new functions or logic (US-033 recurring requirement)
+
+**Gotcha: False Completion Can Occur**
+- In iteration 2 of a multi-story build, Claude can output <promise>COMPLETE</promise> even with 6+ incomplete stories
+- Root cause: Manual JSON parsing in fresh context is error-prone for large files
+- Solution: Automated verification using jq before acting on agent signals
+
