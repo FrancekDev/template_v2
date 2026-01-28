@@ -703,6 +703,33 @@
       ],
       "category": "testing",
       "notes": "This is a RECURRING task - the test suite should be reviewed and updated at the end of each development cycle. Treat this as living documentation that evolves with the codebase."
+    },
+    {
+      "id": "US-034",
+      "title": "Fix Ralph Loop Premature Termination Due to False Completion Detection",
+      "description": "As a developer using Ralph loop, I want the loop to continue through multiple stories without premature termination, so that multi-story builds complete all configured stories instead of stopping after just one story.",
+      "priority": "high",
+      "complexity": "medium",
+      "passes": true,
+      "acceptanceCriteria": [
+        "Add verify_all_stories_complete() helper function to independently check prd.json",
+        "Update completion detection to verify all stories complete before trusting Claude's signal",
+        "Log warning when Claude signals completion but stories remain incomplete",
+        "Loop continues working instead of exiting on false positive completion",
+        "Add tests for verify_all_stories_complete() function existence",
+        "Add tests for completion verification logic integration",
+        "Add tests for false completion warning message",
+        "Test case: Multi-story build completes all configured stories (not just 1)",
+        "Test case: Warning logged when false completion detected",
+        "Test case: Loop exits correctly on legitimate completion"
+      ],
+      "dependencies": [
+        "US-018",
+        "US-031",
+        "US-033"
+      ],
+      "category": "bug-fix",
+      "notes": "Root cause: Claude can miscalculate completion in fresh context with 35+ stories, causing premature exit. Solution: Defense-in-depth verification using jq to independently confirm completion before trusting agent signal."
     }
   ]
 }
