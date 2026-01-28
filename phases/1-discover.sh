@@ -18,7 +18,12 @@ echo ""
 # Check if skill file exists
 if [ ! -f "$SKILL_FILE" ]; then
     echo "❌ Error: Skill file not found at $SKILL_FILE"
-    echo "   Run ./one-time-setup.sh first"
+    echo ""
+    echo "REQUIRED PREREQUISITE:"
+    echo "  Run ./one-time-setup.sh to initialize the template"
+    echo ""
+    echo "This will create all required skill files and directory structure."
+    echo ""
     exit 1
 fi
 
@@ -115,9 +120,19 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
 fi
 
 echo ""
-echo "✓ Phase 1 instructions displayed"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "✓ Phase 1: Discovery Interview - Ready"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""
-echo "Next: After saving interview notes, run ./phases/2-generate-prd.sh"
+echo "NEXT STEPS:"
+echo "  1. Complete the discovery interview with Claude Code"
+echo "  2. Save the interview notes to: $OUTPUT_FILE"
+echo "  3. Review the notes to ensure all key areas are covered"
+echo ""
+echo "When ready to proceed:"
+echo "  ./phases/2-generate-prd.sh"
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""
 
 # Clean up temp file

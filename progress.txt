@@ -2593,3 +2593,51 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - Bash 3.2 compatibility: avoid associative arrays, use standard loops and conditionals
 
 ---
+
+## [US-017] - Improve Phase Transition Experience
+**Date**: 2026-01-28 17:50
+**Status**: ✓ Complete
+
+### What Was Done
+- Enhanced all 6 phase scripts (1-discover.sh through 6-build.sh) with better transition messaging
+- Added structured "NEXT STEPS" sections to end of each phase with clear, actionable instructions
+- Improved prerequisite validation error messages with "REQUIRED PREREQUISITE" sections
+- Added helpful context in error messages explaining which phase to run and why
+- Enhanced phase completion messages with visual separators and clear next actions
+- Verified all phases already had overwrite confirmations in place
+- Files modified: phases/1-discover.sh, phases/2-generate-prd.sh, phases/3-architecture.sh, phases/4-edge-cases.sh, phases/5-validate.sh, phases/6-build.sh
+
+### Learnings for Future Iterations
+
+**Pattern: Phase Script UX Design**
+- Phase scripts should use visual separators (━━━ lines) to clearly mark sections
+- Each phase should end with a structured "NEXT STEPS" section listing specific actions
+- Prerequisites should be validated at the start with helpful error messages
+- Error messages should include "REQUIRED PREREQUISITE" sections that explain:
+  - What file/phase is missing
+  - Which command to run to resolve it
+  - Why that prerequisite is needed
+- Phase completion should show: phase name, status indicator (✓), and next command
+
+**Documentation Approach for Shell Scripts**
+- Use consistent formatting: header separator, phase name, status
+- "NEXT STEPS" format: numbered list of actions, then "When ready to proceed:" with command
+- Error messages should be instructional, not just descriptive
+- Include context that helps users understand the workflow, not just the immediate error
+
+**Quality Checks for Shell Scripts**
+- Shellcheck is optional (many systems don't have it installed)
+- The template quality checks focus on existence of key files (PRD, CLAUDE.md)
+- All quality checks passed without issues
+
+**Gotchas**
+- Phase 4 and 5 don't need overwrite confirmations because they generate reports/backups, not primary artifacts
+- Phase 6 is special - it's the entry point to autonomous building, so its messaging emphasizes what will happen next
+- Bash string interpolation in messages requires careful quoting when using variables like $OUTPUT_FILE
+
+**User Experience Principles**
+- Always tell users what to do next, don't leave them guessing
+- Error messages should guide toward resolution, not just state problems
+- Visual structure (separators, sections) helps users parse long terminal output
+- Confirmation prompts prevent accidental overwrites but should be skippable for automation
+

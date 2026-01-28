@@ -45,7 +45,12 @@ fi
 
 if [ ! -f "$INPUT_FILE" ]; then
     echo "❌ Error: Interview notes not found at $INPUT_FILE"
-    echo "   Run ./phases/1-discover.sh first"
+    echo ""
+    echo "REQUIRED PREREQUISITE:"
+    echo "  Complete Phase 1 first by running: ./phases/1-discover.sh"
+    echo ""
+    echo "Phase 1 will conduct a discovery interview and generate interview notes."
+    echo ""
     exit 1
 fi
 
@@ -143,14 +148,21 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
 fi
 
 echo ""
-echo "After PRD generation:"
-echo "  1. Review the generated PRD"
-echo "  2. Answer clarifying questions"
-echo "  3. Iterate until satisfied"
-echo "  4. Save the final PRD to: $OUTPUT_FILE"
-echo "  5. Run: ./phases/3-architecture.sh"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "✓ Phase 2: Generate PRD - Ready"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""
-echo "✓ Phase 2 ready"
+echo "NEXT STEPS:"
+echo "  1. Generate PRD with Claude Code (see instructions above)"
+echo "  2. Answer clarifying questions during generation"
+echo "  3. Review the generated PRD for completeness"
+echo "  4. Iterate if needed until satisfied"
+echo "  5. Save the final PRD to: $OUTPUT_FILE"
+echo ""
+echo "When ready to proceed:"
+echo "  ./phases/3-architecture.sh"
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""
 
 # Clean up

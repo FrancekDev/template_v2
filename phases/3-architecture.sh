@@ -24,7 +24,12 @@ fi
 
 if [ ! -f "$INPUT_FILE" ]; then
     echo "❌ Error: PRD not found at $INPUT_FILE"
-    echo "   Run ./phases/2-generate-prd.sh first"
+    echo ""
+    echo "REQUIRED PREREQUISITE:"
+    echo "  Complete Phase 2 first by running: ./phases/2-generate-prd.sh"
+    echo ""
+    echo "Phase 2 will generate a Product Requirements Document from your interview notes."
+    echo ""
     exit 1
 fi
 
@@ -113,14 +118,21 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
 fi
 
 echo ""
-echo "After architecture planning:"
-echo "  1. Review the proposed architecture"
-echo "  2. Provide feedback on tech stack choices"
-echo "  3. Iterate until satisfied"
-echo "  4. Save the final architecture to: $OUTPUT_FILE"
-echo "  5. Run: ./phases/4-edge-cases.sh"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "✓ Phase 3: Architecture Planning - Ready"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""
-echo "✓ Phase 3 ready"
+echo "NEXT STEPS:"
+echo "  1. Generate architecture plan with Claude Code (see instructions above)"
+echo "  2. Review proposed tech stack and architecture decisions"
+echo "  3. Provide feedback on technology choices"
+echo "  4. Iterate until architecture is well-defined"
+echo "  5. Save the final architecture to: $OUTPUT_FILE"
+echo ""
+echo "When ready to proceed:"
+echo "  ./phases/4-edge-cases.sh"
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""
 
 # Clean up

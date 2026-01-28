@@ -42,7 +42,17 @@ fi
 # Check prerequisites
 if [ ! -f "$INPUT_FILE" ]; then
     echo "❌ Error: PRD not found at $INPUT_FILE"
-    echo "   Complete phases 1-5 first"
+    echo ""
+    echo "REQUIRED PREREQUISITE:"
+    echo "  Complete Phases 1-5 first"
+    echo ""
+    echo "The workflow phases are:"
+    echo "  1. ./phases/1-discover.sh      - Discovery interview"
+    echo "  2. ./phases/2-generate-prd.sh  - Generate PRD"
+    echo "  3. ./phases/3-architecture.sh  - Architecture planning"
+    echo "  4. ./phases/4-edge-cases.sh    - Edge case analysis"
+    echo "  5. ./phases/5-validate.sh      - Story quality validation"
+    echo ""
     exit 1
 fi
 
@@ -219,8 +229,22 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
 else
     echo "Skipping Ralph loop start."
     echo ""
-    echo "To start manually later, run:"
-    echo "  ./ralph-loop.sh"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "✓ Phase 6: Build - Ready"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     echo ""
-    echo "✓ Phase 6 complete - Ready to build!"
+    echo "Your prd.json is configured and validated."
+    echo "The autonomous build system is ready to implement all $TOTAL_STORIES stories."
+    echo ""
+    echo "NEXT STEPS:"
+    echo "  To start the autonomous build:"
+    echo "    ./ralph-loop.sh"
+    echo ""
+    echo "  To monitor progress during the build:"
+    echo "    tail -f progress.txt"
+    echo ""
+    echo "  The loop will run until all stories are complete or an error occurs."
+    echo ""
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo ""
 fi

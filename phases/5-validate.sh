@@ -24,7 +24,12 @@ fi
 
 if [ ! -f "$INPUT_FILE" ]; then
     echo "❌ Error: PRD not found at $INPUT_FILE"
-    echo "   Run ./phases/2-generate-prd.sh first"
+    echo ""
+    echo "REQUIRED PREREQUISITE:"
+    echo "  Complete Phase 2 first by running: ./phases/2-generate-prd.sh"
+    echo ""
+    echo "Phase 2 will generate a Product Requirements Document from your interview notes."
+    echo ""
     exit 1
 fi
 
@@ -106,15 +111,22 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
 fi
 
 echo ""
-echo "After validation:"
-echo "  1. Review the validation report"
-echo "  2. Fix any BLOCKING issues in the PRD"
-echo "  3. Address HIGH priority issues"
-echo "  4. Save the report to: $REPORT_FILE"
-echo "  5. If fixes were made, optionally re-run validation"
-echo "  6. When ready, run: ./phases/6-build.sh"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "✓ Phase 5: Story Quality Validation - Ready"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""
-echo "✓ Phase 5 ready"
+echo "NEXT STEPS:"
+echo "  1. Generate validation report with Claude Code (see instructions above)"
+echo "  2. Review the validation report for story quality issues"
+echo "  3. Fix any BLOCKING issues in the PRD"
+echo "  4. Address HIGH priority issues"
+echo "  5. Save the report to: $REPORT_FILE"
+echo "  6. If fixes were made, optionally re-run validation"
+echo ""
+echo "When ready to proceed:"
+echo "  ./phases/6-build.sh"
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""
 
 # Clean up

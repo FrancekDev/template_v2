@@ -24,7 +24,12 @@ fi
 
 if [ ! -f "$INPUT_FILE" ]; then
     echo "❌ Error: PRD not found at $INPUT_FILE"
-    echo "   Run ./phases/2-generate-prd.sh first"
+    echo ""
+    echo "REQUIRED PREREQUISITE:"
+    echo "  Complete Phase 2 first by running: ./phases/2-generate-prd.sh"
+    echo ""
+    echo "Phase 2 will generate a Product Requirements Document from your interview notes."
+    echo ""
     exit 1
 fi
 
@@ -115,16 +120,23 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
 fi
 
 echo ""
-echo "After edge case analysis:"
-echo "  1. Review the updated PRD with new edge cases"
-echo "  2. Review the edge case analysis summary"
-echo "  3. Make any adjustments needed"
-echo "  4. Save the updated PRD to: $INPUT_FILE"
-echo "  5. Run: ./phases/5-validate.sh"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "✓ Phase 4: Edge Case Analysis - Ready"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo ""
+echo "NEXT STEPS:"
+echo "  1. Generate edge case analysis with Claude Code (see instructions above)"
+echo "  2. Review the updated PRD with newly identified edge cases"
+echo "  3. Review the edge case analysis summary"
+echo "  4. Make any adjustments to new stories or acceptance criteria"
+echo "  5. Save the updated PRD to: $INPUT_FILE"
 echo ""
 echo "Note: Original PRD backed up at: $BACKUP_FILE"
 echo ""
-echo "✓ Phase 4 ready"
+echo "When ready to proceed:"
+echo "  ./phases/5-validate.sh"
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""
 
 # Clean up
