@@ -478,7 +478,7 @@
       "description": "As a developer, I want to be prevented from running multiple workflow instances simultaneously, so that state files don't get corrupted by concurrent writes.",
       "priority": "medium",
       "complexity": "medium",
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "Workflow creates a lock file (.workflow.lock) when starting",
         "Detects existing lock file and warns user",
