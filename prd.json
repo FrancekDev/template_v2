@@ -538,7 +538,7 @@
       "description": "As a developer, I want to be warned when disk space is low, so that the build doesn't fail halfway through due to full disk.",
       "priority": "medium",
       "complexity": "simple",
-      "passes": false,
+      "passes": true,
       "acceptanceCriteria": [
         "Check available disk space before starting build phase",
         "Warn if less than 100MB free",

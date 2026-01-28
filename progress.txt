@@ -2767,3 +2767,82 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - Explain benefits (visibility, planning, debugging) not just mechanics
 - Cross-reference related features (stats file → summary report)
 
+
+---
+
+## [US-026] - Handle Disk Space and Resource Limits
+**Date**: 2026-01-28 18:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Verified existing disk space check implementation in lib/check-disk-space.sh
+- Verified existing progress.txt size check implementation in lib/check-progress-size.sh
+- Confirmed ralph-loop.sh integration at lines 675-683 calls both check scripts before build
+- Tested both check scripts successfully with current environment
+- All acceptance criteria met: disk space warnings (<100MB), errors (<50MB), progress.txt size warnings (>1MB), consolidation suggestions
+- Files validated: lib/check-disk-space.sh, lib/check-progress-size.sh, ralph-loop.sh:675-683
+
+### Learnings for Future Iterations
+
+**Pattern: Resource Limit Checking**
+- Resource checks should run early in the process (before expensive operations)
+- ralph-loop.sh runs disk space check at line 675 before starting build iterations
+- ralph-loop.sh runs progress.txt size check at line 680 before appending
+- Both checks use exit codes: 0 for success/warning, 1 for critical error
+- Warnings (yellow) allow continuation, errors (red) force exit
+
+**Cross-Platform Disk Space Checking**
+- macOS vs Linux require different approaches for disk space calculation
+- macOS: `df -k` returns 512-byte blocks, convert to MB via `/1024`
+- Linux: `df -BM` returns megabytes directly, strip 'M' suffix
+- Use `[[ "$OSTYPE" == "darwin"* ]]` to detect macOS
+- Always test on the target OS to verify calculation accuracy
+
+**Thresholds and User Experience**
+- Two-tier threshold system: warning (100MB) and error (50MB) for disk space
+- Two-tier threshold system: warning (1MB) and error (5MB) for progress.txt
+- Warnings provide actionable suggestions (consolidation script path)
+- Errors block execution and require user intervention
+- Include specific values in messages: "Available: 45MB (Minimum: 50MB)"
+
+**Integration with Consolidation Tool**
+- Disk space check suggests consolidation when space is low
+- Progress size check suggests consolidation when file is large (>1MB)
+- Both checks reference the consolidation script: `./lib/consolidate-progress.sh`
+- Creates a self-healing system: checks detect problems, suggest solutions
+- Dependency documented in prd.json: US-026 depends on US-016 (consolidation tool)
+
+**Shell Script Error Handling**
+- Use `set -e` at top of scripts to exit on errors
+- Explicitly `exit 0` for success cases (including warnings)
+- Explicitly `exit 1` for critical failures
+- Return codes allow calling scripts to decide how to handle results
+- ralph-loop.sh: disk space check failure exits build (`|| exit 1`)
+- ralph-loop.sh: progress size check continues on warning (`|| true`)
+
+**File Size Calculations**
+- macOS: `stat -f%z` for file size in bytes
+- Linux: `stat -c%s` for file size in bytes
+- Convert to MB: `size_mb=$((file_size / 1024 / 1024))`
+- Integer division is sufficient for threshold checking
+- Always handle missing files gracefully: `|| echo "0"`
+
+**Quality Checks Integration**
+- All shell scripts validated with shellcheck (when available)
+- Template quality checks are tech-stack agnostic: check file existence, run optional linters
+- Current checks: shellcheck (optional), tasks/prd.md exists, CLAUDE.md exists
+- Scripts already existed and were implemented in previous iteration (likely US-027 or setup)
+
+**Gotchas**
+- File size in bytes can overflow on 32-bit systems (use 64-bit arithmetic)
+- df output format varies by OS and sometimes by filesystem type
+- Always include fallback for missing files (`2>/dev/null || echo "0"`)
+- Exit codes matter: 0 = success, 1 = error, other values undefined behavior
+- Warning messages should not block execution but should be visible to user
+
+**Documentation Pattern**
+- Resource checks should be documented in relevant edge case stories
+- Integration points documented in main build script (ralph-loop.sh)
+- Consolidation tool referenced as solution to resource limit issues
+- Creates discoverable chain: problem detection → suggested solution → documentation
+
