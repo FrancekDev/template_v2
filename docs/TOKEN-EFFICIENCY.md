@@ -56,8 +56,8 @@ Your ONLY memory comes from:
 # Apply approved learnings to SKILL.md or AGENTS.md files
 ./lib/apply-learnings.sh
 
-# Full consolidation (US-016) - archives old entries
-./lib/consolidate-progress.sh  # Coming in US-016
+# Full consolidation - archives old entries
+./lib/consolidate-progress.sh
 ```
 
 **Strategy**:
@@ -205,12 +205,49 @@ This guide documents optimizations implemented in US-013:
 - ✓ Documentation includes tips for reducing token usage
 - ✓ Autonomous build loop chunks work efficiently
 
-## Future Enhancements (US-016)
+## Progress Consolidation (US-016)
 
-Full progress.txt consolidation will:
-- Automatically archive entries older than 30 days
-- Extract patterns to appropriate AGENTS.md files
-- Keep only recent, relevant learnings in progress.txt
-- Maintain backup of consolidated content
+Full progress.txt consolidation is now available via `./lib/consolidate-progress.sh`:
 
-See US-016 for implementation details.
+**Features**:
+- Automatically archives entries older than 30 days
+- Alternatively archives [APPLIED] learnings
+- Keeps last 20 entries regardless of age
+- Preserves Codebase Patterns section
+- Creates backups before modification
+- Logs all changes
+
+**Two consolidation modes**:
+
+1. **Applied learnings mode** (recommended after running apply-learnings.sh):
+   - Archives entries marked with [APPLIED] tag
+   - Keeps [APPROVED] and unapplied entries active
+   - Best for regular maintenance after applying learnings
+
+2. **Date-based mode** (for long-running projects):
+   - Archives entries older than 30 days
+   - Always keeps last 20 entries
+   - Best for initial cleanup of old projects
+
+**Usage**:
+```bash
+# Interactive consolidation
+./lib/consolidate-progress.sh
+
+# The script will prompt you to:
+# 1. Choose consolidation mode (if no [APPLIED] learnings exist)
+# 2. Confirm before making changes
+# 3. Review before/after stats
+```
+
+**When to consolidate**:
+- When progress.txt exceeds 1MB (warning threshold)
+- After applying multiple learnings via apply-learnings.sh
+- Periodically (every 10-15 stories completed)
+- Before starting a new major project phase
+
+**Output**:
+- `progress.txt` - Reduced to recent/active entries
+- `progress-archive.txt` - Archived old entries
+- `.backups/` - Timestamped backups
+- `logs/consolidate-progress.log` - Change log

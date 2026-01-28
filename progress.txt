@@ -2350,3 +2350,67 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - Validation failures stop build with clear error message
 - Users can also run validation manually for testing: `./lib/validate-prd.sh`
 
+
+## [US-016] - Add Progress Consolidation Tool
+**Date**: 2026-01-28 09:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Implemented full consolidate-progress.sh script (300+ lines) with two consolidation modes
+- Archive by [APPLIED] status: moves applied learnings to progress-archive.txt
+- Archive by date: moves entries older than 30 days (keeps last 20 regardless)
+- Added user confirmation prompts before any changes
+- Creates timestamped backups before modification
+- Logs all operations to logs/consolidate-progress.log
+- Preserves Codebase Patterns section during consolidation
+- Updated docs/TOKEN-EFFICIENCY.md with full consolidation documentation
+- Verified check-progress-size.sh is already integrated into ralph-loop.sh
+- Files modified: lib/consolidate-progress.sh, docs/TOKEN-EFFICIENCY.md
+
+### Learnings for Future Iterations
+
+**Pattern: Progress File Management**
+- Template uses three-stage learning workflow:
+  1. capture-learning.sh: Record insights to progress.txt
+  2. review-learnings.sh: Tag entries as [APPROVED] or [REJECTED]
+  3. apply-learnings.sh: Move approved learnings to SKILL.md/AGENTS.md
+  4. consolidate-progress.sh: Archive old/applied entries
+- Each script creates backups before modification (.backups/ directory)
+- Each script logs changes (logs/ directory)
+- Consolidation preserves "Codebase Patterns" section at top of progress.txt
+
+**Two-Mode Consolidation Strategy**
+- Mode 1 (Applied): Archive entries marked [APPLIED] - best for regular maintenance
+- Mode 2 (Date): Archive entries older than 30 days - best for initial cleanup
+- Always keep last 20 entries regardless of age to maintain recent context
+- Script auto-detects which mode to use based on [APPLIED] count
+- Interactive prompts guide user through selection
+
+**Bash Script Patterns for File Processing**
+- Use temp files (mktemp) for complex transformations
+- Parse structured markdown by detecting section headers (^## \[US-)
+- Extract dates from "**Date**: YYYY-MM-DD" format using sed
+- Count entries before processing to calculate "entries from end"
+- macOS vs Linux date command differences: date -v-30d vs date -d "30 days ago"
+- Build output file from sections: patterns + header + filtered entries
+
+**Progress Size Monitoring**
+- check-progress-size.sh runs automatically in ralph-loop.sh before each iteration
+- Warns at 1MB, errors at 5MB
+- Non-blocking warning (exit 0), blocking error (exit 1)
+- Integration point: ralph-loop.sh line 468-470
+
+**Quality Checks**
+- Template uses minimal bash-based quality checks in prd.json
+- Shellcheck optional: script continues if not installed
+- Syntax check with bash -n validates script before execution
+- chmod +x ensures script is executable
+
+**Gotchas**
+- Date extraction regex must handle optional time: YYYY-MM-DD HH:MM or YYYY-MM-DD
+- macOS date command uses -v flag, Linux uses -d flag (|| fallback handles both)
+- grep -A 9999 used to get "rest of file after pattern" (Bash 3.2 compatible)
+- Entry boundaries marked by "^## \[US-" or "^---$" separators
+- Must preserve newlines in entry_buffer with explicit $'\n' concatenation
+
+---
