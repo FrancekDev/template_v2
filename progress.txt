@@ -2641,3 +2641,59 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - Visual structure (separators, sections) helps users parse long terminal output
 - Confirmation prompts prevent accidental overwrites but should be skippable for automation
 
+
+## [US-023] - Handle Concurrent Workflow Processes
+**Date**: 2026-01-28 18:10
+**Status**: ✓ Complete
+
+### What Was Done
+- Added lock file management to workflow.sh using .workflow.lock
+- Implemented lock file creation on workflow start with current process PID
+- Added detection of existing lock files with running process validation
+- Implemented stale lock detection using `ps -p` to check if process still exists
+- Added user prompt for stale lock cleanup with confirmation
+- Implemented trap handlers (EXIT, INT, TERM) for automatic cleanup on exit/crash
+- Created test-lock.sh to validate all lock file functionality
+- Lock file already included in .gitignore
+- Files modified: workflow.sh, test-lock.sh (new)
+
+### Learnings for Future Iterations
+
+**Pattern: Process Locking in Shell Scripts**
+- Use PID-based lock files: `echo "$$" > .workflow.lock` stores current process ID
+- Validate lock holder is running: `ps -p "$lock_pid" > /dev/null 2>&1`
+- Distinguish between active locks (process running) and stale locks (process dead)
+- Lock files should be simple text files containing just the PID
+- Store lock files in .gitignore to prevent accidental commits
+
+**Trap Handlers for Cleanup**
+- Register trap handlers for EXIT, INT (Ctrl+C), and TERM (kill signal)
+- Cleanup function should verify PID matches before removing lock: prevents race conditions
+- Pattern: `trap cleanup_function EXIT INT TERM`
+- Trap handlers run even on script crashes or interrupts (Ctrl+C)
+- Multiple signals can share the same handler function
+
+**Stale Lock Detection**
+- Always check if lock process still exists before failing
+- Offer user choice to remove stale locks automatically
+- Show helpful context: "PID X no longer running" vs "PID X is still running"
+- Return appropriate exit codes: 0 for success, 1 for failure/cannot proceed
+
+**User Experience for Concurrent Access**
+- Inform user when another instance is running (show PID)
+- Provide actionable options: wait, kill other process, or exit
+- For stale locks: offer auto-cleanup with confirmation
+- Error messages should explain what's happening and why
+
+**Testing Concurrent Scenarios**
+- Test with fake high PIDs (99999) that don't exist
+- Test with current shell PID ($$) to simulate running process
+- Test cleanup functions work correctly
+- Verify .gitignore excludes lock files
+
+**Gotchas**
+- Must verify PID in lock file matches current process before cleanup (avoid race conditions)
+- `ps -p` behavior may vary across Unix systems (tested on macOS Darwin)
+- Lock files are advisory only - malicious or buggy scripts can ignore them
+- Keep lock file simple (just PID) - more complex metadata adds fragility
+

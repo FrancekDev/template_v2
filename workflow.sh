@@ -8,6 +8,7 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STATE_FILE="$SCRIPT_DIR/.workflow-state"
 CONFIG_FILE="$SCRIPT_DIR/.template-config"
+LOCK_FILE="$SCRIPT_DIR/.workflow.lock"
 
 # Source validation library
 source "$SCRIPT_DIR/lib/validate-state.sh"
@@ -420,7 +421,73 @@ run_phase() {
     echo ""
 }
 
+# Lock file management functions
+cleanup_lock() {
+    if [ -f "$LOCK_FILE" ]; then
+        local lock_pid=$(cat "$LOCK_FILE" 2>/dev/null)
+        if [ "$lock_pid" = "$$" ]; then
+            rm -f "$LOCK_FILE"
+        fi
+    fi
+}
+
+check_lock_file() {
+    if [ -f "$LOCK_FILE" ]; then
+        local lock_pid=$(cat "$LOCK_FILE" 2>/dev/null)
+
+        # Check if the process is still running
+        if ps -p "$lock_pid" > /dev/null 2>&1; then
+            print_error "Another workflow instance is already running (PID: $lock_pid)"
+            echo ""
+            echo "This could mean:"
+            echo "  • Another terminal has the workflow running"
+            echo "  • A workflow process was left running in the background"
+            echo ""
+            echo "Options:"
+            echo "  1. Wait for the other process to finish"
+            echo "  2. Stop the other process (kill $lock_pid)"
+            echo "  3. Exit and check manually"
+            echo ""
+            return 1
+        else
+            # Stale lock file - process no longer exists
+            print_warning "Found stale lock file (PID: $lock_pid no longer running)"
+            echo ""
+            read -p "Remove stale lock file and continue? (y/n): " -r
+            echo ""
+
+            if [[ $REPLY =~ ^[Yy]$ ]]; then
+                rm -f "$LOCK_FILE"
+                print_success "Stale lock file removed"
+                echo ""
+                return 0
+            else
+                print_error "Cannot proceed with existing lock file"
+                return 1
+            fi
+        fi
+    fi
+    return 0
+}
+
+create_lock_file() {
+    echo "$$" > "$LOCK_FILE"
+}
+
+# Trap handlers for cleanup on exit/interrupt
+trap cleanup_lock EXIT
+trap cleanup_lock INT
+trap cleanup_lock TERM
+
 main() {
+    # Check for existing lock file
+    if ! check_lock_file; then
+        exit 1
+    fi
+
+    # Create lock file
+    create_lock_file
+
     # Check prerequisites
     check_prerequisites
 
