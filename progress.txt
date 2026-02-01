@@ -329,3 +329,42 @@ You can also manually add entries following this format:
 - ShellCheck is optional but recommended - script continues if not installed
 - The script was already correctly updated in previous iterations - no changes needed for this verification story
 
+---
+
+## Bug Fix - Ralph Loop Stats Tracking
+**Date**: 2026-02-01 20:00
+**Status**: ✓ Complete
+
+### What Was Done
+- Fixed stats tracking bug in ralph-loop.sh
+- Moved completion tracking from prd.json modification point to story transition point
+- Changed from using current_story_id to last_story_id for accuracy
+- Files modified: ralph-loop.sh (lines ~752-770 moved stats tracking, lines ~889 removed old tracking)
+
+### Learnings for Future Iterations
+
+**Pattern: Stats Tracking in Event Loops**
+- When tracking events in a loop, record stats at transition points, not during the event
+- Use "previous state" variables (last_story_id) instead of "current state" (current_story_id)
+- Transition detection pattern: `if [ "$current" != "$last" ]; then track stats for $last; fi`
+- Track completion when transitioning AWAY from completed work, not during completion
+
+**Root Cause Analysis**
+- Original bug: Stats tracked when prd.json modified, using current_story_id
+- Problem: Loop fetches next story before stats written, causing current_story_id to change
+- Result: Only last story in a sequence got recorded, previous completions overwritten
+- Fix: Track stats when story transition detected (current_story_id != last_story_id)
+- Now: Each completed story properly recorded using last_story_id (guaranteed to be the just-completed story)
+
+**Implementation Details**
+- Stats tracking moved from line ~889 (prd.json modification check) to line ~752 (story transition)
+- Added last_story_title variable to capture correct title for the completed story
+- Uses get_story_title() helper function to look up title from prd.json by ID
+- Updates .ralph-stats.json with completed_stories array containing id, title, duration, iterations
+
+**Gotchas**
+- Recording stats immediately when an event occurs can miss the correct ID if state changes quickly
+- The loop may fetch the next story before stats are written, causing current_story_id to change
+- Always track completion when transitioning AWAY from completed work, not during completion
+- This pattern applies to any event tracking in loops: transitions > events for accurate state capture
+
