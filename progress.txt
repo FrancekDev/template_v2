@@ -1,26 +1,29 @@
 # Progress Log
 
-Started: YYYY-MM-DD
+Started: 2026-02-01
 
 ## Codebase Patterns
 
 This section contains general, reusable patterns discovered during development.
 Update this as you learn architectural patterns, common gotchas, and useful conventions.
 
-### Architecture
-- **Pattern Name**: Brief description of the architectural pattern
-- **When to use**: Specific scenarios where this pattern applies
-- **Example**: Code example or reference to file location
+### Archive Structure
+- **Archive Naming Convention**: Use archive/build-YYYY-MM/ for monthly build snapshots
+- **When to use**: When archiving completed project artifacts (prd.json, progress.txt, tasks/)
+- **Structure**:
+  - archive/build-YYYY-MM/prd.json (completed user stories)
+  - archive/build-YYYY-MM/progress.txt (full iteration history)
+  - archive/build-YYYY-MM/tasks/ (6-phase workflow outputs)
+- **Example**: archive/build-2026-01/ contains all January 2026 build artifacts
 
-### Testing
-- **Test Pattern**: Description of testing approach used in this codebase
-- **Location**: Where tests are located (e.g., `tests/`, `__tests__/`, `*.test.js`)
-- **Run command**: How to run tests (e.g., `npm test`, `pytest`)
-
-### Dependencies
-- **Dependency Name**: Purpose and usage notes
-- **Key files**: Where this dependency is primarily used
-- **Gotchas**: Common issues or important configuration details
+### Quality Checks
+- **Tech Stack**: Documentation (shell scripts, markdown)
+- **Quality checks**: Defined in prd.json qualityChecks array
+- **Run command**: Execute each check command defined in prd.json
+- **Checks for this project**:
+  1. shellcheck on all .sh files (or skip if not installed)
+  2. Verify GUIDE.md exists
+  3. Verify consolidated scripts exist (lib/learning.sh, lib/check.sh)
 
 ---
 
@@ -53,42 +56,25 @@ You can also manually add entries following this format:
 
 ---
 
-## [EXAMPLE-001] - Example User Story Implementation
-**Date**: 2026-01-15 10:30
+## [SIMP-014] - Archive tasks/ Directory
+**Date**: 2026-02-01 17:40
 **Status**: ✓ Complete
 
 ### What Was Done
-- Created example feature in `src/example.ts`
-- Added unit tests in `tests/example.test.ts`
-- Updated documentation in `README.md`
-- Files modified: src/example.ts, tests/example.test.ts, README.md
+- Moved tasks/ directory from archive/build-2026-01-30/tasks/ to archive/build-2026-01/tasks/
+- All 6 phase output files preserved: architecture.md, edge-case-analysis.md, interview-notes.md, prd-before-edge-cases.md, prd.md, story-quality-report.md
+- Verified total size matches expected ~136KB
+- Files removed from incorrect archive location
 
 ### Learnings for Future Iterations
 
-**Pattern: Example Pattern**
-- This codebase uses TypeScript with strict type checking enabled
-- All new features should include corresponding unit tests
-- Documentation should be updated alongside code changes
-
-**Testing Strategy**
-- Tests are located in `tests/` directory
-- Run tests with `npm test`
-- Aim for >80% code coverage on new features
-
-**Dependencies**
-- TypeScript: Used for type safety and better developer experience
-- Jest: Testing framework for unit and integration tests
-- ESLint: Code quality and style enforcement
+**Pattern: Archive Directory Consolidation**
+- When archiving completed project artifacts, use consistent naming convention: archive/build-YYYY-MM-DD/
+- This project uses archive/build-2026-01/ for all 2026 January build artifacts
+- The tasks/ directory contains phase outputs from the 6-phase workflow (discovery, PRD, architecture, edge cases, validation, build)
+- Total phase outputs typically ~136KB for a complete project cycle
 
 **Gotchas**
-- Remember to run `npm run typecheck` before committing
-- Type definitions may need to be added for external libraries
-- Tests must pass before marking stories complete
-
----
-
-**DELETE THIS EXAMPLE ENTRY ABOVE** when you start your first real iteration.
-
-Use `./lib/learning.sh capture` to help format new entries, or manually add them following the format shown above.
-
-Keep this file focused on genuinely reusable knowledge. Avoid story-specific implementation details that won't help future iterations.
+- Previous iteration archived to archive/build-2026-01-30/ instead of archive/build-2026-01/
+- The correct pattern is to use the month (build-2026-01) not a specific date for consolidation
+- Always verify archive location matches the project's chosen convention before moving files
