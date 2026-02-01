@@ -841,7 +841,9 @@ EOF
         is_quality_check_failure=false
 
         # Check if completion signal was found
+        completion_signaled=false
         if grep -q "<promise>COMPLETE</promise>" "$output_file"; then
+            completion_signaled=true
             # Verify completion by independently checking prd.json
             if verify_all_stories_complete; then
                 # Verification passed - all stories are actually complete
@@ -851,11 +853,11 @@ EOF
             else
                 # Verification failed - Claude signaled completion but stories remain
                 incomplete_count=$(jq '[.userStories[] | select(.passes == false)] | length' "$PRD_FILE")
-                rm "$output_file"
                 echo ""
                 log_warning "⚠ Claude signaled completion, but $incomplete_count stories remain incomplete"
                 log_warning "Continuing with next story..."
                 echo ""
+                # Don't delete output_file yet - still needed for quality check analysis below
                 # Don't exit - continue the loop to work on remaining stories
             fi
         fi
