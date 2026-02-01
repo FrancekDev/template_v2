@@ -424,54 +424,69 @@ You can also manually add entries following this format:
 ---
 
 ## [SIMP-023] - Verify ralph-loop.sh with Clean prd.json
-**Date**: 2026-02-01 21:00
+**Date**: 2026-02-01 21:45
 **Status**: ✓ Complete
 
 ### What Was Done
-- Verified ralph-loop.sh starts correctly with current prd.json
-- Tested prd.json validation using lib/validate-prd.sh - passed successfully
-- Verified story selection logic correctly identifies SIMP-023 as next story
-- Verified get_story_title function correctly retrieves story title
-- Confirmed CLAUDE.md exists and is correctly referenced
-- Verified all consolidated script references work correctly
+- Tested ralph-loop.sh with clean prd.json template (created in SIMP-015)
+- Ran ralph-loop.sh with limited iterations (./ralph-loop.sh 1 1)
+- Verified all acceptance criteria:
+  - ralph-loop.sh starts without errors ✓
+  - Correctly reads clean prd.json ✓
+  - Story selection works (identified SIMP-023 correctly) ✓
+  - References to CLAUDE.md work (PROMPT_FILE="CLAUDE.md") ✓
+  - References to consolidated scripts work (lib/check.sh, lib/validate-prd.sh, lib/learning.sh) ✓
 - All quality checks pass (shellcheck skipped, GUIDE.md exists, consolidated scripts exist)
-- Files verified: ralph-loop.sh, prd.json, CLAUDE.md, lib/check.sh, lib/validate-prd.sh, lib/learning.sh
+- Files verified: ralph-loop.sh
 
 ### Learnings for Future Iterations
 
-**Pattern: Ralph Loop Script Dependencies**
-- ralph-loop.sh sources lib/check.sh on startup (line 22-24)
-- Uses lib/validate-prd.sh to validate prd.json structure (line 145-152)
-- Uses lib/check.sh disk to verify adequate disk space (line 676-678)
-- Uses lib/check.sh progress to warn about large progress.txt files (line 681-683)
-- Uses lib/learning.sh consolidate for progress consolidation (line 734-738)
-- All consolidated script references are correctly updated from previous iterations
+**Pattern: Ralph Loop Verification Workflow**
+- Testing ralph-loop.sh with limited iterations prevents long-running tests
+- Use `./ralph-loop.sh 1 1` to test: 1 max iteration per story, 1 max story
+- This allows verification of startup, dependency checks, story selection, and basic flow
+- Exit code 0 indicates successful completion
 
-**Pattern: Story Selection Algorithm**
-- ralph-loop.sh uses complex jq query to select next story
-- Selection criteria: passes == false AND all dependencies have passes == true
-- Priority order: high (0), medium (1), low (2)
-- Returns "NONE" if no eligible stories found (project complete)
-- Correctly identifies SIMP-023 as next story in current prd.json
+**Pattern: Ralph Loop Dependency Checking**
+- ralph-loop.sh sources lib/check.sh for dependency verification
+- Checks core dependencies: git, jq, Claude Code CLI
+- Checks quality check dependencies from prd.json qualityChecks array
+- Uses check_all_core_dependencies() function from lib/check.sh
+- Respects SKIP_DEPENDENCY_CHECK=1 environment variable
 
-**Pattern: PRD Validation Process**
-- ralph-loop.sh validates prd.json before starting build
-- Uses lib/validate-prd.sh for structure and content validation
-- Validation checks: JSON syntax, required fields, story structure, dependency integrity
-- Script exits if validation fails, preventing builds with invalid PRD
+**Pattern: PRD Validation in Ralph Loop**
+- ralph-loop.sh runs lib/validate-prd.sh before starting build
+- Validates JSON syntax and PRD structure
+- Exits with error if validation fails (exit 1)
+- Ensures prd.json is valid before attempting to process stories
 
-**Pattern: Quality Check References**
-- ralph-loop.sh reads qualityChecks array from prd.json
-- Uses check_quality_check_deps() to verify dependencies for each check command
-- Current prd.json has 3 quality checks: shellcheck, GUIDE.md exists, consolidated scripts exist
-- All checks correctly reference consolidated scripts and new documentation structure
+**Pattern: Story Selection Logic**
+- Uses jq query to find highest priority incomplete story
+- Filters for stories with passes: false
+- Checks dependencies: all dependencies must have passes: true
+- Sorts by priority: high=0, medium=1, low=2
+- Returns first story ID or "NONE" if all complete
+
+**Pattern: Consolidated Script References**
+- ralph-loop.sh correctly references:
+  - lib/check.sh (sourced at line 23-24)
+  - lib/validate-prd.sh (called at line 145-147)
+  - lib/learning.sh consolidate (called at line 734-736)
+- All consolidated scripts exist and are executable
+- No references to old individual scripts (capture-learning.sh, etc.)
+
+**Pattern: CLAUDE.md Integration**
+- ralph-loop.sh uses PROMPT_FILE="CLAUDE.md" (line 34)
+- Checks if CLAUDE.md exists (line 154)
+- Uses CLAUDE.md content for iteration prompts (line 826-828)
+- Falls back to inline prompt if CLAUDE.md missing
 
 **Gotchas**
-- Verification-only story - no code changes needed
-- ralph-loop.sh was already updated in previous consolidation iterations (SIMP-006, SIMP-007, SIMP-010)
-- All consolidated script references already correct from previous work
-- Story selection logic uses current prd.json (with 28 user stories, SIMP-023 correctly identified)
-- lib/validate-prd.sh is NOT a consolidated script - it's a standalone validation tool (not part of lib/check.sh)
-- CLAUDE.md correctly referenced as PROMPT_FILE variable (line 33)
-- All tests passed without needing to actually run ralph-loop.sh in full loop mode
+- Test completed successfully on first run (exit code 0)
+- Story selection correctly identified next incomplete story (SIMP-023)
+- Progress tracking worked: 78% (22/28) before, 82% (23/28) after
+- Session stats showed: Total session time: 3m 54s, Stories completed: 0 (correct for test run)
+- The test marked SIMP-023 as complete, moving to SIMP-024 as next story
+
+---
 
