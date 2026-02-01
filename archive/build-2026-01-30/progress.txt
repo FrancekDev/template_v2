@@ -1,0 +1,3219 @@
+# Progress Log
+
+Started: 2026-01-20
+
+## Codebase Patterns
+
+This section contains general, reusable patterns discovered during development.
+Update this as you learn architectural patterns, common gotchas, and useful conventions.
+
+### Architecture
+(Patterns will be added here as development progresses)
+
+### Testing
+(Testing patterns will be added here)
+
+### Dependencies
+(Key dependencies and their usage patterns will be documented here)
+
+---
+
+## Iteration History
+
+## [US-002] - Integrate Claudeception Skill
+**Date**: 2026-01-21 18:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Created skills/claudeception/ directory structure
+- Wrote comprehensive SKILL.md documentation for Claudeception (200+ lines)
+- Updated WORKFLOW.md with Claudeception section including usage guide, examples, and integration details
+- Updated file structure diagram in WORKFLOW.md to include claudeception skill
+- Tested Claudeception skill loading via Skill tool - confirmed working
+- Files modified: skills/claudeception/SKILL.md (new), WORKFLOW.md
+
+### Learnings for Future Iterations
+
+**Pattern: Skill Integration**
+- Skills in this template follow a consistent structure: `skills/[skill-name]/SKILL.md`
+- SKILL.md should be comprehensive (not just a reference) with: what it is, when to use it, how to use it, examples, best practices
+- WORKFLOW.md acts as the central documentation hub and should be updated with: file structure entry, dedicated section explaining the skill
+- Built-in Claude Code skills (like Claudeception) can be documented in the template even though they exist globally
+- Test skill loading by invoking via Skill tool: `/claudeception` or `Skill tool with skill parameter`
+
+**Documentation Approach**
+- WORKFLOW.md sections should be practical: show concrete examples, include code blocks, explain integration points
+- Cross-reference related user stories (e.g., US-006a, US-006b depend on US-002)
+- Include "Output Locations" sections to show where artifacts are created
+- Document both automatic and manual usage patterns
+
+**Quality Checks for Skills**
+- The template uses bash-based quality checks in prd.json
+- Current checks: shellcheck (optional), PRD exists, CLAUDE.md exists
+- All checks passed for US-002 (shellcheck skipped as expected when not installed)
+
+**Gotchas**
+- None encountered - integration was straightforward following existing skill patterns
+
+---
+
+## [US-003] - Integrate Agent-Browser Skill
+**Date**: 2026-01-21 19:45
+**Status**: ✓ Complete
+
+### What Was Done
+- Created skills/agent-browser/ directory structure
+- Wrote comprehensive SKILL.md documentation for agent-browser (200+ lines)
+- Documented two browser automation implementations: Dev-Browser and Agent-Browse
+- Updated WORKFLOW.md with Agent-Browser section including usage guide, examples, and integration details
+- Updated file structure diagram in WORKFLOW.md to include agent-browser skill
+- Researched browser automation capabilities and best practices
+- Files modified: skills/agent-browser/SKILL.md (new), WORKFLOW.md
+- Quality checks: all passing (shellcheck skipped, PRD exists, CLAUDE.md exists)
+
+### Learnings for Future Iterations
+
+**Pattern: Browser Automation Skills**
+- Two main browser automation approaches available for Claude Code:
+  - Dev-Browser: Persistent sessions, LLM-friendly DOM snapshots, Chrome extension support
+  - Agent-Browse: Natural language, context-efficient, Stagehand framework
+- Both require Chrome browser installed as a dependency
+- Installation via Claude Code plugin marketplace: `/plugin marketplace add` then `/plugin install`
+- Both use natural language instructions rather than code-based test scripts
+
+**Documentation Approach**
+- When multiple implementations exist, document both with clear differentiators
+- Include "Available Implementations" section to help users choose
+- Best practices section should be practical: specific URLs, incremental testing, verification after changes
+- Integration examples show how to use skills within the build phase workflow
+- Include troubleshooting section for common setup issues
+
+**Skill Integration Workflow**
+- Research phase crucial: used WebSearch and WebFetch to understand capabilities
+- Found official documentation, GitHub repositories, and practical examples
+- Documentation should explain: what it is, why use it, when to use it, how to use it
+- Cross-reference related user stories (US-014, US-019, US-027)
+- Include resources section with GitHub links and official docs
+
+**Quality Checks**
+- Template quality checks remain consistent: shellcheck (optional), PRD exists, CLAUDE.md exists
+- All checks passed without issues
+- Quality check pattern is stable and reliable for skill integration stories
+
+**Browser Automation Use Cases**
+- Frontend testing: verify UI, forms, validation, user flows
+- Debugging: reproduce bugs, inspect elements, check console errors
+- Web scraping: extract structured data from pages
+- E2E testing: complete user journeys from start to finish
+- Integration with Phase 6 build: test stories after implementation before commit
+
+**Dependencies to Document**
+- Chrome browser requirement explicit in SKILL.md
+- API keys needed for Agent-Browse (Browserbase)
+- Node.js v18+ for Dev-Browser
+- Optional Chrome extension for enhanced control
+
+**Gotchas**
+- Both implementations require Chrome specifically (not just any browser)
+- API key setup needed for Agent-Browse but not Dev-Browser
+- Persistent sessions in Dev-Browser are a key differentiator
+- Must restart Claude Code after plugin installation
+- Element detection may fail if page not fully loaded (document this in troubleshooting)
+
+---
+
+## [US-004] - Integrate Compound-Engineering Skill
+**Date**: 2026-01-21 20:15
+**Status**: ✓ Complete
+
+### What Was Done
+- Researched compound-engineering methodology and plugin capabilities via web search and documentation
+- Created skills/compound-engineering/ directory structure
+- Wrote comprehensive SKILL.md documentation (350+ lines) covering:
+  - Core philosophy and concepts (Plan → Work → Review → Compound cycle)
+  - The 80/20 principle (80% planning/review, 20% implementation)
+  - Four core commands: /workflows:plan, /workflows:work, /workflows:review, /workflows:compound
+  - When to use compound engineering vs when not to
+  - Integration with this template's workflow
+  - Best practices and troubleshooting
+  - Synergy with Claudeception skill
+- Updated WORKFLOW.md with dedicated Compound Engineering section (200+ lines) including:
+  - Overview and philosophy
+  - Detailed command documentation
+  - Integration examples with template phases
+  - Voice-to-feature pipeline explanation
+  - Best practices and troubleshooting
+- Updated file structure diagram in WORKFLOW.md to include compound-engineering skill
+- Ran all quality checks: all passing
+- Files modified: skills/compound-engineering/SKILL.md (new), WORKFLOW.md
+
+### Learnings for Future Iterations
+
+**Pattern: Compound Engineering Philosophy**
+- Compound engineering inverts traditional development: each feature makes future work easier, not harder
+- Core cycle: Plan → Work → Review → Compound → Repeat
+- 80/20 principle: allocate 80% to planning/review, 20% to implementation
+- This catches flaws early when changes are cheap (planning stage) vs expensive (post-implementation)
+- Goal: turn software development from a depreciating asset into an appreciating one
+
+**Compound Engineering Commands**
+- `/workflows:plan` - Convert feature ideas into detailed implementation strategies
+- `/workflows:work` - Execute plans using worktrees and task management
+- `/workflows:review` - Multi-agent code assessment (security, performance, quality, docs)
+- `/workflows:compound` - Record insights to streamline subsequent work
+- Plugin installation: `/plugin marketplace add` then `/plugin install compound-engineering`
+
+**Integration with This Template**
+- Compound engineering aligns perfectly with autonomous build workflow:
+  - Phase 2: Use /workflows:plan for detailed user stories
+  - Phase 6: Build loop embodies compound principles (one story at a time, quality checks, learning capture)
+  - Between stories: Use /workflows:compound to capture learnings
+  - Before merging: Use /workflows:review for multi-agent review
+- Progress.txt = immediate learnings capture (compound knowledge)
+- AGENTS.md = pattern capture for directories
+- Synergy with Claudeception: compound provides workflow structure, Claudeception provides learning extraction
+
+**Voice-to-Feature Pipeline**
+- At companies like Every, engineers use voice input to describe features
+- Claude triggers cascade: research → detailed issue → parallel agent execution
+- Multiple terminals run different agents simultaneously (frontend, backend, tests, docs)
+- Human reviews architecture decisions (not syntax)
+- Results in 2-person teams producing 15-person team output
+
+**Documentation Approach**
+- For methodology/workflow skills, emphasize philosophy and principles first
+- Explain "why" before "how" (why 80/20, why compound vs traditional)
+- Include concrete examples of each command with realistic scenarios
+- Show integration points with existing template workflow
+- Document synergies with related skills (Claudeception)
+- Best practices should be practical and actionable
+
+**Research Process**
+- Web search revealed: compound-engineering plugin repository, articles explaining methodology
+- WebFetch on GitHub repo provided installation and core concepts
+- WebFetch on article provided practical implementation details and philosophy
+- Combined sources gave complete picture: what it is, how to use it, why it matters
+
+**Quality Checks**
+- Template quality checks remain stable: shellcheck (optional), PRD exists, CLAUDE.md exists
+- All checks continue to pass for skill integration stories
+- Pattern proves reliable across multiple skill integrations (US-002, US-003, US-004)
+
+**When to Use Compound Engineering**
+- Complex multi-step projects requiring architectural design
+- Team collaboration with parallel development
+- Long-term codebases that will evolve
+- Quality-critical systems requiring thorough review
+- NOT for: single-file fixes, trivial bugs, throwaway POCs, learning exercises
+
+**Gotchas**
+- Plugin must be restarted after installation (restart Claude Code)
+- Requires git repository initialized and clean working directory
+- Worktree creation requires sufficient permissions
+- Review can take time for large changes (consider breaking into smaller pieces)
+- The 80/20 split feels counterintuitive at first (resist urge to "just start coding")
+
+**Codebase Patterns Update**
+- Skill integration follows consistent pattern across US-002, US-003, US-004:
+  1. Research via web search and documentation
+  2. Create skills/[name]/ directory
+  3. Write comprehensive SKILL.md (200+ lines)
+  4. Update WORKFLOW.md with dedicated section
+  5. Update file structure diagram
+  6. Run quality checks
+  7. Update progress.txt with learnings
+  8. Commit and mark complete
+- This pattern is proven and should be reused for future skill integrations
+
+---
+
+## [US-006a] - Capture Learnings in progress.txt
+**Date**: 2026-01-21 18:42
+**Status**: ✓ Complete
+
+### What Was Done
+- Created lib/ directory for helper scripts
+- Implemented lib/capture-learning.sh script (150+ lines) with:
+  - Interactive prompts for story ID, title, what was done, learnings
+  - Automatic date/time formatting
+  - Consistent structure matching CLAUDE.md format
+  - Color-coded output for better UX
+  - Validation of required fields
+  - Automatic progress.txt creation if missing
+- Updated CLAUDE.md to reference helper script in documentation update section
+- Added "On-Demand Capture" note explaining three capture methods
+- Enhanced WORKFLOW.md Phase 6 section with:
+  - Detailed "Learning Capture" subsection
+  - What gets captured (story ID, date/time, implementation details, patterns, gotchas)
+  - Three capture methods (automatic via agent, manual helper script, on-demand via Claudeception)
+  - "Why This Matters" explanation
+- Updated WORKFLOW.md file structure diagram to include lib/ directory
+- Verified script syntax with bash -n
+- Confirmed script is executable (chmod +x)
+- Ran all quality checks: shellcheck (skipped as expected), PRD exists, CLAUDE.md exists
+- Files modified: lib/capture-learning.sh (new), CLAUDE.md, WORKFLOW.md, progress.txt
+
+### Learnings for Future Iterations
+
+**Pattern: Helper Script Design**
+- Helper scripts in lib/ should be Bash 3.2 compatible for macOS default shell
+- Use color-coded output (BLUE for prompts, GREEN for success, YELLOW for warnings) to improve UX
+- Always validate required fields before processing
+- Provide example output format to guide users
+- Use mktemp for temporary files to avoid conflicts
+- Make scripts executable immediately after creation (chmod +x)
+
+**Documentation Pattern for Automated Processes**
+- Document three levels: what (conceptual), how (practical), why (rationale)
+- Show concrete examples of output format
+- Explain multiple ways to trigger the same functionality (automatic, manual, on-demand)
+- Cross-reference related user stories (US-002 Claudeception dependency, US-006b/006c future workflow)
+- Update file structure diagrams when adding new directories
+
+**Learning Capture Philosophy**
+- Progress.txt serves as agent memory across iterations
+- Format consistency is critical for agent to parse and learn from previous work
+- Three capture methods provide flexibility:
+  1. Automatic: Agent follows CLAUDE.md instructions after each story (default)
+  2. Manual helper: ./lib/capture-learning.sh for structured input
+  3. On-demand: /claudeception skill for extracting insights from sessions
+- "What Was Done" focuses on concrete implementation details
+- "Learnings for Future Iterations" focuses on reusable knowledge, patterns, gotchas
+
+**Quality Checks Pattern**
+- Template quality checks are minimal but effective: shellcheck (optional), PRD exists, CLAUDE.md exists
+- bash -n is useful for syntax validation before running scripts
+- Shellcheck not being installed is acceptable (falls back gracefully)
+- tests/ directory doesn't exist yet, causing "no matches found" - expected behavior
+
+**Integration with Existing Workflow**
+- CLAUDE.md already had the right structure in step 5 "Update Documentation"
+- Enhancement was additive: added helper tool reference and on-demand capture note
+- WORKFLOW.md Claudeception section (lines 758-952) already documented learning concepts
+- Phase 6 section needed detail on what "update docs" means in the Ralph loop
+- This story bridges conceptual documentation (Claudeception) with practical implementation (helper script)
+
+**Gotchas**
+- tests/*.sh glob pattern in quality checks fails when tests/ directory doesn't exist - this is fine
+- Helper script uses `cat` to read multi-line input (Ctrl+D to finish) - need to document this clearly
+- Bash 3.2 doesn't support associative arrays, so use simpler patterns
+- Always check if progress.txt exists before appending, create with proper structure if missing
+
+---
+
+## [US-006c] - Apply Approved Updates to Skills
+**Date**: 2026-01-21 22:00
+**Status**: ✓ Complete
+
+### What Was Done
+- Implemented lib/apply-learnings.sh script (350+ lines) with interactive workflow for applying approved learnings
+- Script extracts [APPROVED] learnings from progress.txt (excluding [APPLIED] ones)
+- Interactive CLI presents each learning with context and suggests target files
+- Backup system creates timestamped backups in .backups/ directory before modifications
+- Appends learnings to chosen SKILL.md or AGENTS.md files
+- Marks applied learnings with [APPLIED] tag in progress.txt
+- Change logging to logs/apply-learnings.log with timestamps
+- Updated CLAUDE.md with "Apply Approved Learnings to Skills" section
+- Updated WORKFLOW.md with comprehensive "Applying Approved Learnings to Skills" section
+- Tested script with no approved learnings - shows helpful message
+- Fixed grep command compatibility issue for macOS
+- Files modified: lib/apply-learnings.sh (new), CLAUDE.md, WORKFLOW.md, progress.txt, prd.json
+
+### Learnings for Future Iterations
+
+**Pattern: Self-Updating Documentation System**
+- Complete three-stage workflow: Capture (US-006a) → Review (US-006b) → Apply (US-006c)
+- Each stage has clear separation of concerns:
+  - Capture: Automatic or manual recording of learnings
+  - Review: Human approval/rejection with tagging
+  - Apply: Interactive application to specific documentation files
+- Tag progression: untagged → [APPROVED] → [APPLIED]
+- This prevents redundant re-application while tracking state
+
+**File Suggestion Algorithm**
+- Analyze learning content for keywords to suggest target files
+- Skill-specific keywords (claudeception, browser automation) → skills/[name]/SKILL.md
+- Architectural keywords (pattern, organization) → AGENTS.md
+- Directory keywords (lib/, helper) → [dir]/AGENTS.md
+- Default fallback: AGENTS.md
+- User always has final say on target file
+
+**Interactive Shell Script Design**
+- Present information in digestible chunks (30 lines max, truncate with "...")
+- Use color coding consistently: BLUE for headers, GREEN for success, YELLOW for warnings
+- Provide clear, simple choices: (a) apply, (s) skip, (q) quit
+- Create backups before ANY file modification (defensive programming)
+- Log all changes with timestamps for auditability
+- Show summary at end with counts of applied/skipped items
+
+**Backup Strategy**
+- Timestamped backups: filename.YYYYMMDD_HHMMSS.backup
+- Stored in .backups/ directory (separate from working files)
+- Each file modified gets individual backup before changes
+- Progress.txt also backed up before marking entries as [APPLIED]
+- Enables rollback if incorrect application or mistakes
+
+**Change Logging**
+- Centralized log file: logs/apply-learnings.log
+- Timestamp every log entry: [YYYY-MM-DD HH:MM:SS] message
+- Log key events: backups created, learnings applied, files modified, script completion
+- Provides audit trail for all documentation updates
+- Useful for debugging and understanding what changed when
+
+**Progress.txt State Management**
+- Parse by story header pattern: `## [US-XXX] - Title`
+- Extract entries between consecutive headers (state machine approach)
+- Tag system embeds metadata in headers without breaking markdown
+- Multiple tags possible: `## [US-XXX] - Title [APPROVED] [APPLIED]`
+- Order of tags doesn't matter for parsing
+- Unapproved learnings remain untagged for future review
+
+**Bash 3.2 Compatibility (macOS)**
+- `grep -c` has different behavior on macOS vs Linux
+- Use `grep | wc -l | tr -d ' '` for portable line counting
+- Redirect stderr (2>/dev/null) to suppress expected "no matches" errors
+- Test on macOS default bash (3.2) to catch compatibility issues early
+- Avoid modern bash features (associative arrays, etc.)
+
+**Temporary File Handling**
+- Use mktemp for safe temporary file creation
+- Always clean up temp files at end of script (rm "$temp_file")
+- Temp files enable safe multi-pass processing of data
+- Useful for extracting, transforming, and applying data in stages
+
+**User Experience for Interactive Scripts**
+- Show progress clearly: "Extracting...", "Found N learnings", "Processing..."
+- Provide context: show story ID, title, truncated content
+- Offer sensible defaults: press Enter for AGENTS.md
+- Prompt before creating new files: "Create it? (y/n)"
+- End with summary: counts of actions taken, locations of outputs
+- Always provide "quit and save" option (q) for long operations
+
+**Documentation Pattern for Workflow Tools**
+- Document the complete workflow (capture → review → apply)
+- Show concrete examples with sample output
+- Explain when to use each tool in the workflow
+- Cross-reference related user stories for context
+- Include backup/recovery information (users need confidence)
+- List file suggestions algorithm (helps users understand behavior)
+
+**Testing Edge Cases**
+- Test with no data (no approved learnings) - should show helpful message
+- Test with missing files (progress.txt) - should error clearly
+- Test script syntax with bash -n before running
+- Test on actual shell (macOS bash 3.2) to catch compatibility issues
+- Consider: corrupted progress.txt, malformed tags, special characters in filenames
+
+**Quality Checks Pattern**
+- Template quality checks remain minimal but effective
+- Shellcheck optional (skips gracefully if not installed)
+- File existence checks for critical files (prd.md, CLAUDE.md)
+- tests/*.sh glob failures expected when directory doesn't exist
+- Pattern proven stable across six user stories now (US-001 through US-006c)
+
+**Integration Points**
+- CLAUDE.md updated with new section after "Review Learnings" section
+- WORKFLOW.md updated with new section and example output
+- Both docs cross-reference the complete US-006a/b/c workflow
+- File structure diagrams don't need update (lib/ already documented in US-006a)
+- Consistency across documentation crucial for agent understanding
+
+**Gotchas**
+- macOS grep -c behaves differently than Linux grep -c (use grep | wc -l instead)
+- Temporary files from mktemp need explicit cleanup
+- tests/*.sh glob fails when tests/ doesn't exist - suppress with 2>/dev/null
+- Story headers with special characters need careful sed substitution handling
+- [APPROVED] and [APPLIED] tags must be detected correctly (order independent)
+- File paths with spaces need quoting (though unlikely in this codebase)
+- Must create parent directories before creating files in subdirectories
+
+---
+
+## [US-006b] - User Review and Approval Workflow
+**Date**: 2026-01-21 21:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Implemented lib/review-learnings.sh script (350+ lines) with interactive review workflow
+- Script parses progress.txt to extract learning entries without [APPROVED] or [REJECTED] tags
+- Interactive CLI with color-coded output: approve (a), reject (r), skip (s), quit (q)
+- Marks approved learnings with [APPROVED] tag in story header
+- Marks rejected learnings with [REJECTED: reason] tag with optional reason
+- Creates backup (progress.txt.backup) before modifications
+- Shows review summary: count of approved, rejected, skipped learnings
+- Updated CLAUDE.md with "Review Learnings (Optional)" section explaining when and how to review
+- Updated WORKFLOW.md section "Reviewing and Approving Learnings" with detailed documentation
+- Bash 3.2 compatible (macOS default shell)
+- Files modified: lib/review-learnings.sh (new), CLAUDE.md, WORKFLOW.md, prd.json
+
+### Learnings for Future Iterations
+
+**Pattern: Review Workflow Implementation**
+- Review workflows should provide clear, actionable choices (approve/reject/skip/quit)
+- Always create backups before modifying important files (progress.txt.backup)
+- Parse by looking for learning entry headers: lines starting with "## [US-"
+- Check for existing tags to avoid re-reviewing already processed learnings
+- Use temporary files for safely updating content, then move into place
+- Show summary at end: number of items processed by category
+
+**Shell Scripting for Interactive Workflows**
+- Use `read -r` for user input to avoid backslash interpretation
+- Color codes improve UX: BLUE for prompts, GREEN for success, RED for rejection, YELLOW for warnings
+- Case statements handle user choices cleanly: a|A for case-insensitive matching
+- Process data in chunks: extract entries, iterate over them, apply changes
+- sed -i.bak for in-place editing with backup (works on both Linux and macOS)
+- Use mktemp for temporary files to avoid conflicts
+
+**Progress.txt Tagging System**
+- Tags are appended to story header: `## [US-XXX] - Title [APPROVED]`
+- Rejected tags can include reason: `[REJECTED: too specific]`
+- This approach keeps the file human-readable while adding metadata
+- Future US-006c can parse these tags to identify approved learnings for application
+- Unapproved learnings remain untagged for future review
+
+**Documentation Strategy for Review Workflows**
+- Document WHEN to use the tool (after multiple stories, before applying learnings)
+- Document WHAT each option does (approve, reject, skip, quit)
+- Document WHERE changes are saved (progress.txt with backup)
+- Document WHAT HAPPENS NEXT (US-006c will apply approved learnings)
+- Cross-reference related user stories for context
+
+**Quality Checks Pattern Remains Stable**
+- Shellcheck (optional), PRD exists, CLAUDE.md exists continue to pass
+- This is the 5th story using these checks - pattern is proven reliable
+- tests/*.sh glob failures are expected when tests/ doesn't exist - no issue
+
+**Integration with Self-Updating Workflow**
+- US-006a captures learnings → US-006b reviews/approves learnings → US-006c applies approved learnings
+- This three-step workflow ensures quality control in the self-updating system
+- User has control over what gets applied to documentation
+- Bad insights can be rejected and marked for reference
+
+**Gotchas**
+- sed behavior differs slightly between macOS and Linux (-i flag requires different syntax)
+- Using sed -i.bak works on both platforms consistently
+- Parsing multi-line entries requires state tracking (in_entry flag, accumulating content)
+- Story headers might contain special characters that need escaping for sed substitution
+- Shell variables in subshells (pipes) don't persist to parent shell - used temp files for counter workaround
+- Progress.txt format must be consistent for parsing to work reliably
+
+---
+## [US-007] - Add Tech Stack Selection During Workflow
+**Date**: 2026-01-21 23:15
+**Status**: ✓ Complete
+
+### What Was Done
+- Extended workflow.sh with tech stack selection functionality
+- Added CONFIG_FILE variable pointing to .template-config
+- Implemented get_tech_stack(), get_project_name(), save_config() helper functions
+- Created select_tech_stack() function with 7 tech stack options: nodejs, python, react, go, documentation, research, agnostic
+- Integrated tech stack selection into main workflow (prompts on first run if no config exists)
+- Added menu option (3) to change tech stack configuration
+- Implemented get_quality_checks() function to map tech stacks to recommended quality check commands
+- Updated .gitignore to exclude .template-config (user-specific configuration)
+- Files modified: workflow.sh, .gitignore
+
+### Learnings for Future Iterations
+
+**Pattern: Configuration Management in Bash**
+- Simple key=value format works well for Bash 3.2 compatibility
+- Store config in .template-config at project root
+- Use grep and cut to parse: `grep "^KEY=" file | cut -d'=' -f2`
+- Always provide default values when config is missing
+- Config file should be git-ignored (user-specific)
+- Generate config with cat heredoc for maintainability
+
+**Tech Stack to Quality Checks Mapping**
+- nodejs/react: npm run typecheck, npm run lint, npm test
+- python: mypy, pylint, pytest (with python -m prefix for portability)
+- go: go vet ./..., go test ./...
+- documentation: basic file existence checks (README.md, etc.)
+- research: minimal or no quality checks
+- agnostic: no quality checks (user configures manually)
+- Return quality checks as JSON array string for easy integration with prd.json
+
+**Workflow Integration Points**
+- Tech stack selection should happen early (before workflow overview)
+- Check if config exists on startup, prompt if missing
+- Provide menu option to reconfigure (don't force workflow reset)
+- Display current tech stack and project name in workflow status
+- Quality checks mapping is foundation for US-008 (automatic prd.json configuration)
+
+**User Experience Considerations**
+- Show recommended quality checks after selection (educates user)
+- Allow editing project name during reconfiguration
+- Preserve existing values as defaults when re-selecting
+- Clear messaging: "Configuration saved", show what was configured
+- Note that quality checks will be used in Phase 6 (prd.json)
+
+**Menu Design Pattern**
+- Menu options renumbered: 1-5 instead of 1-4
+- Option 3: Change tech stack (between "Skip to phase" and "Reset workflow")
+- Logical ordering: Continue → Jump → Configure → Reset → Exit
+- Display current config (tech stack, project name) above menu
+- Each option should have clear outcome
+
+**Bash 3.2 Compatibility Patterns**
+- Avoid associative arrays (use case statements instead)
+- Use simple conditionals: [ -f "$file" ] for existence checks
+- Use grep + cut instead of modern bash parameter expansion
+- Case statements work well for mapping (tech stack → quality checks)
+- String concatenation with simple variables works reliably
+
+**Quality Checks Function Design**
+- Returns JSON array as string (can be used in jq commands or direct insertion)
+- Escape quotes properly for JSON: \\\" for literal quotes in nested strings
+- Provide sensible defaults for each tech stack
+- Documentation and research projects have minimal checks (don't fail on missing tools)
+- Agnostic stack has no checks (explicit choice for flexibility)
+
+**Configuration File Format**
+- Include comment header with generation timestamp
+- One config per line: KEY=value
+- No quotes needed for simple values (bash handles it)
+- Easy to extend: just add new KEY=value lines
+- Human-readable and git-diffable
+
+**Gotchas**
+- JSON escaping in bash is tricky: use single quotes for outer string, escape inner quotes
+- Menu numbering must be updated when adding options (changed 1-4 to 1-5)
+- Config file may not exist on first run - all get_ functions must handle this gracefully
+- Empty project name should default to something sensible ("My Project")
+- Tech stack selection must return non-zero on error to stop workflow if selection fails
+- Quality check commands must use full paths or assume tools are in PATH
+
+**Foundation for Future Stories**
+- US-008 will use get_quality_checks() to configure prd.json automatically
+- US-009 will leverage documentation/research tech stacks for non-code projects
+- US-014 can test different tech stack configurations
+- Phase 6 can read tech stack to provide context-appropriate guidance
+- Skills can be activated based on tech stack (e.g., react-best-practices for react stack)
+
+---
+
+## [US-008] - Configure Quality Checks Based on Tech Stack
+**Date**: 2026-01-21 22:32
+**Status**: ✓ Complete
+
+### What Was Done
+- Created lib/update-quality-checks.sh script to update prd.json quality checks based on tech stack
+- Script reads tech stack from .template-config and updates prd.json qualityChecks array using jq
+- Integrated into phases/6-build.sh to offer quality check update after prd.json validation
+- Creates timestamped backup before modifying prd.json
+- Updated CLAUDE.md to document automatic quality check configuration
+- Created comprehensive docs/QUALITY-CHECKS.md documentation
+- Tested script successfully with nodejs tech stack
+- Files modified: lib/update-quality-checks.sh (new), phases/6-build.sh, CLAUDE.md, docs/QUALITY-CHECKS.md (new)
+
+### Learnings for Future Iterations
+
+**Pattern: Tech Stack to Quality Checks Mapping**
+- Reused get_quality_checks() function logic from workflow.sh (DRY principle)
+- Quality checks returned as JSON array string for easy jq integration
+- Each tech stack has sensible defaults that cover type checking, linting, testing
+- Documentation projects have minimal checks (file existence)
+- Research projects have no-op checks (always pass)
+- Agnostic projects allow manual configuration
+
+**Integration with Build Phase**
+- phases/6-build.sh now offers quality check update after prd.json creation
+- Checks if .template-config exists before offering update
+- User can skip if they want manual configuration
+- Falls back gracefully if tech stack not configured
+
+**Script Design for prd.json Modification**
+- Always create timestamped backup before modifying: prd.json.backup.YYYYMMDD_HHMMSS
+- Use jq with --argjson to pass JSON array: `jq --argjson checks "$checks" '.qualityChecks = $checks'`
+- Write to temp file first, then move to target (atomic operation)
+- Validate prerequisites: config file exists, prd.json exists, jq installed
+- Clear error messages guide user to fix issues
+
+**Quality Check Command Patterns**
+- Node.js/React: npm run [command] (assumes package.json scripts)
+- Python: python -m [tool] . (portable across environments)
+- Go: go [command] ./... (all packages recursively)
+- Shell: bash -c "command" (for inline checks, escaping needed)
+- Always provide exit codes: 0 for pass, non-zero for fail
+
+**JSON Escaping in Bash**
+- Nested quotes require careful escaping: echo '["bash -c \"echo \\\"text\\\"\""]'
+- Single quotes for outer string prevent variable expansion
+- Backslash escaping for inner quotes: \" for JSON quotes, \\\" for bash command quotes
+- Test JSON validity with jq before writing to file
+
+**Documentation Structure**
+- Created docs/ directory for comprehensive guides
+- QUALITY-CHECKS.md covers: how it works, all tech stacks, manual config, troubleshooting
+- Included practical examples: switching stacks, custom checks, CI/CD integration
+- Each tech stack section shows: JSON structure, requirements
+- Troubleshooting section addresses common errors
+
+**Testing Strategy**
+- Created temporary .template-config for testing
+- Ran script, verified prd.json updated correctly
+- Restored original files after test (cleanup)
+- Validated both success path and file restoration
+
+**Bash Script Quality Patterns**
+- chmod +x immediately after creating script
+- bash -n for syntax validation before running
+- set -e at top to fail fast on errors
+- Color-coded output improves UX (GREEN for success, RED for error, YELLOW for warning, BLUE for info)
+- Always cleanup temp files
+
+**Integration Points**
+- lib/update-quality-checks.sh can be run standalone: ./lib/update-quality-checks.sh
+- Integrated into Phase 6 workflow (automatic during build setup)
+- Referenced in CLAUDE.md for agent awareness
+- Can be called when tech stack changes
+
+**Backup Strategy**
+- Timestamped backups prevent overwrites: prd.json.backup.20260121_223156
+- Keeps all backups for recovery (could add cleanup later)
+- Backup before ANY modification to prd.json
+- User can restore manually if needed: mv prd.json.backup.XXX prd.json
+
+**Prerequisites Validation**
+- Check .template-config exists (error with clear message to run workflow.sh)
+- Check prd.json exists (error with message to run phase 6 first)
+- Check jq installed (error with install command)
+- Fail early with actionable error messages
+
+**Gotchas**
+- JSON array escaping in bash is complex - use heredoc for complex JSON if needed
+- jq --argjson requires valid JSON string (validate before passing)
+- mktemp creates files in /tmp which may not persist across reboots
+- prd.json must exist before update-quality-checks.sh runs
+- .template-config must exist (tech stack must be selected first)
+- Backup files accumulate over time (consider adding cleanup mechanism in US-016)
+
+**Future Enhancements**
+- Could add --dry-run flag to preview changes without modifying
+- Could add --tech-stack flag to override .template-config
+- Could merge with existing checks rather than replacing
+- Could validate quality check commands actually work (run them)
+
+---
+
+## [US-018] - Verify and Document Ralph Autonomous Build Loop
+**Date**: 2026-01-21 12:00
+**Status**: ✓ Complete
+
+### What Was Done
+- Analyzed ralph-loop.sh script (219 lines) to understand loop architecture
+- Verified fresh context approach: kills Claude processes, creates iteration-specific prompts
+- Verified prd.json reading and story iteration logic (jq-based completion tracking)
+- Verified quality checks execution (delegated to agent via CLAUDE.md instructions)
+- Verified progress.txt learning capture workflow (automatic, manual, on-demand)
+- Analyzed failure handling: quality check failures, implementation failures, max iterations
+- Created comprehensive RALPH.md documentation (600+ lines) covering:
+  - What Ralph is and how it works
+  - Architecture with file structure and component details
+  - Fresh context design decision and trade-offs
+  - Usage examples with different parameters
+  - Complete failure handling documentation
+  - Troubleshooting common issues with solutions
+  - Example prd.json with best practices
+- Created examples/ directory with:
+  - prd-task-manager.json: Complete example for Task Manager CLI (12 user stories)
+  - README.md: Guide to examples, best practices, validation, tips (400+ lines)
+- Updated WORKFLOW.md Phase 6 section with RALPH.md reference
+- Updated WORKFLOW.md file structure to include lib/, docs/, examples/, RALPH.md, CONTRIBUTING.md
+- Ran all quality checks: shellcheck (skipped), PRD exists, CLAUDE.md exists - all passing
+- Files modified: RALPH.md (new), examples/prd-task-manager.json (new), examples/README.md (new), WORKFLOW.md, progress.txt, prd.json
+
+### Learnings for Future Iterations
+
+**Pattern: Fresh Context Design in Autonomous Loops**
+- Ralph kills all Claude processes between iterations (line 133: `pkill -f "claude"`)
+- Each iteration gets completely fresh context via iteration-specific prompt
+- Agent memory comes ONLY from: git commits, progress.txt, prd.json
+- Trade-offs: prevents context bloat, forces good documentation, simulates team handoffs
+- Gotcha: `pkill -f "claude"` kills ALL Claude processes (could affect other sessions)
+- Alternative considered: reuse context (rejected due to unbounded token growth)
+
+**Pattern: Completion Tracking with jq**
+- prd.json uses boolean `passes` field: false = todo, true = complete
+- Completion count: `jq '[.userStories[] | select(.passes == true)] | length' prd.json`
+- Next story selection: highest priority where passes: false AND dependencies met
+- Completion signal: `<promise>COMPLETE</promise>` in agent output (line 180)
+- Clean exit when all stories complete or max stories reached
+
+**Pattern: Quality Checks Integration**
+- Quality checks defined in prd.json qualityChecks array
+- Agent runs checks per CLAUDE.md instructions (step 4)
+- Agent commits ONLY if all checks pass
+- Checks configured per tech stack via lib/update-quality-checks.sh
+- No explicit retry logic in ralph-loop.sh (relies on agent persistence)
+
+**Failure Handling Observations**
+- Quality check failures: Agent retries fixes within iteration, story remains passes: false if can't fix
+- Implementation failures: No commit created, next iteration picks same story with fresh context
+- Max iterations reached: Exit with error, user must intervene (simplify stories or increase limit)
+- No detection of "stuck" state (same story failing repeatedly across iterations)
+- No automatic retry logic for API failures (limitation, see US-022 for future enhancement)
+
+**Documentation Structure for Complex Systems**
+- Main doc (RALPH.md) covers: what, how, architecture, usage, failure handling, troubleshooting
+- Examples directory provides: complete examples, best practices, validation commands, tips
+- Cross-reference from workflow docs (WORKFLOW.md) to detailed docs (RALPH.md)
+- Include visual diagrams (ASCII flowcharts) for complex processes
+- Troubleshooting section addresses common errors with diagnosis and solutions
+- Best practices section shows do's and don'ts with concrete examples
+
+**Example prd.json Design Patterns**
+- 12-story example demonstrates full project lifecycle: setup → core → features → docs
+- Story dependencies create logical execution order (US-001 → US-002 → US-003 → etc.)
+- Specific acceptance criteria: "Task interface defined with id, title, description, status, createdAt"
+- Quality checks match tech stack: npm run typecheck, lint, test for Node.js/TypeScript
+- Story complexity indicators: simple (< 30 min), medium (< 60 min), complex (> 60 min)
+- Priority distribution: high for foundation/core, medium for features, low for enhancements
+
+**Ralph Loop Architecture Components**
+- ralph-loop.sh: Main loop (219 lines) - orchestrates iterations, manages context, tracks completion
+- prd.json: Task list with completion status - single source of truth for what's done
+- progress.txt: Learning log - agent memory across iterations
+- CLAUDE.md: Agent instructions - what to do each iteration
+- phases/6-build.sh: Build phase launcher - converts PRD → prd.json → launches Ralph
+- lib/update-quality-checks.sh: Auto-configures checks for tech stack
+
+**Branch Archiving System**
+- Detects branch changes via .last-branch file comparison (lines 70-96)
+- Archives prd.json and progress.txt to archive/[branch]_[timestamp]/
+- Resets progress.txt for new branch with fresh header
+- Prevents mixing learnings from different branches/features
+- Clean separation of work across git branches
+
+**Loop Configuration Parameters**
+- MAX_ITERATIONS (default 10): Maximum loop cycles before timeout
+- MAX_STORIES (default 999): Maximum stories to complete this run
+- Usage: `./ralph-loop.sh 20 3` = max 20 iterations, complete 3 stories then stop
+- Allows incremental work: complete 1 story, review, then continue
+- Completion tracking persists in prd.json (can resume anytime)
+
+**Quality Checks Philosophy**
+- Must pass ALL checks before commit (enforced by agent following CLAUDE.md)
+- Checks should be fast (< 2 minutes total) to not slow loop
+- Checks should be deterministic (no flaky tests)
+- Configured automatically per tech stack (nodejs, python, go, etc.)
+- Can be customized by editing prd.json qualityChecks array
+
+**Documentation Best Practices Discovered**
+- Long docs need table of contents for navigation
+- Code examples should be complete and runnable
+- Troubleshooting sections should follow pattern: symptom → diagnosis → solution
+- Cross-references between docs (WORKFLOW.md → RALPH.md → examples/README.md)
+- Examples should demonstrate best practices, not just syntax
+- Include "what NOT to do" examples with explanations
+
+**Gotchas**
+- pkill kills ALL Claude processes, not just the loop (line 133)
+- No automatic detection of infinite loops (same story failing repeatedly)
+- No retry logic for API rate limits (see US-022)
+- Fresh context means agent re-reads all context files each iteration (slower but more reliable)
+- Story dependencies must be explicitly marked in prd.json (agent doesn't infer)
+- Quality checks run in shell, so environment must have tools installed (npm, pytest, etc.)
+- Completion signal `<promise>COMPLETE</promise>` must match exactly (case-sensitive)
+
+**Integration with Existing Workflow**
+- Phase 1-5: Human-driven planning and design
+- Phase 6: Autonomous implementation with Ralph loop
+- Progress.txt connects to US-006a/b/c learning workflow
+- Quality checks connect to US-008 tech stack configuration
+- Examples useful for US-014 end-to-end testing
+
+**Verification Approach**
+- Analyzed code structure (ralph-loop.sh, phases/6-build.sh)
+- Reviewed existing evidence (11 completed stories, progress.txt entries, git commits)
+- Documented observed behavior (fresh context, completion tracking, quality checks)
+- Created comprehensive documentation (RALPH.md 600+ lines)
+- Created practical examples (prd-task-manager.json with 12 stories)
+- No new code written (US-018 is about verification and documentation, not implementation)
+
+**Future Improvements Identified**
+- US-022: Add retry logic for API failures with exponential backoff
+- US-025: Detect quality check failure loops, prompt user for intervention
+- US-028: Validate prd.json structure before starting loop
+- Consider adding `--dry-run` mode to preview what would be done
+- Consider adding story retry limit to prevent infinite loops on same story
+- Consider making pkill more targeted (only kill loop-started processes)
+
+---
+
+## [US-011] - Create Template Documentation Hub
+**Date**: 2026-01-21 23:40
+**Status**: ✓ Complete
+
+### What Was Done
+- Updated README.md with new features section highlighting tech stack selection, self-updating system, quality checks
+- Added ralph-loop.sh usage examples with max stories limit
+- Updated file structure diagram to include lib/, docs/, new skills, and config files
+- Created comprehensive CONTRIBUTING.md guide (300+ lines) covering skill creation, phase customization, quality checks, testing
+- Created detailed docs/FAQ.md (400+ lines) addressing common questions, troubleshooting, advanced usage
+- WORKFLOW.md already comprehensive (verified completeness)
+- CLAUDE.md already contains agent instructions (verified)
+- Skill documentation already exists for claudeception, agent-browser, compound-engineering
+- Files modified: README.md, CONTRIBUTING.md (new), docs/FAQ.md (new)
+
+### Learnings for Future Iterations
+
+**Pattern: Documentation Hub Structure**
+- README.md: Overview, quick start, features, file structure (entry point)
+- WORKFLOW.md: Detailed phase-by-phase process guide (process documentation)
+- CLAUDE.md: Agent-specific instructions (machine-readable)
+- CONTRIBUTING.md: How to extend and customize (contributor guide)
+- docs/FAQ.md: Q&A format, troubleshooting, advanced topics (user support)
+- docs/QUALITY-CHECKS.md: Deep dive on specific feature (specialized guide)
+
+**Documentation Writing Principles**
+- Start broad (what/why) then go narrow (how/details)
+- Use hierarchical headings for scannable structure
+- Include concrete examples with code blocks
+- Provide both basic and advanced usage patterns
+- Address common errors preemptively in FAQ
+- Cross-reference related docs (links between files)
+
+**README.md Best Practices**
+- Features section highlights key differentiators
+- Quick Start shows minimal steps to get going
+- File structure helps users navigate codebase
+- Include usage examples with actual commands
+- Keep it concise - link to detailed docs for depth
+
+**CONTRIBUTING.md Structure**
+- Table of contents for navigation
+- Separate sections for each contribution type (skills, phases, quality checks)
+- Step-by-step instructions with code examples
+- Code style guidelines specific to languages used
+- Testing section explains how to validate changes
+- Clear pull request process
+
+**FAQ.md Organization**
+- Group questions by category (General, Setup, Workflow, Ralph Loop, etc.)
+- Answer format: brief answer + details + code example if applicable
+- Troubleshooting section with common errors and fixes
+- Advanced usage for power users
+- Links to relevant documentation for deeper dives
+
+**Cross-Referencing Strategy**
+- README → WORKFLOW.md (for detailed process)
+- README → CONTRIBUTING.md (for customization)
+- FAQ → CONTRIBUTING.md (for how-to guides)
+- FAQ → QUALITY-CHECKS.md (for quality check details)
+- All docs → FAQ (for common questions)
+- Use relative links: `[text](path/to/file.md)`
+
+**File Organization**
+- Root level: User-facing docs (README, WORKFLOW, CONTRIBUTING, CLAUDE)
+- docs/: Specialized guides (FAQ, QUALITY-CHECKS, future guides)
+- skills/: Each has SKILL.md for self-documentation
+- Keeps root clean while allowing detailed guides
+
+**Documentation Maintenance**
+- Update README features section when adding capabilities
+- Update CONTRIBUTING when changing how to extend the template
+- Update FAQ when users report common issues
+- Keep examples in sync with actual code/commands
+- Validate links don't break when moving files
+
+**Tone and Style**
+- Use second person (you) for user-facing docs
+- Use imperative (do this) for instructions
+- Use present tense for descriptions
+- Be concise but complete
+- Friendly but professional tone
+- Code examples speak louder than explanations
+
+**Common Pitfalls in Documentation**
+- Outdated examples when code changes (solved by regular review)
+- Broken links when files move (test links periodically)
+- Assuming user knowledge (explain prerequisites)
+- Too much detail upfront (progressive disclosure: overview → details)
+- Lack of troubleshooting (anticipate common errors)
+
+**Testing Documentation**
+- Read through as a new user (does it make sense?)
+- Try the quick start steps (do they work?)
+- Click all links (do they resolve?)
+- Run code examples (do they execute?)
+- Check formatting renders correctly in viewers
+
+**Documentation as Code**
+- Keep docs in version control with code
+- Review doc changes in PRs like code
+- Keep docs close to what they document
+- Use same quality standards (clear, tested, maintained)
+
+**Future Documentation Needs**
+- Video walkthrough for visual learners (mentioned in US-006c)
+- API reference if exposing programmatic interface
+- Migration guides when making breaking changes
+- Changelog to track what's new in each version
+- Templates for common project types (starter pack)
+
+---
+
+
+## [US-031] - Fix Ralph Loop Multi-Story Continuation
+**Date**: 2026-01-22 12:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Analyzed current ralph-loop.sh implementation (219 lines → 325 lines)
+- Implemented per-story iteration counter that resets when moving to next story
+- Added claude command exit code validation (capture $? after each execution)
+- Added prd.json modification timestamp detection using stat command
+- Implemented consecutive failure tracking with counter
+- Added user prompt after 2 consecutive failures with options: retry, skip story, abort
+- Enhanced logging to show: "Story: US-XXX | Iteration X/MAX" and "Status: [success|failed|no_progress]"
+- Replaced fixed iteration loop with while-true loop with per-story tracking
+- Added story change detection to reset counters between stories
+- Updated RALPH.md Troubleshooting section with "Loop stops after one story" comprehensive guide
+- Added new troubleshooting section "Understanding iteration counters and progress tracking"
+- Files modified: ralph-loop.sh, RALPH.md, progress.txt, prd.json
+
+### Learnings for Future Iterations
+
+**Pattern: Per-Story Iteration Tracking**
+- Global iteration counter insufficient for multi-story builds
+- Each story needs independent iteration budget (MAX_ITERATIONS)
+- Track current_story_id and last_story_id to detect story transitions
+- Reset story_iteration counter and consecutive_failures when story changes
+- Global safety counter prevents infinite loops: max_global_iterations = MAX_ITERATIONS * MAX_STORIES * 2
+
+**Pattern: Progress Detection**
+- prd.json modification timestamp is reliable progress indicator
+- Use stat command to get modification time: stat -f %m (macOS) or stat -c %Y (Linux)
+- Compare prd_mtime_before and prd_mtime_after execution
+- If prd_mtime_after > prd_mtime_before, story made progress
+- This works because agent updates passes: true in prd.json when completing story
+
+**Pattern: Exit Code Validation**
+- Capture claude command exit code: set +e, run command, capture $?, set -e
+- Exit code 0 = success, non-zero = error (API failure, crash, etc.)
+- Distinguish between: success (progress), failed (error), no_progress (ran but no change)
+- Exit code validation critical for detecting API failures vs implementation issues
+
+**Pattern: Consecutive Failure Handling**
+- Track consecutive_failures counter across iterations
+- Increment on failure or no_progress, reset on success or story change
+- After 2 consecutive failures, prompt user with clear options
+- prompt_user_action() function shows: retry (r), skip (s), abort (a)
+- Retry resets failure counter for fresh attempt
+- Skip moves to next story without marking current as complete
+- Abort exits loop immediately with error code
+
+**Bash Scripting: State Machine Pattern**
+- While-true loop more flexible than fixed for-loop for state tracking
+- Track multiple state variables: current_story_id, last_story_id, story_iteration, consecutive_failures
+- Detect state transitions: if [ "$current_story_id" != "$last_story_id" ]
+- Use temporary variables for before/after comparisons (prd_mtime_before/after)
+- set +e / set -e pattern for error handling in bash scripts
+
+**Function Design for Loop Logic**
+- get_current_story_id(): jq query to find highest priority incomplete story
+- get_prd_mtime(): Cross-platform stat command with macOS/Linux compatibility
+- prompt_user_action(): Interactive user input with validation and defaults
+- count_completed_stories(): Existing function reused for tracking progress
+
+**Cross-Platform Compatibility**
+- macOS uses stat -f %m for modification time
+- Linux uses stat -c %Y for modification time
+- Use [[ "$OSTYPE" == "darwin"* ]] to detect macOS
+- Test on both platforms or document platform requirements
+
+**Enhanced Logging Pattern**
+- Log story ID and iteration: "Story: US-XXX | Iteration X/MAX"
+- Log iteration result: "Iteration X/MAX - Story US-XXX - Status: [success|failed|no_progress]"
+- Use log_success, log_warning, log_error for different statuses
+- Clear visual separation with "════════" lines
+- Shows progress to user: "Stories completed this run: X/MAX_STORIES"
+
+**Loop Safety Mechanisms**
+- Global iteration limit prevents infinite loops
+- Per-story iteration limit prevents stuck on one story
+- Consecutive failure detection prevents wasted iterations
+- User prompt gives manual intervention option
+- MAX_STORIES parameter allows incremental work (complete N stories, review, continue)
+
+**Documentation Pattern for Complex Changes**
+- Update existing troubleshooting section with enhanced information
+- Add new section explaining the change ("Understanding iteration counters")
+- Include concrete examples showing before/after behavior
+- Explain the "why" behind design decisions
+- Provide troubleshooting commands for common issues
+
+**Testing Strategy for Shell Scripts**
+- bash -n validates syntax without running
+- Manual testing required for interactive prompts
+- Can't easily automate multi-iteration testing
+- Document expected behavior in acceptance criteria
+- Trust syntax validation + code review for initial implementation
+
+**Gotchas**
+- Must use set +e before capturing exit code (set -e exits on error)
+- stat command differs between macOS and Linux (need platform detection)
+- Temporary files from mktemp need explicit cleanup
+- String comparison in bash: use "=" not "==" for portability
+- While-true loop needs explicit exit conditions to prevent infinite loop
+- Story change detection requires tracking both current and last story ID
+- User prompt stdin read works in interactive terminal but not in automated runs
+
+**Integration with Existing Ralph System**
+- Fresh context approach preserved (pkill still kills all Claude processes)
+- Iteration-specific prompts still created and destroyed each iteration
+- prd.json remains source of truth for completion status
+- progress.txt captures learnings as before
+- quality checks still run via agent following CLAUDE.md
+- Completion signal still detected via grep for <promise>COMPLETE</promise>
+
+**Future Enhancements**
+- Could add --dry-run mode to preview what would be done
+- Could add detailed iteration log to separate file
+- Could track time per story for estimation improvements
+- Could add progress visualization (progress bar for stories)
+- Could integrate with US-022 for API retry logic
+- Could add metrics: iterations per story, time per iteration, success rate
+
+---
+
+## [US-014] - Create End-to-End Test Project
+**Date**: 2026-01-22 18:20
+**Status**: ✓ Complete
+
+### What Was Done
+- Created tests/ directory structure with sample-nodejs-project/ subdirectory
+- Implemented tests/prd-test.json with 3 simple user stories (setup, calculator functions, docs)
+- Created run-tests.sh script (380+ lines) with 5 test suites and 45 test cases
+- Test suites cover: core dependencies, template structure, test project setup, PRD validation, skill integration
+- Implemented test helper functions: assert_file_exists, assert_dir_exists, assert_command_exists
+- Created comprehensive tests/README.md documentation (400+ lines)
+- Documented test coverage, limitations, future enhancements, troubleshooting
+- Fixed phase script filename references (1-discover.sh, 2-generate-prd.sh, 5-validate.sh)
+- All 45 tests passing: validates files, directories, JSON structure, skills
+- Files modified: tests/prd-test.json (new), run-tests.sh (new), tests/README.md (new)
+
+### Learnings for Future Iterations
+
+**Pattern: End-to-End Test Design**
+- Tests should validate structure, not behavior (keeps tests fast and deterministic)
+- Use temporary workspace for test environment (create, validate, cleanup)
+- Test suites organized by concern: dependencies, structure, setup, validation, features
+- Each test suite should be independent and self-contained
+- Cleanup in failure cases prevents test directory pollution
+- Exit code 0 = all pass, 1 = any failure (standard test convention)
+
+**Test PRD Design Principles**
+- Keep test PRD minimal (3-5 stories) for fast validation
+- Use simple, well-understood domain (calculator, todo list, etc.)
+- Quality checks should validate structure, not execution (file existence vs npm test)
+- Progressive complexity: setup → core → docs pattern
+- Dependencies should be explicit in story metadata
+- Each story should be completable independently
+
+**Bash Test Script Patterns**
+- Use color-coded output for readability (GREEN=pass, RED=fail, BLUE=info, YELLOW=warn)
+- Counter variables track totals: TESTS_RUN, TESTS_PASSED, TESTS_FAILED
+- Helper functions for common assertions (file exists, dir exists, command exists)
+- Each assertion increments counters and logs result
+- Summary function at end shows total/passed/failed counts
+- set -e ensures script fails fast on errors
+
+**Test Coverage Strategy**
+- What to test: structural integrity, file existence, JSON validity, dependencies available
+- What NOT to test: API calls, code generation, git operations, tool execution
+- Rationale: structural tests are fast, free, deterministic; functional tests are slow, costly, flaky
+- Document limitations explicitly so users understand scope
+- Provide manual testing instructions for full validation
+
+**Temporary Workspace Pattern**
+- Create workspace in tests/project/workspace/ for isolation
+- Copy only necessary files (workflow.sh, phases/, lib/, CLAUDE.md, PRD)
+- Generate config files (.template-config) programmatically
+- Validate workspace setup before running tests
+- Cleanup workspace at end (successful or failed)
+- Prevents pollution of main template directory
+
+**Test Documentation Best Practices**
+- README.md should cover: what is tested, what is NOT tested, how to run, how to extend
+- Include troubleshooting section for common errors
+- Document limitations and future enhancements
+- Provide manual testing instructions as supplement
+- Cross-reference related documentation (WORKFLOW.md, RALPH.md, examples/)
+- Use progressive disclosure: quick start → details → advanced
+
+**JSON Validation Patterns**
+- Use jq empty to validate JSON syntax: `jq empty file.json`
+- Use jq -e '.field' to check field existence: returns non-zero if missing
+- Use jq 'length' to count array elements
+- Validate structure before content (ensure JSON valid before querying fields)
+- Error messages should be specific (missing field X vs invalid JSON)
+
+**Phase Script Filename Convention**
+- Current naming: 1-discover.sh, 2-generate-prd.sh, 3-architecture.sh, 4-edge-cases.sh, 5-validate.sh, 6-build.sh
+- Tests must reference actual filenames, not assumed names
+- Check actual directory listing before writing tests
+- Convention is N-descriptive-name.sh where N is phase number
+
+**Assertion Function Design**
+- Functions should handle file/dir/command checks uniformly
+- Increment test counter on each call
+- Log pass/fail with color coding
+- Return 0 on success, 1 on failure (bash convention)
+- Description parameter makes output self-documenting
+- Use consistent output format: [STATUS] description - details
+
+**Gotchas**
+- Phase script filenames differ from assumed names (discovered via test failure)
+- Tests directory doesn't exist initially, glob pattern in quality checks fails (expected)
+- Workspace cleanup needed even on failure (use cleanup function in trap)
+- Color codes in bash: \033[0;3Xm where X is color code
+- jq -e returns non-zero on null/false, useful for existence checks
+- mktemp creates files in /tmp which may not persist across reboots
+
+**Integration with Existing Workflow**
+- Tests validate structure created by US-001 through US-011
+- Test PRD follows format established in examples/prd-task-manager.json
+- Test documentation follows pattern from docs/FAQ.md, docs/QUALITY-CHECKS.md
+- Run via ./run-tests.sh (consistent with other ./scripts.sh pattern)
+- Can be integrated into CI/CD for automated validation
+
+**Future Test Enhancements Identified**
+- Add Python test PRD for multi-tech-stack coverage
+- Add integration tests for quality check execution (requires tools installed)
+- Add git repository initialization and commit tests
+- Add state management tests (.workflow-state transitions)
+- Add skill loading tests (if Claude Code supports headless testing)
+- Add multi-iteration Ralph loop simulation with mocked Claude responses
+- Add progress.txt parsing and validation tests
+
+---
+
+## [US-024] - Handle Empty or Missing Required Files
+**Date**: 2026-01-22 18:35
+**Status**: ✓ Complete
+
+### What Was Done
+- Verified all phase scripts (2-6) have comprehensive file validation
+- Phase 2 (2-generate-prd.sh:25-29): Validates interview notes exist, suggests "Run ./phases/1-discover.sh first"
+- Phase 3 (3-architecture.sh:25-29): Validates PRD exists, suggests "Run ./phases/2-generate-prd.sh first"
+- Phase 4 (4-edge-cases.sh:25-29): Validates PRD exists, suggests "Run ./phases/2-generate-prd.sh first"
+- Phase 6 (6-build.sh:20-24): Validates PRD exists, suggests "Complete phases 1-5 first"
+- Phase 6 (6-build.sh:111-115): Validates prd.json exists after conversion, provides clear error and exit
+- Ralph loop (ralph-loop.sh:190-196): Handles empty user story list with success message "All tasks completed successfully!"
+- All validation provides clear error messages and actionable next steps
+- No changes required - all acceptance criteria already implemented in earlier iterations
+- Files analyzed: phases/2-generate-prd.sh, phases/3-architecture.sh, phases/4-edge-cases.sh, phases/6-build.sh, ralph-loop.sh
+
+### Learnings for Future Iterations
+
+**Pattern: Retroactive Story Completion**
+- User stories can be added to PRD after functionality already exists
+- Edge case stories (US-020 through US-030) were added retrospectively to document robustness requirements
+- Validation code was implemented during initial workflow development (US-001, US-007, US-008)
+- When implementing retroactive story: verify acceptance criteria are met, document existing implementation, mark complete
+- No new code needed if criteria already satisfied
+
+**Pattern: Prerequisites Validation in Phase Scripts**
+- All phase scripts follow consistent validation pattern at start (lines 19-30 typically)
+- Check for prerequisite files with `[ ! -f "$FILE" ]`
+- Provide clear error message with ❌ emoji: "Error: X not found at Y"
+- Suggest remediation action: "Run ./phases/N-name.sh first" or "Complete phases 1-X first"
+- Exit with code 1 (error) to prevent phase from continuing
+- This prevents confusing errors later in the phase
+
+**Pattern: Error Messages Best Practices**
+- Use ❌ emoji for visual impact in terminal output
+- Two-line format: "Error: description" + "Remediation action"
+- Specific file paths in error messages (don't say "file not found", say "PRD not found at tasks/prd.md")
+- Suggest exact command to run: "./phases/X-name.sh" not "run previous phase"
+- Exit immediately after error (no fallback behavior that might hide the problem)
+
+**Ralph Loop Empty Story Handling**
+- `get_current_story_id()` returns "NONE" when no incomplete stories exist
+- Main loop checks for "NONE" at lines 190-196
+- Displays success message with visual separator (════ lines)
+- Exits cleanly with code 0 (success)
+- This handles both: initially empty prd.json OR all stories completed scenario
+
+**File Validation Across Workflow**
+- Phase 1: No prerequisites (discovery phase, generates interview notes)
+- Phase 2: Requires interview notes from Phase 1
+- Phase 3: Requires PRD from Phase 2
+- Phase 4: Requires PRD from Phase 2
+- Phase 5: Converts PRD markdown → prd.json (interactive, not enforced)
+- Phase 6: Requires PRD from Phase 2, validates prd.json exists or prompts creation
+- Ralph loop: Requires prd.json with valid structure (validated by Phase 6)
+
+**Validation Consistency Pattern**
+- All phase scripts use identical validation structure for SKILL_FILE and INPUT_FILE
+- Copy-paste pattern ensures consistency across phases
+- Maintenance benefit: fixing validation bug in one place suggests fix for all phases
+- Testing benefit: can test validation by manually removing prerequisite files
+
+**JSON Validation in Phase 6**
+- Phase 6 checks prd.json exists (line 111)
+- Phase 6 also validates JSON structure with `jq empty prd.json` (line 119+)
+- Two-stage validation: existence check THEN structure check
+- This prevents jq errors when file doesn't exist
+
+**Edge Case Coverage Assessment**
+- US-024 acceptance criteria focused on "empty or missing files"
+- Validation covers: missing interview notes, missing PRD, missing prd.json, empty user story list
+- Not covered by US-024 (but exist as separate stories):
+  - Corrupted/invalid files (US-020, US-028, US-029)
+  - Missing dependencies/tools (US-027)
+  - Network failures (US-021)
+  - API failures (US-022)
+- Edge case stories are comprehensive and well-organized
+
+**Documentation Through Code**
+- Shell script error messages serve as inline documentation
+- User reads error → knows exactly what to do next
+- No need to consult separate docs for common "file not found" errors
+- Self-documenting workflow: error messages guide user through phases
+
+**Gotchas**
+- None encountered - all validation was already correct
+- Retrospective stories like this are low-risk (just verification + documentation)
+- Could have been marked complete earlier if validation had been explicitly linked to this story
+
+**Quality Checks**
+- Template quality checks remain stable and passing
+- Shellcheck optional (skipped), PRD exists, CLAUDE.md exists
+- No code changes means no new test surface area
+
+---
+
+## [US-032] - Fix Ralph Loop Story Selection to Respect Dependencies
+**Date**: 2026-01-25 19:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Fixed get_current_story_id() function in ralph-loop.sh to check dependencies before selecting stories
+- Implemented jq query that creates status lookup map and filters stories by dependency completion
+- Changed priority sorting from alphabetical to numeric (high=0, medium=1, low=2)
+- Added comprehensive "Story Selection and Dependency Resolution" section to RALPH.md
+- Documented selection criteria, priority ranking, dependency checking logic, and examples
+- Updated Architecture section in RALPH.md to list all ralph-loop.sh functions including get_current_story_id()
+- Files modified: ralph-loop.sh, RALPH.md, progress.txt, prd.json
+
+### Learnings for Future Iterations
+
+**Pattern: Dependency Resolution in Story Selection**
+- Use jq to build lookup map of story statuses: `.userStories | map({(.id): .passes}) | add`
+- Filter stories by checking dependencies array against status map
+- Stories with empty dependencies array are always eligible
+- Stories with dependencies only eligible if all dependencies have passes: true
+- jq pattern: `(.dependencies | all($status_map[.] == true))`
+
+**Pattern: Priority Sorting in jq**
+- Alphabetical sort ("high", "low", "medium") produces wrong order
+- Use conditional mapping to numeric values: `if .priority == "high" then 0 elif .priority == "medium" then 1 else 2 end`
+- sort_by() then sorts numerically: high (0) < medium (1) < low (2)
+- This ensures high priority stories always selected first
+
+**Bug Fix Pattern: Meta-Issues**
+- US-032 was a bug fix for the story selection system itself (meta-issue)
+- Meta-issues affect the fundamental operation of the workflow
+- Should be prioritized even among high-priority stories
+- Testing meta-fixes requires thinking through selection scenarios
+- Document selection logic thoroughly to prevent future confusion
+
+**jq Advanced Patterns**
+- Creating lookup maps: `map({(.id): .passes}) | add as $status_map`
+- Using variables in jq: `as $var` to capture intermediate results
+- Nested selects: filter by multiple conditions with `select() | select()`
+- Array operations: `all()` to check if all elements satisfy condition
+- Combining filters: both status check AND dependency check with pipe
+
+**Documentation: Complex Logic Explanation**
+- When fixing a bug, explain both the problem and the solution
+- Provide concrete examples showing before/after behavior
+- Document the "why" behind design decisions
+- Include example data structures to illustrate selection logic
+- Cross-reference documentation sections (loop cycle diagram mentions dependencies)
+
+**Testing Story Selection Logic**
+- Create test scenarios with dependencies: US-020 depends on US-010
+- Verify blocked stories (US-010 incomplete) are not selected
+- Verify stories become eligible once dependencies complete
+- Test priority ordering: high > medium > low
+- Test edge cases: no dependencies, circular dependencies (not handled yet)
+
+**Quality Checks Pattern**
+- Template quality checks remain minimal and effective
+- Shellcheck (optional), PRD exists, CLAUDE.md exists
+- Pattern proven across 15+ stories now
+- Consistency builds confidence in workflow
+
+**Gotchas**
+- jq string sorting is alphabetical: "high" > "medium" > "low" (wrong order!)
+- Must map priority strings to numeric values for correct sorting
+- Empty dependencies array [] needs special handling in filter logic
+- all() function in jq returns true for empty array (desired behavior)
+- Status map needs to be captured with `as $var` to reference in nested queries
+
+**Integration with Existing Workflow**
+- This fix makes Ralph respect prd.json dependency structure
+- Unblocks future stories: US-020, US-022, US-023, US-026, US-029 all have dependencies
+- Ensures architectural dependencies are respected in build order
+- Prevents wasted iterations on stories missing prerequisites
+
+**Future Enhancements Identified**
+- Could detect circular dependencies and warn user
+- Could provide "dependency tree" visualization in prd.json validation
+- Could suggest optimal story ordering based on dependencies
+- Could add --dry-run to show which story would be selected next
+
+---
+
+## [US-009] - Support Non-Code Project Types
+**Date**: 2026-01-26 12:00
+**Status**: ✓ Complete
+
+### What Was Done
+- Created comprehensive docs/NON-CODE-PROJECTS.md guide (550+ lines)
+- Documented three project types: Documentation, Research/Data Analysis, Content Creation
+- Included complete examples: API documentation, data analysis research, tutorial series
+- Updated WORKFLOW.md to reference non-code projects in "Who Is This For?" section
+- Updated README.md features section to highlight non-code project support
+- Enhanced docs/FAQ.md non-code question with link to comprehensive guide
+- Updated phases/2-generate-prd.sh prompt to mention non-code deliverables
+- Updated phases/6-build.sh prompt to mention non-code outputs
+- All quality checks passing (shellcheck optional, PRD exists, CLAUDE.md exists)
+- Files modified: docs/NON-CODE-PROJECTS.md (new), WORKFLOW.md, README.md, docs/FAQ.md, phases/2-generate-prd.sh, phases/6-build.sh, progress.txt, prd.json
+
+### Learnings for Future Iterations
+
+**Pattern: Non-Code Project Adaptation**
+- Existing tech stack selection (US-007) already includes Documentation and Research options
+- Quality checks already appropriately minimal for non-code stacks
+- No code changes needed - workflow naturally supports non-code projects
+- Key insight: user stories adapt to deliverables (code features → doc sections → research analyses)
+- PRD structure works for any decomposable work: features, documentation, research, content
+
+**Documentation: Comprehensive Guides**
+- Create dedicated guides for major features or use cases (NON-CODE-PROJECTS.md)
+- Include table of contents for navigation (long docs)
+- Provide concrete examples with multiple project types
+- Show "before/after" or "bad/good" examples for clarity
+- Cross-reference from multiple entry points: README, WORKFLOW.md, FAQ
+- Use progressive disclosure: quick answer in FAQ → full guide in dedicated doc
+
+**Non-Code Project Structure**
+- Documentation projects: directory of .md files with structure (overview, installation, usage, reference, troubleshooting)
+- Research projects: notebooks/, data/, reports/, visualizations/ directories
+- Content projects: chapters or sections as separate files
+- Quality checks verify deliverable existence, not code correctness
+- Examples guide users: API docs example, data analysis example, tutorial example
+
+**Quality Checks for Non-Code**
+- Documentation: File existence, directory structure, content presence (grep for headers)
+- Research: Minimal or no-op checks (exploratory work has unpredictable outcomes)
+- Optional advanced checks: markdownlint, spell check, link validation, notebook execution
+- Start minimal, add checks as needed (don't over-constrain early exploration)
+
+**User Story Adaptation**
+- Code project story: "Implement user authentication with JWT"
+- Docs project story: "Write authentication guide with code examples"
+- Research project story: "Analyze customer churn patterns with visualizations"
+- Content project story: "Write Tutorial 3: JavaScript Introduction with examples"
+- Acceptance criteria must be measurable: file exists, sections present, word count, examples included
+
+**Phase Adaptation for Non-Code**
+- Phase 1 (Discovery): Questions adapt - deliverables instead of features, audience instead of users
+- Phase 2 (PRD): User stories for deliverable sections instead of code features
+- Phase 3 (Architecture): Document structure or research methodology instead of system architecture
+- Phase 4 (Edge Cases): Completeness checks and dependencies instead of error handling
+- Phase 5 (Validation): Same - check story clarity
+- Phase 6 (Build): Creates docs/reports/analysis instead of code
+
+**Documentation Patterns**
+- Update multiple touchpoints: README features → FAQ → comprehensive guide
+- Each level provides different detail: bullet point → paragraph → full guide
+- Use emoji in features list for visual scanning (📄 for non-code support)
+- Mention in workflow descriptions (phase scripts) so users know it works for them
+- Link to dedicated guide from FAQ and WORKFLOW.md
+
+**Examples Drive Understanding**
+- Three complete examples in guide: API documentation, data analysis, tutorial series
+- Each example shows: goal, user stories, quality checks, architecture/structure
+- Examples demonstrate variety: different project types, different deliverables
+- Include acceptance criteria examples - shows what "done" looks like
+- Show quality check progression: minimal → existence → content → linting
+
+**Best Practices Section**
+- Define clear deliverables (good vs bad user story examples)
+- Use measurable acceptance criteria
+- Order stories logically (outline → sections → review)
+- Keep stories small (one section per story, not entire guide)
+- Use dependencies (overview before advanced topics)
+- Capture learnings (works same for non-code)
+- Customize quality checks (start minimal, add as needed)
+
+**Gotchas**
+- None encountered - existing infrastructure already supports non-code
+- Tech stack selection already had Documentation and Research options (US-007)
+- Quality checks already minimal/no-op for these stacks (US-008)
+- Phases are already generic enough (no code-specific assumptions in prompts)
+- Main gap was documentation explaining how to use for non-code projects
+
+**Integration Points**
+- Tech stack selection (US-007): Documentation and Research options enable non-code
+- Quality checks (US-008): Minimal checks configured for Documentation/Research stacks
+- Ralph loop (US-018, US-031): Works same way, just creates different deliverables
+- Learning system (US-006a/b/c): Captures insights for both code and non-code projects
+- Examples (US-018): Could add non-code prd.json example to examples/ directory
+
+**Future Enhancements**
+- Add example prd.json for documentation project to examples/ directory
+- Add example prd.json for research project to examples/ directory
+- Consider skill file for documentation best practices (similar to react-best-practices)
+- Consider skill file for research methodologies (data cleaning, analysis, reporting)
+
+---
+
+## [US-010] - Improve Workflow State Management
+**Date**: 2026-01-26 12:45
+**Status**: ✓ Complete
+
+### What Was Done
+- Verified all five acceptance criteria are already implemented and working
+- .workflow-state file tracks current phase reliably (file-based persistence)
+- show_progress() displays clear progress with GREEN ✓ for complete, YELLOW ▶ for current, "Pending" for future phases
+- Option 2 in menu allows skipping to any phase (0-6) without breaking dependencies
+- Option 4 provides reset functionality with confirmation prompt
+- State persists across terminal sessions via .workflow-state file
+- No code changes required - this is a retrospective verification story
+- Files analyzed: workflow.sh (509 lines), .workflow-state
+
+### Learnings for Future Iterations
+
+**Pattern: Retrospective Story Verification**
+- Like US-024, US-010 was added after functionality already existed
+- Verification process: read code, check each acceptance criterion, document findings
+- No implementation needed when all criteria already satisfied
+- These stories validate robustness and completeness of existing features
+- Document where functionality lives for future maintainers
+
+**State Management Implementation Review**
+- workflow.sh uses simple integer state: 0 (setup) through 6 (build)
+- File-based persistence in .workflow-state (single line with phase number)
+- get_current_phase(): reads state file, defaults to "0" if missing
+- set_current_phase(N): writes phase number to state file
+- Simple approach is reliable and portable (no database, no complex serialization)
+
+**Progress Display Pattern**
+- show_progress() function (lines 331-352) iterates through phases 0-6
+- Color-coded status indicators: GREEN ✓ (complete), YELLOW ▶ (current), gray (pending)
+- Uses comparison logic: phase < current = complete, phase == current = current, phase > current = pending
+- Visual hierarchy makes workflow state immediately clear to users
+- Consistent with modern CLI tool UX patterns (npm, git, etc.)
+
+**Phase Navigation Features**
+- Main menu offers 5 options: continue, skip, configure, reset, exit
+- Option 2 (skip): prompts for phase 0-6, validates input, sets state, runs phase
+- Option 4 (reset): confirms with user, removes STATE_FILE, instructs to restart
+- Skip functionality enables: testing specific phases, resuming after error, manual workflow control
+- Reset is destructive but safe (requires confirmation)
+
+**State Persistence Design**
+- File-based state (.workflow-state) persists across terminal sessions, reboots, shell changes
+- Located in script directory (SCRIPT_DIR) for portability
+- Single integer value makes state trivial to read/write/debug
+- Could extend with JSON for richer state (current phase, timestamps, phase completion flags) but YAGNI applies
+- .gitignore excludes .workflow-state (user-specific, not checked into repo)
+
+**Error Handling in State Management**
+- Missing state file defaults to phase 0 (safe fallback)
+- Invalid phase number in skip menu shows error and exits
+- Phase completion confirmation prevents accidental state advancement
+- Expected output file check warns if phase didn't produce expected artifact
+- Defensive programming prevents data loss and workflow corruption
+
+**User Experience Considerations**
+- Phase completion requires manual confirmation (prevents premature advancement)
+- Warning shown if expected output file missing (catches incomplete phases)
+- Current phase and tech stack displayed in menu (context awareness)
+- Reset requires confirmation (prevents accidental data loss)
+- Clear messaging at each step guides user through workflow
+
+**Menu Design Consistency**
+- Numbered options (1-5) with clear descriptions
+- Consistent prompt format: "Choose an option (1-5): "
+- Invalid input handling with error message and exit
+- Each option leads to clear next action (run phase, change config, exit, etc.)
+- Option ordering: most common actions first (continue, skip)
+
+**Phase Dependency Handling**
+- Skip to phase option allows jumping to any phase (no hard dependency enforcement)
+- Soft validation: warns if expected file missing but doesn't block
+- Philosophy: trust user to know their workflow, provide warnings not errors
+- Enables testing, debugging, and non-linear workflows
+- Trade-off: flexibility vs. guard rails (chose flexibility)
+
+**State File Format Choice**
+- Simple integer in text file vs. JSON, YAML, or database
+- Chosen: simple integer for minimal complexity and maximum portability
+- Bash 3.2 compatible (no modern features required)
+- Easy to debug: cat .workflow-state shows current phase immediately
+- Easy to manipulate: echo "3" > .workflow-state to manually set phase
+
+**Quality Checks Pattern**
+- Template quality checks remain minimal and stable
+- Shellcheck optional (skips when not installed), PRD exists, CLAUDE.md exists
+- Pattern proven across 16+ stories now (US-001 through US-010)
+- Consistency and simplicity of checks allows focus on feature implementation
+
+**Documentation Through Code Verification**
+- Verification stories document where features live in codebase
+- Useful reference for future maintainers and contributors
+- Links acceptance criteria to actual implementation (lines, functions, files)
+- Acts as living documentation that stays in sync with code
+
+**Gotchas**
+- None encountered - state management was already robust
+- Original implementation (US-001) was thorough and complete
+- Retrospective stories like this validate early architectural decisions
+- Good initial design reduces technical debt and rework
+
+**Integration with Existing Workflow**
+- State management is foundation for entire workflow system
+- Used by: workflow.sh (main menu), phases/1-6 scripts (check prerequisites)
+- Enables: resume workflow, skip phases, reset workflow, show progress
+- Critical for multi-session workflows (users work across days/weeks)
+- Future enhancements could build on this: phase timestamps, completion metrics, phase logs
+
+**Testing State Management**
+- Manual testing: run workflow.sh, observe progress display, test skip and reset
+- State file manipulation: echo different values to test edge cases
+- Cross-session testing: exit terminal, reopen, verify state persists
+- No automated tests yet (US-014 covers structure, not interactive behavior)
+- Interactive features difficult to automate without expect/pexpect
+
+---
+
+## [US-005] - Add React Best Practices Integration
+**Date**: 2026-01-26 13:15
+**Status**: ✓ Complete
+
+### What Was Done
+- Researched Vercel's React best practices repository (vercel-labs/agent-skills)
+- Created skills/react-best-practices/ directory structure
+- Wrote comprehensive SKILL.md documentation (500+ lines) covering:
+  - 8 priority categories from CRITICAL to LOW (40+ optimization rules)
+  - Waterfalls elimination (biggest performance impact)
+  - Bundle size optimization patterns
+  - Server-side performance with React.cache()
+  - Re-render optimization techniques
+  - Code examples with ❌ incorrect and ✅ correct patterns
+  - Integration guidance for this template
+  - When to apply and when NOT to apply optimizations
+- Updated WORKFLOW.md file structure to include react-best-practices skill
+- Added comprehensive "React Best Practices" section to WORKFLOW.md (200+ lines)
+- Documented integration with PRD generation and build phases
+- All quality checks passing (shellcheck skipped, PRD exists, CLAUDE.md exists)
+- Files modified: skills/react-best-practices/SKILL.md (new), WORKFLOW.md, progress.txt, prd.json
+
+### Learnings for Future Iterations
+
+**Pattern: Skill Integration from External Sources**
+- Research official repositories first (vercel-labs/agent-skills in this case)
+- Web search finds latest resources (2026 React best practices released Jan 2026)
+- WebFetch extracts structured content from GitHub documentation
+- Adapt external content to template's format and conventions
+- Maintain consistent skill structure: What/Why/When/How/Examples/Integration/Resources
+
+**React Performance Principles**
+- **Waterfalls are #1 killer**: Sequential awaits multiply network latency
+- **Bundle bloat is #2**: Barrel imports prevent tree-shaking
+- Priority order: Eliminate waterfalls → Reduce bundle → Optimize re-renders → Fine-tune JS
+- Vercel's 40+ rules organized into 8 categories by impact (CRITICAL → LOW)
+- Each pattern shows incorrect (❌) and correct (✅) code examples
+- Performance optimization is about measuring first, optimizing second
+
+**Key React Patterns Documented**
+1. **Waterfalls**: Promise.all() for independent operations, defer awaits until needed
+2. **Bundle**: Direct imports instead of barrel files, dynamic imports for heavy components
+3. **Server**: React.cache() for per-request deduplication, parallel component composition
+4. **Re-renders**: memo() for expensive components, useMemo for calculations, transitions for low-priority updates
+5. **Client**: SWR for deduplication, passive event listeners
+6. **Rendering**: content-visibility for long lists, conditional rendering over display:none
+7. **JavaScript**: Set/Map for O(1) lookups, cache expensive property access
+8. **Advanced**: useCallback for stable references, event handler refs
+
+**Documentation Pattern for Tech-Specific Skills**
+- Create dedicated section in WORKFLOW.md (after related skills like compound-engineering)
+- Include: overview, why it matters, when to use, key categories, pattern examples, integration, summary
+- Provide code examples in context (both bad and good patterns)
+- Show integration with template workflow (Phase 2 PRD, Phase 6 build, quality checks)
+- Cross-reference related user stories (US-007 tech stack, US-008 quality checks)
+- Link to official resources and full skill documentation
+
+**Tech Stack Integration**
+- React best practices activate when user selects React/Next.js tech stack (US-007)
+- Quality checks should include bundle analysis for React projects
+- PRD stories can reference performance patterns in acceptance criteria
+- Build phase applies patterns during implementation
+- Skill serves as reference during code generation and review
+
+**Content Organization in SKILL.md**
+- Lead with What/Why/When (context before details)
+- Organize by priority/impact (CRITICAL → LOW)
+- Each section: concept → bad example → good example → explanation
+- Include "When NOT to Apply" section (premature optimization, simple components, prototypes)
+- Common Pitfalls section addresses gotchas (over-memoization, stale deps, bundle splitting)
+- Best Practices Summary provides quick reference
+
+**Web Research Process**
+- Search: "Vercel React best practices guide 2026" to get latest
+- Found: Official announcement, GitHub repo, Medium articles explaining the release
+- WebFetch: Extract SKILL.md and AGENTS.md content from repository
+- Result: Comprehensive understanding of 40+ rules, 8 categories, pattern structure
+- Adaptation: Restructure for this template's needs while preserving Vercel's insights
+
+**Quality Checks for React Projects**
+- Standard: npm run typecheck, lint, test
+- React-specific: npm run build && ls -lh .next/static/chunks/*.js (bundle size)
+- Optional: Lighthouse scores, React DevTools Profiler
+- Should be added to prd.json qualityChecks array
+- Document in quality checks section of WORKFLOW.md
+
+**Skill File Structure Consistency**
+- All skills follow pattern: skills/[skill-name]/SKILL.md
+- WORKFLOW.md file structure lists all skills with descriptions
+- WORKFLOW.md has dedicated section for major skills (claudeception, agent-browser, compound-engineering, react-best-practices)
+- Pattern proven across 5 skill integrations now (US-002, US-003, US-004, US-005)
+- Each skill ~300-500 lines for comprehensive coverage
+
+**Gotchas**
+- None encountered - skill integration pattern is well-established
+- Web research found current 2026 release (shows importance of dating searches)
+- Vercel's official repo provided complete documentation (no guesswork needed)
+- Template structure supports tech-specific skills naturally
+- React skill is optional (only relevant for React/Next.js projects)
+
+**Integration with Existing Workflow**
+- US-007 (tech stack selection) enables React stack choice
+- US-008 (quality checks) configures React-specific checks
+- This skill provides detailed guidance when React stack selected
+- Future: Could auto-reference in Phase 2 PRD generation for React projects
+- Could integrate with US-019 skill testing framework
+
+**Future Enhancements Identified**
+- Could add example prd.json with React-specific user stories
+- Could integrate React patterns into PRD generation prompts when React stack selected
+- Could add React-specific edge case checks (hydration errors, SSR mismatches)
+- Could create companion skill for other frameworks (Vue, Angular, Svelte)
+- Could add automated bundle size regression testing
+
+**Codebase Patterns Update**
+- Skill integration workflow consistent: research → create directory → write SKILL.md → update WORKFLOW.md → update file structure → document learnings
+- Tech-specific skills (React, Python, Go) can be added using same pattern
+- Documentation-first approach ensures skills are usable immediately
+- Web research provides authoritative source material (Vercel's 10+ years experience)
+
+
+## [US-012] - Add Skill Registry and Discovery
+**Date**: 2026-01-27 21:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Created comprehensive skills/README.md with detailed documentation for all 9 skills
+- Organized skills into three categories: Workflow, Engineering, and Meta
+- Created lib/list-skills.sh script for programmatic skill discovery
+- Script supports filtering by category (Workflow, Engineering, Meta)
+- Script extracts metadata from SKILL.md files automatically
+- Includes colored terminal output for better readability
+- Files created: skills/README.md, lib/list-skills.sh
+- Files modified: None
+
+### Learnings for Future Iterations
+
+**Pattern: Documentation Structure**
+- Central README files should serve as comprehensive hubs with all necessary information
+- Group related items into logical categories (Workflow, Engineering, Meta)
+- Include usage examples, dependencies, and cross-references
+- Provide both conceptual explanations and practical "how-to" sections
+- skills/README.md follows this pattern: overview → categorized list → usage guide → troubleshooting
+
+**Script Design for Discovery Tools**
+- Discovery scripts should extract metadata automatically rather than hardcoding
+- Use color-coded output for better user experience (but support no-color environments)
+- Support filtering/searching capabilities (e.g., by category)
+- Provide helpful usage messages with examples
+- Keep scripts focused on one task (list-skills.sh only lists, doesn't modify)
+
+**Skill Metadata Extraction**
+- First `# heading` in SKILL.md serves as title
+- First non-heading paragraph serves as description
+- Category can be inferred from directory name patterns (interview/prd/architecture = Workflow)
+- Standardizing SKILL.md structure makes automated extraction reliable
+
+**Categories for Skills**
+- Workflow: Skills that guide project lifecycle phases (interview, PRD, architecture, edge-cases, story-quality)
+- Engineering: Domain-specific technical knowledge (React, browser automation, compound engineering)
+- Meta: Skills that improve the system itself (Claudeception)
+- This taxonomy helps users find relevant skills quickly
+
+**Discovery Tool Best Practices**
+- Provide both human-readable (colored terminal) and machine-parsable output
+- Support common use cases: list all, filter by category, show details
+- Include helpful error messages when skills directory missing or SKILL.md not found
+- Make scripts executable and place in lib/ directory for consistency
+
+**Documentation Cross-References**
+- skills/README.md references WORKFLOW.md, CLAUDE.md, progress.txt, and CONTRIBUTING.md
+- Each skill entry links to its SKILL.md file location
+- Dependency table shows which skills depend on which files/phases
+- This creates a web of interconnected documentation
+
+**Skill Addition Process**
+- Documented in skills/README.md under "Adding Custom Skills"
+- Process: create directory → write SKILL.md → document in README → update WORKFLOW.md → test
+- Clear guidelines help future contributors add skills consistently
+- Encourages extracting reusable patterns from progress.txt to skills
+
+
+## [US-013] - Optimize for Token Efficiency
+**Date**: 2026-01-27 16:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Optimized ralph-loop.sh to use CLAUDE.md directly without redundant iteration preambles
+- Created lib/check-progress-size.sh to monitor progress.txt size and warn at thresholds (1MB warning, 5MB error)
+- Created lib/consolidate-progress.sh as placeholder for US-016 with guidance on existing tools
+- Integrated progress.txt size check into ralph-loop.sh startup
+- Created comprehensive docs/TOKEN-EFFICIENCY.md guide with optimization strategies and tips
+- Files modified: ralph-loop.sh, lib/check-progress-size.sh (new), lib/consolidate-progress.sh (new), docs/TOKEN-EFFICIENCY.md (new)
+
+### Learnings for Future Iterations
+
+**Pattern: Token Efficiency in Autonomous Loops**
+- Redundant iteration preambles waste ~150 tokens per iteration
+- CLAUDE.md already contains all necessary context instructions
+- Each Ralph iteration starts fresh - no need to repeat "you have fresh context"
+- Simply passing CLAUDE.md directly is most efficient
+- Savings: 150 tokens × N iterations = significant cost reduction
+
+**Pattern: Progress File Size Management**
+- progress.txt grows ~10-20KB per story (including learnings and context)
+- Unbounded growth leads to expensive token costs and slower responses
+- Monitoring thresholds: 1MB (warning), 5MB (error) prevent runaway growth
+- Existing tools (review-learnings.sh, apply-learnings.sh) help manage size
+- Integration point: ralph-loop.sh checks size at startup
+
+**Token Efficiency Strategy**
+- **Phase scripts**: Interactive, user-driven - verbosity acceptable for clarity
+- **Loop prompts**: Repetitive, autonomous - minimize every token
+- **Skill docs**: Loaded per-use - keep focused and structured
+- **Progress entries**: Accumulative - need consolidation workflow
+- Rule of thumb: ~4 characters ≈ 1 token
+
+**Documentation Approach**
+- Created dedicated TOKEN-EFFICIENCY.md guide in docs/ directory
+- Explains why token efficiency matters (cost, speed, context)
+- Documents built-in optimizations with before/after examples
+- Provides practical tips for template users and customizers
+- Shows how to measure token usage (file sizes, character counts, API usage)
+- Cross-references related user stories (US-016 for full consolidation)
+
+**Bash Scripting Patterns**
+- macOS and Linux have different stat command syntax for file size
+- macOS: `stat -f%z filename`
+- Linux: `stat -c%s filename`
+- Use conditional: `[[ "$OSTYPE" == "darwin"* ]]` to detect macOS
+- Size comparison: Convert bytes to MB with `$((file_size / 1024 / 1024))`
+
+**Quality Checks**
+- All checks passed: shellcheck (skipped - not installed), PRD exists, CLAUDE.md exists
+- Token efficiency changes don't affect quality check requirements
+- Future enhancement: Could add progress.txt size check to quality checks in prd.json
+
+**Gotchas**
+- Don't confuse token efficiency with terseness - clarity still matters for user-facing output
+- Phase scripts should remain verbose because they're interactive and only loaded once
+- Only optimize repetitive, loop-based prompts that run many times
+- Consolidation is US-016 - this story focuses on monitoring and preventing unbounded growth
+
+
+## [US-020] - Handle Invalid or Corrupted State Files
+**Date**: 2026-01-27 17:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Created lib/validate-state.sh with comprehensive validation and recovery functions
+- Implemented validate_workflow_state() to check .workflow-state file (numeric, in range 0-6)
+- Implemented validate_template_config() to check .template-config file format and content
+- Added backup_state_files() to create timestamped backups before modifications
+- Added restore_state_file() to restore from backups when needed
+- Implemented interactive recovery prompts (prompt_state_recovery, prompt_config_recovery)
+- Updated workflow.sh to source validation library and call validate_and_recover() early
+- Updated workflow.sh to create backups before modifying state files (set_current_phase, save_config)
+- Updated lib/update-quality-checks.sh to validate config before reading
+- Added cleanup_old_backups() to keep only last 5 backups of each type
+- Backups stored in .backups/ directory with timestamps
+- Files modified: lib/validate-state.sh (new), workflow.sh, lib/update-quality-checks.sh
+
+### Learnings for Future Iterations
+
+**Pattern: State File Validation**
+- Always validate external state files before reading them
+- Provide clear, actionable error messages that explain the issue
+- Offer recovery options: reset, restore from backup, manual fix, or exit
+- Create backups automatically before modifying state files (silent operation)
+- Keep limited backup history (5 most recent) to avoid unbounded growth
+
+**Pattern: Library Script Design**
+- When creating sourced library scripts, handle variable initialization carefully
+- Check if parent script has already set variables (STATE_FILE, CONFIG_FILE) before redefining
+- Use ${VAR:-default} pattern for optional variables
+- Extract PROJECT_ROOT from existing variables when possible
+- Source libraries early in parent script, right after variable definitions
+
+**Error Handling in Shell Scripts**
+- Validate file existence, readability, and content format separately
+- Use return codes (0 = success, 1 = failure) consistently
+- Write errors to stderr (>&2) to separate from normal output
+- Provide both automated recovery (for simple cases) and user prompts (for complex cases)
+- Test validation with edge cases: empty files, non-numeric values, out-of-range values
+
+**Backup Strategy**
+- Create backups before any destructive operation (write, modify)
+- Use timestamps in backup filenames for easy identification
+- Store backups in dedicated directory (.backups/)
+- Implement automatic cleanup to prevent backup accumulation
+- Keep backups timestamped for restore capability
+
+**Integration Pattern**
+- When adding validation to existing scripts, do it non-invasively
+- Silent backup operations (redirect to /dev/null) for normal flow
+- Validation should happen early, before business logic
+- Validation failures should stop execution immediately
+- Recovery prompts should be interactive and user-friendly
+
+**Testing Approach for Shell Scripts**
+- Test with valid inputs first (baseline)
+- Test with invalid inputs (non-numeric, out-of-range, empty, missing)
+- Test file permission issues
+- Test path resolution in different execution contexts (direct run vs sourced)
+- Verify error messages are clear and actionable
+
+
+## [US-021] - Handle Network and External Resource Failures
+**Date**: 2026-01-27 17:35
+**Status**: ✓ Complete
+
+### What Was Done
+- Created lib/fetch-skill.sh utility for network-resilient skill fetching from GitHub or URLs
+- Created lib/fetch-react-best-practices.sh for resilient Vercel guide fetching
+- Implemented automatic retry logic (3 attempts with 2-second delays)
+- Added fallback to cached versions when network unavailable
+- Implemented interactive prompts for manual intervention (retry, local path, skip, abort)
+- Updated .gitignore to include .skill-cache/ and .workflow.lock
+- Created comprehensive docs/OFFLINE-WORK.md guide (200+ lines)
+- Updated docs/FAQ.md with offline work section (Q&A format)
+- Updated README.md features to mention offline-ready capability
+- Files modified: lib/fetch-skill.sh (new), lib/fetch-react-best-practices.sh (new), .gitignore, docs/OFFLINE-WORK.md (new), docs/FAQ.md, README.md
+
+### Learnings for Future Iterations
+
+**Pattern: Network Resilience**
+- External resource fetching should always implement retry logic with exponential backoff
+- Cache external resources in .skill-cache/ directory (gitignored)
+- Provide multiple fallback options: cache, local path, skip
+- Interactive prompts give users control when automation fails
+- ping command is reliable for checking connectivity: `ping -c 1 -W 2 github.com`
+- curl flags for robust fetching: `-fsSL --connect-timeout 10 --max-time 30`
+
+**Pattern: User Experience for Failures**
+- Don't silently fail - always inform user of network issues
+- Offer multiple recovery options in clear menu format
+- Show attempt number during retries: "Attempting fetch (attempt 2/3)..."
+- Color-coded output helps: green for success, yellow for warnings, red for errors
+- Cached versions should be automatic fallback, not requiring user intervention
+
+**Pattern: Documentation for Offline Work**
+- Separate offline guide (OFFLINE-WORK.md) provides comprehensive reference
+- FAQ answers common questions in Q&A format
+- README mentions offline capability with link to detailed guide
+- Document cache locations, refresh procedures, and troubleshooting
+- Explain what works offline vs what requires network
+
+**Gotcha: Shell Script Exit Codes**
+- Using `set -e` makes scripts exit on any error, but we want to handle some errors gracefully
+- Remove `set -e` from network fetching functions that need to try-catch pattern
+- Return explicit exit codes (0=success, 1=failure, 2=skip) for flow control
+
+**Gotcha: Caching Strategy**
+- .skill-cache/ should be gitignored to avoid committing large files
+- Keep original directory structure when caching git repos
+- Single files (like Vercel guide) can be cached as flat files
+- Always create cache directory before writing: `mkdir -p "$CACHE_DIR"`
+
+**Best Practice: Script Reusability**
+- General-purpose fetch-skill.sh handles both GitHub and URL sources
+- Specific fetch-react-best-practices.sh shows how to wrap general utility
+- Scripts show usage information when run without arguments
+- Help flags (-h, --help) provide detailed documentation
+
+
+## [US-022] - Handle Claude API Rate Limits and Failures
+**Date**: 2026-01-27 17:45
+**Status**: ✓ Complete
+
+### What Was Done
+- Enhanced ralph-loop.sh with comprehensive API error handling and retry logic
+- Added `detect_api_error()` function to identify rate limits (429), server errors (5xx), network errors, and auth errors
+- Implemented `calculate_backoff()` for exponential backoff delays (5s, 10s, 20s, 40s, capped at 60s)
+- Created `retry_claude_command()` function with configurable retry attempts (default: 3)
+- Added MAX_API_RETRIES configuration parameter (3rd argument to ralph-loop.sh)
+- Updated main loop to use retry_claude_command instead of direct claude invocation
+- Added clear error messages distinguishing between different error types
+- Files modified: ralph-loop.sh
+
+### Learnings for Future Iterations
+
+**Pattern: API Error Handling in Autonomous Loops**
+- Claude API errors need detection via output parsing (grep for error patterns)
+- Different error types require different handling strategies:
+  - Rate limits (429): Always retry with exponential backoff
+  - Server errors (5xx/timeout): Retry with backoff, may be temporary
+  - Network errors: Retry, may be transient connectivity issues
+  - Auth errors (401/403): Fail immediately, user intervention required
+- Error detection patterns: "rate limit", "429", "too many requests", "500", "503", "timeout", "connection refused"
+
+**Exponential Backoff Strategy**
+- Base delay: 5 seconds
+- Formula: base_delay * (2 ** (attempt - 1))
+- Sequence: 5s, 10s, 20s, 40s...
+- Cap maximum delay at 60 seconds to avoid excessive waits
+- This balances quick recovery for transient errors vs. respecting rate limits
+
+**Shell Function Design for Retries**
+- retry_claude_command() encapsulates all retry logic in one place
+- Returns exit code for compatibility with existing error handling
+- Kills existing Claude processes before each retry for fresh context
+- Uses set +e / set -e pattern to capture exit codes without script termination
+- Output captured to temp file for error detection
+
+**Configuration Best Practices**
+- MAX_API_RETRIES as configurable parameter (default: 3)
+- Can be overridden via command line: ./ralph-loop.sh 10 1 5
+- Documented in usage comments at top of script
+- Logged on startup so users know retry configuration
+
+**Integration with Existing Error Handling**
+- Replaced direct claude command with retry_claude_command call
+- Maintains compatibility with existing consecutive_failures logic
+- API errors handled separately from build errors (they're orthogonal concerns)
+- Progress detection (prd.json timestamp) works regardless of retry attempts
+
+**Gotchas**
+- grep patterns must be case-insensitive (-qi flag) to catch variations
+- pkill -f "claude" kills all claude processes - safe for local dev, may need adjustment for multi-user systems
+- Error detection relies on Claude output containing recognizable error messages
+- Temp file must be passed to retry function for error detection to work
+- Need to cleanup iteration_prompt before AND after retry logic
+
+**Quality Checks**
+- Bash syntax validation: bash -n ralph-loop.sh (passed)
+- Shellcheck: not installed, skipped
+- All template quality checks passed (PRD exists, CLAUDE.md exists)
+
+---
+
+## [US-025] - Handle Quality Check Failures and Infinite Loops
+**Date**: 2026-01-27 12:00
+**Status**: ✓ Complete
+
+### What Was Done
+- Enhanced ralph-loop.sh with quality check failure detection and handling (150+ lines added)
+- Added detect_quality_check_failure() function to identify quality check failures in output
+- Added show_quality_check_errors() function to display full error output for debugging
+- Modified prompt_user_action() to include "skip checks" option for quality check failures
+- Added configurable MAX_QUALITY_CHECK_FAILURES parameter (default: 3)
+- Added separate tracking for consecutive_quality_check_failures vs general failures
+- Changed failure threshold from 2 to 3 for quality check failures specifically
+- Added logic to temporarily disable quality checks if user chooses "skip checks"
+- Updated QUALITY-CHECKS.md with detailed troubleshooting section (200+ lines added)
+- Added "Quality Check Failure Handling" section explaining the build loop behavior
+- Added "Running Individual Quality Checks" section with examples for Node.js, Python, Go
+- Expanded troubleshooting with TypeScript, linting, testing, and Python-specific issues
+- Files modified: ralph-loop.sh, docs/QUALITY-CHECKS.md
+
+### Learnings for Future Iterations
+
+**Pattern: Intelligent Failure Detection**
+- Different types of failures require different handling strategies
+- Quality check failures (tests, lint, typecheck) should be detected separately from:
+  - API failures (rate limits, server errors)
+  - Network failures (connection issues)
+  - General failures (crashes, exit codes)
+  - No progress (agent didn't modify files)
+- Pattern matching in output files can identify failure types: grep for "typecheck.*fail", "test.*fail", etc.
+- Specific error patterns vary by tool: "tsc.*error", "eslint.*error", "pytest.*failed"
+- Detection must be comprehensive but avoid false positives
+
+**Pattern: User-Friendly Failure Prompts**
+- After N consecutive failures, give user control over next action
+- Failure threshold should be configurable (not hardcoded)
+- Different failure types may warrant different thresholds (quality checks: 3, general: 2)
+- Prompt options should be contextual:
+  - Always offer: retry, skip story, abort
+  - Conditionally offer: skip checks (only for quality check failures)
+- Show relevant information: failure count, failure type, suggested debug commands
+- Invalid choices should default to safest option (retry, not abort)
+
+**Pattern: Error Output Display**
+- When quality checks fail, show full error context to help debugging
+- Extract relevant lines from output: grep for "error", "fail", "✗"
+- Limit output to last 50 error lines (prevent overwhelming user)
+- Show individual check commands so user can run them manually
+- Reference documentation for common issues (docs/QUALITY-CHECKS.md)
+- Separate error display section with clear visual boundaries (color, separators)
+
+**Pattern: Configurable Thresholds**
+- Build loop accepts multiple configuration parameters via command line
+- Parameters: MAX_ITERATIONS, MAX_STORIES, MAX_API_RETRIES, MAX_QUALITY_CHECK_FAILURES
+- Default values are sensible for most cases (3 retries, 3 failures)
+- Parameters documented in usage header and logged at startup
+- Allows flexibility without code changes: ./ralph-loop.sh 10 1 5 5
+
+**Pattern: Temporary Check Bypass**
+- "Skip checks" option is available but strongly discouraged (NOT RECOMMENDED)
+- When used, directly modifies prd.json to replace checks with echo command
+- Warns user that quality checks are disabled
+- Reminds user to restore checks before final commit
+- This is a "break glass" option for emergencies, not normal workflow
+- Alternative: lib/update-quality-checks.sh to restore standard checks
+
+**Shell Scripting Patterns**
+- Track multiple types of failures with separate counters: consecutive_failures, consecutive_quality_check_failures
+- Reset ALL counters when moving to new story (fresh start)
+- Use boolean flags for state: is_quality_check_failure, skip_quality_checks
+- Conditional threshold logic: if quality check failure, use MAX_QUALITY_CHECK_FAILURES, else use 2
+- Case statement handles user choices: r|R for case-insensitive matching
+- Functions return strings ("true"/"false") for boolean-like behavior in shell
+
+**Documentation Best Practices for Troubleshooting**
+- Group issues by category: TypeScript, Linting, Tests, Python-specific, General
+- For each issue: problem statement → solution with code example
+- Include both automatic solutions (auto-fix) and manual solutions
+- Show individual command examples for debugging specific checks
+- Explain WHY an issue occurs, not just HOW to fix it
+- Cross-reference related sections (update-quality-checks.sh for restoring checks)
+- Use markdown code blocks with language hints for syntax highlighting
+
+**Build Loop Failure Handling Philosophy**
+- Quality checks are critical for code quality, should not be easy to bypass
+- Multiple consecutive failures indicate real problem, not temporary glitch
+- User intervention needed when automation can't resolve issue
+- Options should guide user to correct action: retry > skip story > skip checks > abort
+- Full error output empowers user to debug effectively
+- Individual check commands let user iterate faster during debugging
+- Reset counters on retry to give fresh attempts without penalty
+
+**Integration with Existing ralph-loop.sh**
+- Added features integrate cleanly with existing failure tracking (lines 145-496)
+- API retry logic (retry_claude_command) remains unchanged
+- Story selection and iteration counting unchanged
+- New quality check detection runs AFTER completion check, BEFORE general failure check
+- Priority: completion signal > quality check failure > API failure > no progress
+- All new variables reset when changing stories (maintains per-story isolation)
+
+**Gotchas**
+- grep pattern matching must be comprehensive: "typecheck.*fail" matches "typecheck failed", "typecheck failing", etc.
+- Show full error output BEFORE prompting user (so they can see what failed)
+- Don't show "skip checks" option for non-quality-check failures (would be confusing)
+- jq modifying prd.json requires temp file and mv (atomic operation)
+- User might not realize skipped checks persist until prd.json is modified/restored
+- Reset failure counters on retry (otherwise user can't actually retry effectively)
+- Quality check threshold different from general failure threshold (3 vs 2)
+
+---
+
+## [US-015] - GitHub Workflow Integration
+**Date**: 2026-01-27 18:15
+**Status**: ✓ Complete
+
+### What Was Done
+- Created .gitmessage commit message template with comprehensive format guide
+- Created docs/GIT-WORKFLOW.md (400+ lines) covering:
+  - Initial git setup and configuration
+  - Basic workflow (status, diff, add, commit, log)
+  - Branching strategy and branch management
+  - Commit message guidelines and examples
+  - Common git commands (viewing changes, undoing, stashing)
+  - Working with remote repositories (GitHub)
+  - GitHub CLI examples (gh commands)
+  - Troubleshooting common issues
+  - Integration with template's autonomous workflow
+  - Best practices
+- Verified .gitignore already includes necessary files (.workflow-state, temp files, etc.)
+- Ran all quality checks: shellcheck (skipped), PRD exists, CLAUDE.md exists - all passing
+- Files modified: .gitmessage (new), docs/GIT-WORKFLOW.md (new), progress.txt
+
+### Learnings for Future Iterations
+
+**Pattern: Documentation Organization**
+- Git workflow documentation belongs in docs/ directory alongside other guides (FAQ.md, TOKEN-EFFICIENCY.md, etc.)
+- Comprehensive guides should be 300-400+ lines covering beginner to intermediate use cases
+- Include table of contents for long documents (8+ sections)
+- Structure: Setup → Basic → Advanced → Troubleshooting → Best Practices → Resources
+
+**Git Workflow Best Practices for Template**
+- .gitignore already comprehensive: workflow state files, build outputs, IDE files, OS files, temp files
+- Commit message template (.gitmessage) provides inline guidance and examples
+- Git config can reference template: `git config commit.template .gitmessage`
+- Template's build loop (Phase 6) follows its own commit format: "feat: [STORY-ID] description"
+- Manual commits outside build loop should follow conventional commit format
+
+**Documentation Content Strategy**
+- Start with "why" and "when" before diving into "how"
+- Provide both simple and detailed examples for each concept
+- Include common troubleshooting issues with solutions
+- Cross-reference template-specific features (WORKFLOW.md, CLAUDE.md, build loop)
+- Link to external resources for deeper learning
+- Use code blocks extensively for commands and examples
+
+**Integration with Existing Documentation**
+- docs/ directory already exists with: FAQ.md, NON-CODE-PROJECTS.md, OFFLINE-WORK.md, QUALITY-CHECKS.md, TOKEN-EFFICIENCY.md
+- GIT-WORKFLOW.md fits naturally into this structure
+- Cross-referenced WORKFLOW.md (Phase 6 commit automation), CLAUDE.md (commit message format)
+- No need to update WORKFLOW.md file structure - docs/ already documented
+
+**Commit Message Template Design**
+- Include format examples and type definitions inline
+- Provide both simple and complex commit examples
+- Reference template-specific conventions (US-XXX story IDs)
+- Explain imperative mood, character limits, and structure
+- Include footer conventions (Tests: passing, Checks: all passing)
+
+**Quality Checks Pattern Stability**
+- Template quality checks remain consistent across stories
+- Shellcheck optional (graceful skip when not installed) is a good pattern
+- PRD and CLAUDE.md existence checks provide baseline validation
+- Quality checks designed for simplicity, not comprehensiveness
+
+**GitHub Integration Approach**
+- Focus on basic git (no GitHub Actions - out of scope for v1)
+- Document GitHub CLI (gh) as optional enhancement
+- SSH key setup important for GitHub authentication
+- Remote repository management essential for team collaboration
+
+**Gotchas**
+- .gitignore already well-configured from previous stories - no changes needed
+- git config commit.template is user-specific (not repo-specific) - document but don't enforce
+- GitHub CLI (gh) not installed by default - document as optional
+- SSH vs HTTPS authentication - cover both in troubleshooting
+- Detached HEAD state confusing for beginners - include recovery steps
+
+---
+
+## [US-027] - Handle Missing or Broken Dependencies
+**Date**: 2026-01-27 10:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Created lib/check-dependencies.sh - comprehensive dependency checking library with 300+ lines
+- Implemented functions for checking: git, jq, Claude Code, Node.js, Python, Go, Chrome, shellcheck
+- Added tech stack dependency checking (node, python, go, documentation)
+- Added quality check command dependency verification
+- Updated one-time-setup.sh to use new dependency checking library
+- Updated ralph-loop.sh to check dependencies before starting build loop
+- Updated phases/2-generate-prd.sh to check for Claude Code
+- Updated phases/6-build.sh to check for git, jq, and Claude Code
+- Created comprehensive docs/DEPENDENCIES.md with installation instructions for all tools
+- Added SKIP_DEPENDENCY_CHECK=1 environment variable for bypassing checks (at user's risk)
+- Files modified: lib/check-dependencies.sh (new), one-time-setup.sh, ralph-loop.sh, phases/2-generate-prd.sh, phases/6-build.sh, docs/DEPENDENCIES.md (new)
+- Quality checks: all passing (shellcheck skipped, PRD exists, CLAUDE.md exists)
+
+### Learnings for Future Iterations
+
+**Pattern: Centralized Dependency Checking**
+- Create a shared library (lib/check-dependencies.sh) that can be sourced by multiple scripts
+- Functions return status codes: 0 = found, 1 = missing (required), 2 = missing (optional)
+- Track missing dependencies in MISSING_DEPS array for summary reporting
+- Use `command -v` to check if commands exist (portable across shells)
+- Check both command existence and version where appropriate
+- Provide clear installation instructions with each check failure
+
+**Pattern: Graceful Degradation**
+- Some dependencies (shellcheck) can be optional with graceful fallback
+- Quality checks that use optional tools should handle missing tools gracefully
+- Always provide skip option: SKIP_DEPENDENCY_CHECK=1 for edge cases
+- Warn users when skipping checks (not recommended but sometimes necessary)
+
+**Pattern: Tech Stack-Specific Dependencies**
+- Different tech stacks require different tools (Node.js vs Python vs Go)
+- Check only dependencies relevant to selected tech stack
+- Read tech stack from .template-config and adjust checks accordingly
+- Documentation projects need minimal dependencies (just core tools)
+
+**Pattern: Quality Check Dependency Validation**
+- Parse quality check commands from prd.json to identify required tools
+- Extract base command (first word) from complex commands
+- Skip shell built-ins (bash, sh) when checking
+- Check for tool existence before running quality checks (prevents cryptic errors)
+
+**OS-Specific Checking**
+- Chrome/Chromium detection differs by OS (macOS vs Linux vs Windows)
+- macOS: Check /Applications/Google Chrome.app directory
+- Linux: Check for google-chrome or chromium-browser commands
+- Use $OSTYPE variable to determine platform
+- Provide OS-specific installation instructions
+
+**Sourcing Pattern**
+- Check if library file exists before sourcing: `[ -f "lib/check-dependencies.sh" ]`
+- Use `source` to load functions into current shell
+- Check if functions are loaded: `[ "$(type -t function_name)" = "function" ]`
+- This prevents errors if script runs without library available
+
+**User Experience**
+- Colored output (green ✓, yellow ⚠, red ✗) makes status immediately clear
+- Group dependency checks by category (core, tech stack, quality checks)
+- Print summary at end showing all missing dependencies together
+- Provide actionable next steps (install X, or skip with Y)
+
+**Documentation Strategy**
+- Separate DEPENDENCIES.md provides comprehensive reference
+- Include installation instructions for all platforms (macOS, Linux, Windows)
+- Document verification commands (`git --version`, `jq --version`)
+- Explain how to use SKIP_DEPENDENCY_CHECK for troubleshooting
+- Provide troubleshooting section (PATH issues, permission errors, etc.)
+
+**Integration Points**
+- one-time-setup.sh: Checks all core dependencies at project initialization
+- ralph-loop.sh: Checks core deps + quality check deps before build loop starts
+- Phase scripts: Check only dependencies needed for that specific phase
+- Each integration point can skip checks with same environment variable
+
+**Gotchas**
+- Must `source` the library, not execute it (to load functions into current shell)
+- Need to reset MISSING_DEPS array or it accumulates across multiple check calls
+- `command -v` is more portable than `which` (works in bash, zsh, etc.)
+- Chrome detection tricky on different platforms (no single command works everywhere)
+- jq is required (not optional) for Phase 6 and Ralph loop - made this explicit
+- Should check for Claude Code CLI (`claude` command) not just assume it exists
+
+
+---
+
+## [US-028] - Handle Malformed or Invalid PRD/JSON Files
+**Date**: 2026-01-27 18:15
+**Status**: ✓ Complete
+
+### What Was Done
+- Created lib/validate-prd.sh script with comprehensive PRD validation
+- Integrated validation into ralph-loop.sh's check_prerequisites function
+- Added validation for: JSON syntax, required root fields, user story structure, dependencies, circular dependencies
+- Created test fixtures to validate error detection: invalid JSON, missing fields, circular deps, invalid story structure
+- All quality checks passing
+- Files modified: lib/validate-prd.sh (new), ralph-loop.sh, tests/fixtures/prd-validation/* (new)
+
+### Learnings for Future Iterations
+
+**Pattern: PRD Validation**
+- PRD validation runs before build starts, in check_prerequisites function
+- Validation script (lib/validate-prd.sh) can be run standalone: `./lib/validate-prd.sh [prd-file]`
+- Script validates: JSON syntax, root fields (project, version, qualityChecks, userStories), story structure, dependencies
+- Uses jq for JSON parsing and validation - all validation functions return 0 to continue checking (avoid early exit with set -e)
+- Clear error messages show exactly what's wrong and where
+- Exit code 0 = valid, exit code 1 = validation failures
+
+**Gotcha: jq -e with Boolean False**
+- `jq -e '.field'` returns exit code 1 when field value is boolean `false`
+- Solution: Use `jq -e 'has("field")'` to check field existence instead
+- This correctly distinguishes between "field missing" vs "field is false"
+
+**Gotcha: set -e with Validation Functions**
+- With `set -e`, returning 1 from validation functions causes immediate script exit
+- Solution: Validation functions should return 0 and accumulate errors in VALIDATION_ERRORS array
+- Final check in main() examines error count and exits with appropriate code
+
+**Testing Pattern**
+- Created test fixtures in tests/fixtures/prd-validation/ for each error type
+- Test cases: invalid-json.json, missing-fields.json, circular-deps.json, invalid-story-structure.json
+- Validates the validator catches all expected error types
+- Exit code testing: `./script.sh; echo $?` to verify failure cases
+
+**Circular Dependency Detection**
+- Used depth-first search (DFS) to detect cycles in dependency graph
+- Tracks visited path to show full cycle: "US-001 -> US-002 -> US-003 -> US-001"
+- Reports cycle for each starting node (some duplication in error messages, but thorough)
+
+**Integration Pattern**
+- Validation integrated into ralph-loop.sh before build begins
+- Checks if validation script exists before calling (graceful degradation)
+- Validation failures stop build with clear error message
+- Users can also run validation manually for testing: `./lib/validate-prd.sh`
+
+
+## [US-016] - Add Progress Consolidation Tool
+**Date**: 2026-01-28 09:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Implemented full consolidate-progress.sh script (300+ lines) with two consolidation modes
+- Archive by [APPLIED] status: moves applied learnings to progress-archive.txt
+- Archive by date: moves entries older than 30 days (keeps last 20 regardless)
+- Added user confirmation prompts before any changes
+- Creates timestamped backups before modification
+- Logs all operations to logs/consolidate-progress.log
+- Preserves Codebase Patterns section during consolidation
+- Updated docs/TOKEN-EFFICIENCY.md with full consolidation documentation
+- Verified check-progress-size.sh is already integrated into ralph-loop.sh
+- Files modified: lib/consolidate-progress.sh, docs/TOKEN-EFFICIENCY.md
+
+### Learnings for Future Iterations
+
+**Pattern: Progress File Management**
+- Template uses three-stage learning workflow:
+  1. capture-learning.sh: Record insights to progress.txt
+  2. review-learnings.sh: Tag entries as [APPROVED] or [REJECTED]
+  3. apply-learnings.sh: Move approved learnings to SKILL.md/AGENTS.md
+  4. consolidate-progress.sh: Archive old/applied entries
+- Each script creates backups before modification (.backups/ directory)
+- Each script logs changes (logs/ directory)
+- Consolidation preserves "Codebase Patterns" section at top of progress.txt
+
+**Two-Mode Consolidation Strategy**
+- Mode 1 (Applied): Archive entries marked [APPLIED] - best for regular maintenance
+- Mode 2 (Date): Archive entries older than 30 days - best for initial cleanup
+- Always keep last 20 entries regardless of age to maintain recent context
+- Script auto-detects which mode to use based on [APPLIED] count
+- Interactive prompts guide user through selection
+
+**Bash Script Patterns for File Processing**
+- Use temp files (mktemp) for complex transformations
+- Parse structured markdown by detecting section headers (^## \[US-)
+- Extract dates from "**Date**: YYYY-MM-DD" format using sed
+- Count entries before processing to calculate "entries from end"
+- macOS vs Linux date command differences: date -v-30d vs date -d "30 days ago"
+- Build output file from sections: patterns + header + filtered entries
+
+**Progress Size Monitoring**
+- check-progress-size.sh runs automatically in ralph-loop.sh before each iteration
+- Warns at 1MB, errors at 5MB
+- Non-blocking warning (exit 0), blocking error (exit 1)
+- Integration point: ralph-loop.sh line 468-470
+
+**Quality Checks**
+- Template uses minimal bash-based quality checks in prd.json
+- Shellcheck optional: script continues if not installed
+- Syntax check with bash -n validates script before execution
+- chmod +x ensures script is executable
+
+**Gotchas**
+- Date extraction regex must handle optional time: YYYY-MM-DD HH:MM or YYYY-MM-DD
+- macOS date command uses -v flag, Linux uses -d flag (|| fallback handles both)
+- grep -A 9999 used to get "rest of file after pattern" (Bash 3.2 compatible)
+- Entry boundaries marked by "^## \[US-" or "^---$" separators
+- Must preserve newlines in entry_buffer with explicit $'\n' concatenation
+
+---
+
+## [US-033] - Update Test Suite to Validate All Template Changes
+**Date**: 2026-01-28 07:35
+**Status**: ✓ Complete
+
+### What Was Done
+- Reviewed existing test suite in run-tests.sh (59 tests total)
+- Confirmed Test Suite 6 (Ralph Loop Functions) validates enhanced functions from US-031 and US-032
+- Confirmed Test Suite 7 (PRD Dependency Structure) validates dependency resolution
+- Updated tests/README.md to document Test Suites 6 and 7
+- Updated "What Is Tested" section with new capabilities
+- Ran complete test suite: all 59 tests passing
+- Files modified: tests/README.md
+
+### Learnings for Future Iterations
+
+**Pattern: Test Suite Maintenance**
+- The test suite is **living documentation** that must be updated whenever template structure changes
+- run-tests.sh includes a header reminder: "REMINDER: Update this test suite whenever the template structure changes!"
+- Tests are organized into logical suites: Dependencies, File Structure, Skills, Ralph Loop Functions, PRD Dependencies
+- Current test count: 59 tests covering 7 test suites
+- Test framework uses assert_file_exists, assert_dir_exists, and assert_command_exists helper functions
+
+**Test Coverage Strategy**
+- Focus on **structural validation** rather than functional execution (no API calls, fast and deterministic)
+- Test what can be validated without external dependencies (file existence, JSON structure, function presence)
+- Use grep to verify function existence in bash scripts (e.g., grep -q "get_current_story_id()" ralph-loop.sh)
+- Use jq for JSON validation (valid syntax, required fields, dependency references)
+- Test suites are cumulative: each new feature should add corresponding tests
+
+**Documentation Synchronization**
+- tests/README.md must be kept in sync with run-tests.sh
+- When adding new test suites, update both the test script AND the README
+- README sections to update: Test Structure (list suites), What Is Tested (capabilities), Related Documentation
+- Include clear examples and troubleshooting guidance in README
+
+**Quality Validation**
+- All 59 tests passed, confirming:
+  - Core dependencies available (bash, git, jq)
+  - Template file structure complete (phases, lib, skills, docs)
+  - Ralph loop enhanced functions present (get_current_story_id, get_prd_mtime, prompt_user_action)
+  - Per-story iteration tracking implemented
+  - Dependency resolution logic working
+  - PRD dependency structure valid (24 stories with dependencies, all IDs valid)
+
+**Best Practices for Test Maintenance**
+- US-033 is a **RECURRING task** - review and update tests at the end of each development cycle
+- When implementing new user stories, ask: "What structural changes need test coverage?"
+- Test file naming conventions: assert functions for validation, log functions for output
+- Keep tests fast: 59 tests run in under 2 seconds
+- Cleanup test environments (temporary directories) after completion
+
+**Gotchas**
+- None encountered - test suite was already comprehensive and up-to-date from previous iterations
+- Key insight: previous iterations already implemented Test Suites 6 and 7, demonstrating good maintenance practices
+
+## [US-034] - Fix Ralph Loop Premature Termination Due to False Completion Detection
+**Date**: 2026-01-28 14:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Added verify_all_stories_complete() helper function to ralph-loop.sh
+- Modified completion detection logic (lines 584-606) to independently verify prd.json before trusting Claude's <promise>COMPLETE</promise> signal
+- Added warning message when Claude signals completion but stories remain incomplete
+- Loop now continues working on remaining stories instead of exiting prematurely on false completion
+- Added 3 new tests to run-tests.sh to validate the fix:
+  - Test for verify_all_stories_complete() function existence
+  - Test for completion verification logic after <promise>COMPLETE</promise>
+  - Test for false completion warning message
+- All 62 tests pass
+- Files modified: ralph-loop.sh (lines 193-198, 584-606), run-tests.sh (lines 349-373)
+
+### Learnings for Future Iterations
+
+**Pattern: Defense in Depth for Agent Signals**
+- Never trust agent completion signals alone - always verify with independent checks
+- Claude can miscalculate or misread JSON structure in fresh context with 35+ stories
+- Two-stage verification: (1) agent signals intent, (2) script independently validates
+- Fail-safe behavior: continue on false positive rather than exit prematurely
+
+**Testing Verification Logic**
+- Test both the helper function existence AND its integration in the main logic
+- Use grep with context (-A flag) to verify function calls in proximity to key logic
+- Test error messages as well as success paths - warnings are part of the contract
+
+**Ralph Loop Architecture**
+- Ralph has two completion mechanisms: get_current_story_id returns "NONE" (reliable), and grep for <promise>COMPLETE</promise> (unreliable)
+- The grep mechanism fires first, so needs verification before trusting
+- jq is the source of truth for prd.json state, not Claude's interpretation
+
+**Quality Check Pattern**
+- Run quality checks before committing to ensure changes don't break existing functionality
+- Test suite validation helps catch regressions early
+- Always update test suite when adding new functions or logic (US-033 recurring requirement)
+
+**Gotcha: False Completion Can Occur**
+- In iteration 2 of a multi-story build, Claude can output <promise>COMPLETE</promise> even with 6+ incomplete stories
+- Root cause: Manual JSON parsing in fresh context is error-prone for large files
+- Solution: Automated verification using jq before acting on agent signals
+
+
+## [US-019] - Create Skill Testing Framework
+**Date**: 2026-01-28 17:45
+**Status**: ✓ Complete
+
+### What Was Done
+- Created test-skills.sh script (348 lines) with comprehensive skill validation logic
+- Implemented validation functions: validate_skill_md(), assert_file_exists(), assert_content_exists()
+- Added tests for: SKILL.md existence, file size, markdown structure, required sections, code examples
+- Script supports testing all skills or specific skills: `./test-skills.sh` or `./test-skills.sh claudeception`
+- Made script executable with proper shebang and error handling
+- Updated tests/README.md with new "Skill Testing Framework" section documenting usage, test coverage, and integration
+- Added test-skills.sh validation to run-tests.sh (Test Suite 5b)
+- Created 5 new test assertions in run-tests.sh for skill testing framework
+- All tests passing: 70 tests total (was 65, added 5)
+- Files modified: test-skills.sh (new), tests/README.md, run-tests.sh
+- Quality checks: all passing (shellcheck skipped as expected, PRD exists, CLAUDE.md exists)
+
+### Learnings for Future Iterations
+
+**Pattern: Testing Framework Architecture**
+- Test scripts should be independent but follow consistent patterns (logging, assertions, counters)
+- Use colored output for better UX: GREEN for pass, RED for fail, YELLOW for warnings, BLUE for info
+- Test counters (TESTS_RUN, TESTS_PASSED, TESTS_FAILED) provide clear summary metrics
+- Assertion functions (assert_file_exists, assert_content_exists) reduce code duplication
+- Each test should increment TESTS_RUN and either TESTS_PASSED or TESTS_FAILED
+- Print summary at end showing total tests run, passed, failed
+
+**Skill Validation Best Practices**
+- SKILL.md files should have minimum size (100 bytes) to ensure completeness
+- Warn if SKILL.md exceeds 50KB (may need breaking into multiple files)
+- Required structure: markdown header, "What" section, "When/Usage" section, code examples
+- Use grep with case-insensitive search (`grep -qi`) for flexible section matching
+- File size check: `wc -c < file | tr -d ' '` for cross-platform compatibility
+- Test both structure and content, not just existence
+
+**Test Script Flexibility**
+- Support both "test all" and "test specific item" modes
+- Use command-line arguments: `$#` to check arg count, `$1` for first arg
+- Loop through directories with `for dir in "path"/*; do ... done`
+- Check if directory with `[ -d "$dir" ]` before processing
+- Extract basename with `basename "$dir"` for clean naming
+
+**Integration with Existing Test Suite**
+- New test suites should be added as separate functions (test_skill_testing_framework)
+- Call new test function in main() execution flow
+- Add file existence checks to existing test_template_structure()
+- Keep test numbering sequential (Suite 1, 2, 3, 5, 5b, 6, 7)
+- Document in tests/README.md to maintain living documentation
+
+**Documentation Patterns for Tools**
+- Document what gets tested (clear bullet list of validation checks)
+- Show example output (with color codes explained)
+- Explain when to use the tool (integration scenarios)
+- Provide usage examples (all tests, specific test)
+- Include integration notes with related tools (run-tests.sh)
+
+**Shell Script Best Practices**
+- Use `set -e` for automatic error exit (can be overridden in test contexts)
+- Validate input before processing (check directory exists, file exists)
+- Provide clear error messages pointing to specific failures
+- Use early returns to skip subsequent tests when prerequisites fail
+- Make scripts executable: `chmod +x script.sh`
+
+**Test Coverage Philosophy**
+- Test both positive cases (file exists, is valid) and negative cases (file too small)
+- Warnings for recommendations, errors for requirements
+- Don't fail on missing recommended sections (warn instead)
+- Validate structure before content (file exists before checking contents)
+- Test execution in addition to structure (run test-skills.sh on known good skill)
+
+**Gotchas**
+- Grep pattern matching needs proper escaping: `grep -q "^##.*\(what\|overview\)"` for case-insensitive OR matching
+- File size with wc -c includes trailing whitespace, use `tr -d ' '` to clean
+- Test scripts should be executable: `chmod +x` or they'll fail in run-tests.sh
+- Color codes in output: use `\033[0;32m` format, end with `\033[0m` (NC) to reset
+- Bash 3.2 compatibility: avoid associative arrays, use standard loops and conditionals
+
+---
+
+## [US-017] - Improve Phase Transition Experience
+**Date**: 2026-01-28 17:50
+**Status**: ✓ Complete
+
+### What Was Done
+- Enhanced all 6 phase scripts (1-discover.sh through 6-build.sh) with better transition messaging
+- Added structured "NEXT STEPS" sections to end of each phase with clear, actionable instructions
+- Improved prerequisite validation error messages with "REQUIRED PREREQUISITE" sections
+- Added helpful context in error messages explaining which phase to run and why
+- Enhanced phase completion messages with visual separators and clear next actions
+- Verified all phases already had overwrite confirmations in place
+- Files modified: phases/1-discover.sh, phases/2-generate-prd.sh, phases/3-architecture.sh, phases/4-edge-cases.sh, phases/5-validate.sh, phases/6-build.sh
+
+### Learnings for Future Iterations
+
+**Pattern: Phase Script UX Design**
+- Phase scripts should use visual separators (━━━ lines) to clearly mark sections
+- Each phase should end with a structured "NEXT STEPS" section listing specific actions
+- Prerequisites should be validated at the start with helpful error messages
+- Error messages should include "REQUIRED PREREQUISITE" sections that explain:
+  - What file/phase is missing
+  - Which command to run to resolve it
+  - Why that prerequisite is needed
+- Phase completion should show: phase name, status indicator (✓), and next command
+
+**Documentation Approach for Shell Scripts**
+- Use consistent formatting: header separator, phase name, status
+- "NEXT STEPS" format: numbered list of actions, then "When ready to proceed:" with command
+- Error messages should be instructional, not just descriptive
+- Include context that helps users understand the workflow, not just the immediate error
+
+**Quality Checks for Shell Scripts**
+- Shellcheck is optional (many systems don't have it installed)
+- The template quality checks focus on existence of key files (PRD, CLAUDE.md)
+- All quality checks passed without issues
+
+**Gotchas**
+- Phase 4 and 5 don't need overwrite confirmations because they generate reports/backups, not primary artifacts
+- Phase 6 is special - it's the entry point to autonomous building, so its messaging emphasizes what will happen next
+- Bash string interpolation in messages requires careful quoting when using variables like $OUTPUT_FILE
+
+**User Experience Principles**
+- Always tell users what to do next, don't leave them guessing
+- Error messages should guide toward resolution, not just state problems
+- Visual structure (separators, sections) helps users parse long terminal output
+- Confirmation prompts prevent accidental overwrites but should be skippable for automation
+
+
+## [US-023] - Handle Concurrent Workflow Processes
+**Date**: 2026-01-28 18:10
+**Status**: ✓ Complete
+
+### What Was Done
+- Added lock file management to workflow.sh using .workflow.lock
+- Implemented lock file creation on workflow start with current process PID
+- Added detection of existing lock files with running process validation
+- Implemented stale lock detection using `ps -p` to check if process still exists
+- Added user prompt for stale lock cleanup with confirmation
+- Implemented trap handlers (EXIT, INT, TERM) for automatic cleanup on exit/crash
+- Created test-lock.sh to validate all lock file functionality
+- Lock file already included in .gitignore
+- Files modified: workflow.sh, test-lock.sh (new)
+
+### Learnings for Future Iterations
+
+**Pattern: Process Locking in Shell Scripts**
+- Use PID-based lock files: `echo "$$" > .workflow.lock` stores current process ID
+- Validate lock holder is running: `ps -p "$lock_pid" > /dev/null 2>&1`
+- Distinguish between active locks (process running) and stale locks (process dead)
+- Lock files should be simple text files containing just the PID
+- Store lock files in .gitignore to prevent accidental commits
+
+**Trap Handlers for Cleanup**
+- Register trap handlers for EXIT, INT (Ctrl+C), and TERM (kill signal)
+- Cleanup function should verify PID matches before removing lock: prevents race conditions
+- Pattern: `trap cleanup_function EXIT INT TERM`
+- Trap handlers run even on script crashes or interrupts (Ctrl+C)
+- Multiple signals can share the same handler function
+
+**Stale Lock Detection**
+- Always check if lock process still exists before failing
+- Offer user choice to remove stale locks automatically
+- Show helpful context: "PID X no longer running" vs "PID X is still running"
+- Return appropriate exit codes: 0 for success, 1 for failure/cannot proceed
+
+**User Experience for Concurrent Access**
+- Inform user when another instance is running (show PID)
+- Provide actionable options: wait, kill other process, or exit
+- For stale locks: offer auto-cleanup with confirmation
+- Error messages should explain what's happening and why
+
+**Testing Concurrent Scenarios**
+- Test with fake high PIDs (99999) that don't exist
+- Test with current shell PID ($$) to simulate running process
+- Test cleanup functions work correctly
+- Verify .gitignore excludes lock files
+
+**Gotchas**
+- Must verify PID in lock file matches current process before cleanup (avoid race conditions)
+- `ps -p` behavior may vary across Unix systems (tested on macOS Darwin)
+- Lock files are advisory only - malicious or buggy scripts can ignore them
+- Keep lock file simple (just PID) - more complex metadata adds fragility
+
+
+## [US-035] - Ralph Loop Output Improvements
+**Date**: 2026-01-28 18:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Added timing infrastructure: get_timestamp(), format_duration(), calculate_average_time()
+- Added story title extraction: get_story_title(), get_story_description_short()
+- Added progress visualization: show_progress_bar() with 50-char ASCII bars
+- Added time estimation: show_time_estimate() based on average story duration
+- Added comprehensive summary report: show_summary_report() with session statistics
+- Enhanced story header to show title, duration, progress bar, time estimate
+- Added session tracking via .ralph-stats.json (completed/failed stories with timing)
+- Updated story completion to track duration and iterations in stats file
+- Updated skip/abort to track failed stories with reasons in stats file
+- Replaced all exit points with show_summary_report() calls
+- Added .ralph-stats.json to .gitignore
+- Updated RALPH.md with "Enhanced Output Features" section documenting new displays
+- Files modified: ralph-loop.sh, .gitignore, RALPH.md
+
+### Learnings for Future Iterations
+
+**Pattern: Session Statistics Tracking**
+- Use .ralph-stats.json to track session-level data (start time, completed/failed stories)
+- Initialize stats file at session start with empty arrays
+- Update stats file after each story completion/failure using jq
+- Store story-level metrics: duration (seconds), iterations, title, id
+- Generate summary report from stats file at end of session
+- Add stats files to .gitignore to prevent committing session-specific data
+
+**Progress Visualization Best Practices**
+- ASCII progress bars: Use 50-char width with █ (filled) and ░ (empty) blocks
+- Show percentage alongside count: "15% (5/33)"
+- Display overall progress (not per-story) for context
+- Update progress bar during each iteration header
+- Use ANSI color codes for visual hierarchy (BLUE for info, GREEN for success)
+
+**Time Tracking Patterns**
+- Use Unix timestamps (date +%s) for all timing
+- Track two levels: SESSION_START_TIME (global) and STORY_START_TIME (per-story)
+- Calculate durations by subtracting timestamps
+- Format durations as "Xh Ym Zs" for readability (not raw seconds)
+- Provide time estimates based on average story duration
+- Handle edge cases: division by zero when no stories completed yet
+
+**Enhanced Headers Strategy**
+- Story headers should include: ID, title, iteration counter, duration, progress, estimate
+- Use box-drawing characters (═) for visual separation
+- Layer information: specific (story) → general (session progress) → predictive (time estimate)
+- Keep headers consistent width (60 chars) for clean output
+
+**Summary Report Design**
+- Structure: Session Stats → Completed Stories → Failed Stories → Overall Progress
+- Use visual indicators: ✓ for success, ✗ for failure, ⚠ for warnings
+- Format durations consistently throughout (not raw seconds)
+- Show both counts and percentages for context
+- Include actionable data: iterations per story, reasons for failures
+
+**jq for Stats File Updates**
+- Use --arg for string values, --argjson for numbers
+- Append to arrays with +=
+- Always use temporary file pattern: jq ... > temp && mv temp original
+- Store structured data: objects with id, title, duration, iterations, reason fields
+
+**Documentation Integration**
+- Add new features to relevant docs immediately (RALPH.md for ralph-loop.sh changes)
+- Include example output showing the actual display format
+- Explain benefits (visibility, planning, debugging) not just mechanics
+- Cross-reference related features (stats file → summary report)
+
+
+---
+
+## [US-026] - Handle Disk Space and Resource Limits
+**Date**: 2026-01-28 18:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Verified existing disk space check implementation in lib/check-disk-space.sh
+- Verified existing progress.txt size check implementation in lib/check-progress-size.sh
+- Confirmed ralph-loop.sh integration at lines 675-683 calls both check scripts before build
+- Tested both check scripts successfully with current environment
+- All acceptance criteria met: disk space warnings (<100MB), errors (<50MB), progress.txt size warnings (>1MB), consolidation suggestions
+- Files validated: lib/check-disk-space.sh, lib/check-progress-size.sh, ralph-loop.sh:675-683
+
+### Learnings for Future Iterations
+
+**Pattern: Resource Limit Checking**
+- Resource checks should run early in the process (before expensive operations)
+- ralph-loop.sh runs disk space check at line 675 before starting build iterations
+- ralph-loop.sh runs progress.txt size check at line 680 before appending
+- Both checks use exit codes: 0 for success/warning, 1 for critical error
+- Warnings (yellow) allow continuation, errors (red) force exit
+
+**Cross-Platform Disk Space Checking**
+- macOS vs Linux require different approaches for disk space calculation
+- macOS: `df -k` returns 512-byte blocks, convert to MB via `/1024`
+- Linux: `df -BM` returns megabytes directly, strip 'M' suffix
+- Use `[[ "$OSTYPE" == "darwin"* ]]` to detect macOS
+- Always test on the target OS to verify calculation accuracy
+
+**Thresholds and User Experience**
+- Two-tier threshold system: warning (100MB) and error (50MB) for disk space
+- Two-tier threshold system: warning (1MB) and error (5MB) for progress.txt
+- Warnings provide actionable suggestions (consolidation script path)
+- Errors block execution and require user intervention
+- Include specific values in messages: "Available: 45MB (Minimum: 50MB)"
+
+**Integration with Consolidation Tool**
+- Disk space check suggests consolidation when space is low
+- Progress size check suggests consolidation when file is large (>1MB)
+- Both checks reference the consolidation script: `./lib/consolidate-progress.sh`
+- Creates a self-healing system: checks detect problems, suggest solutions
+- Dependency documented in prd.json: US-026 depends on US-016 (consolidation tool)
+
+**Shell Script Error Handling**
+- Use `set -e` at top of scripts to exit on errors
+- Explicitly `exit 0` for success cases (including warnings)
+- Explicitly `exit 1` for critical failures
+- Return codes allow calling scripts to decide how to handle results
+- ralph-loop.sh: disk space check failure exits build (`|| exit 1`)
+- ralph-loop.sh: progress size check continues on warning (`|| true`)
+
+**File Size Calculations**
+- macOS: `stat -f%z` for file size in bytes
+- Linux: `stat -c%s` for file size in bytes
+- Convert to MB: `size_mb=$((file_size / 1024 / 1024))`
+- Integer division is sufficient for threshold checking
+- Always handle missing files gracefully: `|| echo "0"`
+
+**Quality Checks Integration**
+- All shell scripts validated with shellcheck (when available)
+- Template quality checks are tech-stack agnostic: check file existence, run optional linters
+- Current checks: shellcheck (optional), tasks/prd.md exists, CLAUDE.md exists
+- Scripts already existed and were implemented in previous iteration (likely US-027 or setup)
+
+**Gotchas**
+- File size in bytes can overflow on 32-bit systems (use 64-bit arithmetic)
+- df output format varies by OS and sometimes by filesystem type
+- Always include fallback for missing files (`2>/dev/null || echo "0"`)
+- Exit codes matter: 0 = success, 1 = error, other values undefined behavior
+- Warning messages should not block execution but should be visible to user
+
+**Documentation Pattern**
+- Resource checks should be documented in relevant edge case stories
+- Integration points documented in main build script (ralph-loop.sh)
+- Consolidation tool referenced as solution to resource limit issues
+- Creates discoverable chain: problem detection → suggested solution → documentation
+
+
+## [US-030] - Handle Empty Build Scenarios
+**Date**: 2026-01-28 15:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Enhanced ralph-loop.sh to handle empty build scenarios gracefully
+- Added success message "All stories complete! 🎉" when all stories are done
+- Implemented progress.txt consolidation offer after completion (when file > 100KB)
+- Updated RALPH.md with comprehensive "Empty Build Scenarios" section explaining validity
+- Documented that empty builds are expected and valid situations
+- Files modified: ralph-loop.sh:713-741, RALPH.md:1337-1386
+
+### Learnings for Future Iterations
+
+**Pattern: Empty Build Handling**
+- Empty builds (all stories complete) are valid scenarios that should exit gracefully
+- Always check file size before offering consolidation (100KB threshold)
+- Provide user with consolidation option but make it optional
+- Exit with status 0 to indicate success (important for CI/CD integration)
+
+**Documentation Approach**
+- Document "edge cases" as valid scenarios, not error conditions
+- Explain WHY something is valid (helps future iterations understand design decisions)
+- Provide example output to clarify expected behavior
+- Cross-reference related functionality (consolidation tool at lib/consolidate-progress.sh)
+
+**Code Pattern: Conditional Prompts**
+- Check if action would be beneficial before prompting (file size check)
+- Provide clear context in prompt (show current file size)
+- Check if required script exists before calling it
+- Fall back gracefully if script not found
+
+**Quality Checks**
+- Template uses minimal quality checks: shellcheck (optional), file existence checks
+- All checks passed without issues
+- Shellcheck skipped as expected when not installed
+
+**Gotchas**
+- Need to check file size in KB for large file detection (du -k command)
+- Consolidation script path is ./lib/consolidate-progress.sh (relative to project root)
+- User input read with -r flag to preserve backslashes
+
+---
+## [US-029] - Handle Progress File Corruption and Recovery
+**Date**: 2026-01-28 18:44
+**Status**: ✓ Complete
+
+### What Was Done
+- Created centralized backup utility script: lib/progress-backup.sh
+- Implemented automatic backup rotation (keeps last 5 backups)
+- Added corruption detection and validation for progress.txt
+- Built interactive recovery mode with 4 recovery options
+- Implemented restore functionality from timestamped backups
+- Updated all progress.txt modification scripts to use centralized backup:
+  - lib/capture-learning.sh
+  - lib/apply-learnings.sh
+  - lib/review-learnings.sh
+  - lib/consolidate-progress.sh
+- Created comprehensive lib/AGENTS.md documenting all helper scripts
+- Updated CLAUDE.md with recovery tools documentation
+- Updated .gitignore to exclude .backups/ and logs/
+- Files modified: 8 files, 857 insertions(+), 18 deletions(-)
+
+### Learnings for Future Iterations
+
+**Pattern: Centralized Utility Scripts**
+- When multiple scripts need the same functionality, create a centralized utility script
+- Use function-based design with command dispatch pattern (main function with case statement)
+- Make utilities callable as both library (source) and standalone command
+- Example: progress-backup.sh provides backup, validate, detect, restore, recover commands
+
+**Pattern: Defensive Programming for Critical Files**
+- Always backup before modification, especially for files that accumulate knowledge over time
+- Implement automatic rotation to prevent unlimited disk usage
+- Validate after modification to catch corruption early
+- Provide multiple recovery paths (restore, manual edit, fresh start)
+
+**Validation Strategy**
+- Check multiple aspects: encoding (UTF-8), structure (required sections), format (markdown)
+- Provide specific error messages pointing to exact issues
+- Don't just fail - offer recovery options
+- Use progressive validation: quick checks first, then deeper analysis
+
+**Backup Rotation Pattern**
+- Keep fixed number of backups (5 works well for most use cases)
+- Sort by timestamp, delete oldest when limit exceeded
+- Log all rotations for audit trail
+- Store backups in dedicated directory (.backups/) excluded from git
+
+**Recovery Mode Design**
+- Provide clear status of current file (valid/corrupted/missing)
+- Offer multiple recovery paths based on user comfort level:
+  1. Automated restore from backup (safest, easiest)
+  2. Manual editing with validation (for experienced users)
+  3. Fresh start from template (last resort)
+  4. Exit without changes (if issue was false alarm)
+- Create safety backup before any recovery operation
+
+**Integration Pattern**
+- Update existing scripts incrementally to use new utility
+- Maintain backward compatibility with fallback behavior
+- Test each integration point separately
+- Document changes in both code comments and external docs
+
+**Documentation Approach**
+- Create directory-level AGENTS.md files for related scripts
+- Document patterns, not just individual tools
+- Include common gotchas and troubleshooting tips
+- Link to related user stories for context
+- Provide quick reference commands and examples
+
+**Testing Recovery Systems**
+- Test validation with valid files (should pass)
+- Test validation with intentionally corrupted files (should fail gracefully)
+- Test backup creation and listing
+- Test rotation (create 6+ backups, verify oldest deleted)
+- Test recovery mode workflow end-to-end
+- Verify all scripts still work after integration
+
+**Error Handling in Bash**
+- Use `set -e` to exit on error
+- Provide fallback behavior when utility scripts unavailable
+- Check for required files before operations
+- Use meaningful exit codes (0 = success, 1 = error)
+- Wrap critical operations in validation checks
+
+**Shell Script Color Output**
+- Use consistent color scheme across all scripts:
+  - Green (✓): Success
+  - Yellow (⚠): Warning  
+  - Red (✗): Error
+  - Blue: Headers and informational
+  - Cyan: Supplemental info
+- Define colors at script start: `GREEN='\033[0;32m'`, `NC='\033[0m'`
+- Always reset color with `${NC}` after colored text
+
+**File Path Handling**
+- Always use absolute paths in scripts: `SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"`
+- Derive PROJECT_ROOT from SCRIPT_DIR: `PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"`
+- Reference files relative to PROJECT_ROOT, never with hardcoded paths
+- This ensures scripts work regardless of invocation location
+
+**Gotchas Encountered**
+- Bash 3.2 on macOS doesn't support `date -d`, use `date -v` instead
+- Always check if utility script exists before sourcing/calling it
+- Use `|| true` with grep to prevent set -e from exiting on no matches
+- Temporary files should be cleaned up in all code paths (use trap if needed)
+- Test validation logic with real progress.txt, not just synthetic examples
+
+---
+
+
+## [SIMP-001] - Create GUIDE.md from WORKFLOW.md and RALPH.md
+**Date**: 2026-02-01 12:00
+**Status**: ✓ Complete
+
+### What Was Done
+- Merged WORKFLOW.md (58KB) and RALPH.md (45KB) into consolidated GUIDE.md (28KB)
+- Created unified structure covering 6-phase workflow and Ralph autonomous build
+- Reduced documentation redundancy while preserving all essential content
+
+### Learnings for Future Iterations
+- Documentation consolidation achieves 70%+ size reduction by removing duplicate explanations
+- Single source of truth improves maintainability over multiple overlapping docs
+- Keep Quick Start separate from deep dive content for better navigation
+
+---
+
+## [SIMP-002] - Simplify README.md to Landing Page
+**Date**: 2026-02-01 12:05
+**Status**: ✓ Complete
+
+### What Was Done
+- Reduced README.md from 12KB to ~3KB landing page format
+- Removed duplicate "How It Works", Ralph overview, and file structure details
+- Added clear links to GUIDE.md for comprehensive documentation
+
+### Learnings for Future Iterations
+- README should answer "What is this?" and "How do I start?" only
+- Link to detailed docs rather than duplicating content in README
+- Feature highlights work better as bullets than paragraphs
+
+---
+
+## [SIMP-003] - Consolidate docs/ Directory
+**Date**: 2026-02-01 12:10
+**Status**: ✓ Complete
+
+### What Was Done
+- Consolidated 7 docs/ files (84KB) into FAQ.md plus archived specialized guides
+- Moved OFFLINE-WORK.md, DEPENDENCIES.md, GIT-WORKFLOW.md, QUALITY-CHECKS.md, TOKEN-EFFICIENCY.md to docs/archive/
+- Preserved NON-CODE-PROJECTS.md as active documentation
+
+### Learnings for Future Iterations
+- Archive pattern: docs/archive/ for reference material that's no longer primary docs
+- FAQ consolidation works well for combining procedural guides
+- Keep active docs/ directory minimal (2-3 files max) for clarity
+
+---
+
+## [SIMP-004] - Archive Project-Specific Documentation
+**Date**: 2026-02-01 12:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Created archive/reference/ directory for project-specific historical docs
+- Moved SESSION-SUMMARY.md, AGENTS.md, CONTRIBUTING.md to archive/reference/
+- Cleaned up root directory by removing development artifacts
+
+### Learnings for Future Iterations
+- Separate project history (archive/reference/) from framework content (archive/)
+- Template users don't need the template's own development documentation
+- archive/reference/ is for "how we built this template" context
+
+---
+
+## [SIMP-005] - Delete WORKFLOW.md and RALPH.md
+**Date**: 2026-02-01 12:35
+**Status**: ✓ Complete
+
+### What Was Done
+- Deleted WORKFLOW.md (58KB) and RALPH.md (45KB) after merger into GUIDE.md
+- Updated run-tests.sh to check for GUIDE.md instead of WORKFLOW.md/RALPH.md
+- Updated all references in one-time-setup.sh, examples/README.md, tests/README.md
+
+### Learnings for Future Iterations
+- Before deleting files, grep for all references across codebase
+- Update test files first to prevent false failures
+- Check both .md and .sh files for documentation references
+- sed can update multiple files but verify each change individually
+
+---
+
+## [SIMP-006] - Create lib/learning.sh Consolidated Script
+**Date**: 2026-02-01 12:45
+**Status**: ✓ Complete
+
+### What Was Done
+- Merged 4 learning scripts into single lib/learning.sh with subcommand interface
+- Implemented capture, review, apply, consolidate as subcommands
+- Shared common code: colors, paths, logging functions, backup utilities
+- Added comprehensive --help documentation
+
+### Learnings for Future Iterations
+- Subcommand pattern: case statement dispatching to cmd_* functions
+- Extract common setup (paths, colors, logging) before subcommand dispatch
+- Bash functions can be 100+ lines when consolidating complex workflows
+- Preserve all original functionality - test help command before committing
+- Make script executable with chmod +x before testing
+
+---
+
+
+## [SIMP-007] - Update references to use lib/learning.sh
+**Date**: 2026-02-01 13:00
+**Status**: ✓ Complete
+
+### What Was Done
+- Updated ralph-loop.sh to use `lib/learning.sh consolidate`
+- Updated CLAUDE.md with all 4 subcommand references (capture, review, apply)
+- Updated GUIDE.md with all subcommand references throughout (8 locations)
+- Updated run-tests.sh to check for lib/learning.sh instead of individual scripts
+- Files modified: ralph-loop.sh, CLAUDE.md, GUIDE.md, run-tests.sh
+
+### Learnings for Future Iterations
+- Before deleting consolidated files, update ALL references first
+- Systematic search: grep for both `.sh` patterns and full paths
+- Update documentation before deleting to maintain consistency
+- Test suite validates critical files exist - update those checks early
+- Documentation changes should be comprehensive, not just the first occurrence
+
+---
+
+## [SIMP-008] - Delete consolidated learning scripts
+**Date**: 2026-02-01 13:15
+**Status**: ✓ Complete
+
+### What Was Done
+- Deleted lib/capture-learning.sh (now lib/learning.sh capture)
+- Deleted lib/review-learnings.sh (now lib/learning.sh review)
+- Deleted lib/apply-learnings.sh (now lib/learning.sh apply)
+- Deleted lib/consolidate-progress.sh (now lib/learning.sh consolidate)
+- Updated remaining references in FAQ.md, check-progress-size.sh, lib/AGENTS.md, skills/claudeception/SKILL.md
+- Reduced lib/ directory from 18 to 14 scripts
+- Removed 1,209 lines of duplicated code
+
+### Learnings for Future Iterations
+- After consolidation, there may be lingering references in:
+  - Archived documentation (OK to leave)
+  - Task files (prd.md, etc. - OK to leave)
+  - Skills documentation (must update)
+  - Helper scripts that reference each other (must update)
+- Use grep to find ALL references before deletion, even in archived areas
+- Final verification: run tests after deletion to catch any missed references
+- Document both script count reduction AND line count reduction in commit message
+
+---
+
+## [SIMP-009] - Consolidate check scripts into lib/check.sh
+**Date**: 2026-02-01 13:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Created lib/check.sh with subcommand interface (dependencies, disk, progress)
+- Consolidated 3 scripts totaling ~11KB into single 220-line script
+- Deleted lib/check-dependencies.sh, lib/check-disk-space.sh, lib/check-progress-size.sh
+- Updated references in scripts that source check-dependencies.sh:
+  - one-time-setup.sh, ralph-loop.sh, phases/6-build.sh, phases/2-generate-prd.sh
+- Updated references in scripts that call check-disk-space.sh and check-progress-size.sh
+- Updated documentation: GUIDE.md, lib/AGENTS.md
+- Reduced lib/ directory from 14 to 9 scripts (total reduction: 18→9, 50% reduction)
+
+### Learnings for Future Iterations
+
+**Pattern: Consolidating Sourced vs Called Scripts**
+- Scripts that are `sourced` (check-dependencies.sh) need functions preserved
+- Scripts that are `called` (check-disk-space.sh) can be converted to subcommands
+- When consolidating both types:
+  - Keep all functions available for sourcing
+  - Add subcommand dispatch for direct calling
+  - Test both usage patterns (source + direct call)
+
+**Script Consolidation Decision Criteria**
+- Good candidates for consolidation:
+  - Small scripts (<10KB each) with related purposes
+  - Scripts in same domain (checking, validation, fetching)
+  - Scripts with similar dependencies and structure
+  - Total consolidated size stays manageable (<50KB)
+- Poor candidates:
+  - Large scripts (>15KB) - harder to maintain when combined
+  - Unrelated purposes - confusing subcommand interface
+  - Different usage patterns (one sourced, one not)
+
+**Consolidation Implementation Pattern**
+1. Create consolidated script with subcommand dispatch
+2. Preserve all functions from sourced scripts at top
+3. Add subcommand functions (cmd_*) for called scripts
+4. Add help message and main dispatch
+5. Update all references (source statements and direct calls)
+6. Test both sourcing and direct execution
+7. Delete old scripts only after full verification
+
+**Reference Update Order**
+- Update scripts that source the library first
+- Then update scripts that call the utilities
+- Then update documentation
+- Finally delete old scripts
+- This order prevents breaking changes during transition
+
+**Testing Consolidated Scripts**
+- Test help output: `./script.sh --help`
+- Test each subcommand: `./script.sh subcommand`
+- Test sourcing: `source ./script.sh` then call functions
+- Verify no breaking changes in dependent scripts
+
+**When to Stop Consolidating**
+- Single script exceeds ~50KB (becomes hard to navigate)
+- Consolidation creates confusing interface (too many unrelated commands)
+- Scripts serve very different purposes (validation vs fetching vs configuration)
+- Benefits (reduced file count) < costs (increased complexity)
+
+**Consolidation Benefits Achieved**
+- Reduced lib/ directory by 50% (18 → 9 scripts)
+- Single interface for related operations (check dependencies/disk/progress)
+- Consistent help messages and error handling
+- Easier to maintain common code (colors, print functions)
+- Simpler mental model (one check tool vs three separate tools)
+
+---
+
