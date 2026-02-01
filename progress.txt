@@ -2998,3 +2998,104 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 
 ---
 
+
+## [SIMP-001] - Create GUIDE.md from WORKFLOW.md and RALPH.md
+**Date**: 2026-02-01 12:00
+**Status**: ✓ Complete
+
+### What Was Done
+- Merged WORKFLOW.md (58KB) and RALPH.md (45KB) into consolidated GUIDE.md (28KB)
+- Created unified structure covering 6-phase workflow and Ralph autonomous build
+- Reduced documentation redundancy while preserving all essential content
+
+### Learnings for Future Iterations
+- Documentation consolidation achieves 70%+ size reduction by removing duplicate explanations
+- Single source of truth improves maintainability over multiple overlapping docs
+- Keep Quick Start separate from deep dive content for better navigation
+
+---
+
+## [SIMP-002] - Simplify README.md to Landing Page
+**Date**: 2026-02-01 12:05
+**Status**: ✓ Complete
+
+### What Was Done
+- Reduced README.md from 12KB to ~3KB landing page format
+- Removed duplicate "How It Works", Ralph overview, and file structure details
+- Added clear links to GUIDE.md for comprehensive documentation
+
+### Learnings for Future Iterations
+- README should answer "What is this?" and "How do I start?" only
+- Link to detailed docs rather than duplicating content in README
+- Feature highlights work better as bullets than paragraphs
+
+---
+
+## [SIMP-003] - Consolidate docs/ Directory
+**Date**: 2026-02-01 12:10
+**Status**: ✓ Complete
+
+### What Was Done
+- Consolidated 7 docs/ files (84KB) into FAQ.md plus archived specialized guides
+- Moved OFFLINE-WORK.md, DEPENDENCIES.md, GIT-WORKFLOW.md, QUALITY-CHECKS.md, TOKEN-EFFICIENCY.md to docs/archive/
+- Preserved NON-CODE-PROJECTS.md as active documentation
+
+### Learnings for Future Iterations
+- Archive pattern: docs/archive/ for reference material that's no longer primary docs
+- FAQ consolidation works well for combining procedural guides
+- Keep active docs/ directory minimal (2-3 files max) for clarity
+
+---
+
+## [SIMP-004] - Archive Project-Specific Documentation
+**Date**: 2026-02-01 12:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Created archive/reference/ directory for project-specific historical docs
+- Moved SESSION-SUMMARY.md, AGENTS.md, CONTRIBUTING.md to archive/reference/
+- Cleaned up root directory by removing development artifacts
+
+### Learnings for Future Iterations
+- Separate project history (archive/reference/) from framework content (archive/)
+- Template users don't need the template's own development documentation
+- archive/reference/ is for "how we built this template" context
+
+---
+
+## [SIMP-005] - Delete WORKFLOW.md and RALPH.md
+**Date**: 2026-02-01 12:35
+**Status**: ✓ Complete
+
+### What Was Done
+- Deleted WORKFLOW.md (58KB) and RALPH.md (45KB) after merger into GUIDE.md
+- Updated run-tests.sh to check for GUIDE.md instead of WORKFLOW.md/RALPH.md
+- Updated all references in one-time-setup.sh, examples/README.md, tests/README.md
+
+### Learnings for Future Iterations
+- Before deleting files, grep for all references across codebase
+- Update test files first to prevent false failures
+- Check both .md and .sh files for documentation references
+- sed can update multiple files but verify each change individually
+
+---
+
+## [SIMP-006] - Create lib/learning.sh Consolidated Script
+**Date**: 2026-02-01 12:45
+**Status**: ✓ Complete
+
+### What Was Done
+- Merged 4 learning scripts into single lib/learning.sh with subcommand interface
+- Implemented capture, review, apply, consolidate as subcommands
+- Shared common code: colors, paths, logging functions, backup utilities
+- Added comprehensive --help documentation
+
+### Learnings for Future Iterations
+- Subcommand pattern: case statement dispatching to cmd_* functions
+- Extract common setup (paths, colors, logging) before subcommand dispatch
+- Bash functions can be 100+ lines when consolidating complex workflows
+- Preserve all original functionality - test help command before committing
+- Make script executable with chmod +x before testing
+
+---
+
