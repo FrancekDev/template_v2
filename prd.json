@@ -1,15 +1,11 @@
 {
-  "project": {
-    "name": "Template Deep Simplification",
-    "description": "Transform Claude Build Workflow template into a clean, maintainable reference by consolidating documentation, simplifying scripts, and cleaning content",
-    "version": "2.0.0",
-    "techStack": ["Shell", "Markdown"]
-  },
-  "qualityChecks": {
-    "shellcheck": "bash -c 'shellcheck lib/*.sh phases/*.sh *.sh 2>/dev/null || echo \"Shellcheck not installed, skipping\"'",
-    "markdown": "bash -c '[ -f GUIDE.md ] && echo \"GUIDE.md exists\" || exit 1'",
-    "scripts": "bash -c '[ -f lib/learning.sh ] && [ -f lib/validate.sh ] && echo \"Consolidated scripts exist\" || exit 1'"
-  },
+  "project": "Template Deep Simplification",
+  "version": "2.0.0",
+  "qualityChecks": [
+    "bash -c 'shellcheck lib/*.sh phases/*.sh *.sh 2>/dev/null || echo \"Shellcheck not installed, skipping\"'",
+    "bash -c '[ -f GUIDE.md ] && echo \"GUIDE.md exists\" || exit 1'",
+    "bash -c '[ -f lib/learning.sh ] && [ -f lib/check.sh ] && echo \"Consolidated scripts exist\" || exit 1'"
+  ],
   "userStories": [
     {
       "id": "SIMP-001",

@@ -1,15 +1,11 @@
 {
-  "project": {
-    "name": "My New Project",
-    "description": "Brief description of what this project does",
-    "version": "1.0.0",
-    "techStack": ["JavaScript", "Node.js"]
-  },
-  "qualityChecks": {
-    "typecheck": "npm run typecheck",
-    "lint": "npm run lint",
-    "test": "npm test"
-  },
+  "project": "My New Project",
+  "version": "1.0.0",
+  "qualityChecks": [
+    "npm run typecheck",
+    "npm run lint",
+    "npm test"
+  ],
   "userStories": [
     {
       "id": "US-001",
