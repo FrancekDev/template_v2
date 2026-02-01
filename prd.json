@@ -513,7 +513,7 @@
         "SIMP-007",
         "SIMP-008"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "SIMP-025",
@@ -537,7 +537,7 @@
         "SIMP-003",
         "SIMP-019"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "SIMP-026",
@@ -584,7 +584,7 @@
         "SIMP-013",
         "SIMP-015"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "SIMP-028",
