@@ -3099,3 +3099,121 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 
 ---
 
+
+## [SIMP-007] - Update references to use lib/learning.sh
+**Date**: 2026-02-01 13:00
+**Status**: ✓ Complete
+
+### What Was Done
+- Updated ralph-loop.sh to use `lib/learning.sh consolidate`
+- Updated CLAUDE.md with all 4 subcommand references (capture, review, apply)
+- Updated GUIDE.md with all subcommand references throughout (8 locations)
+- Updated run-tests.sh to check for lib/learning.sh instead of individual scripts
+- Files modified: ralph-loop.sh, CLAUDE.md, GUIDE.md, run-tests.sh
+
+### Learnings for Future Iterations
+- Before deleting consolidated files, update ALL references first
+- Systematic search: grep for both `.sh` patterns and full paths
+- Update documentation before deleting to maintain consistency
+- Test suite validates critical files exist - update those checks early
+- Documentation changes should be comprehensive, not just the first occurrence
+
+---
+
+## [SIMP-008] - Delete consolidated learning scripts
+**Date**: 2026-02-01 13:15
+**Status**: ✓ Complete
+
+### What Was Done
+- Deleted lib/capture-learning.sh (now lib/learning.sh capture)
+- Deleted lib/review-learnings.sh (now lib/learning.sh review)
+- Deleted lib/apply-learnings.sh (now lib/learning.sh apply)
+- Deleted lib/consolidate-progress.sh (now lib/learning.sh consolidate)
+- Updated remaining references in FAQ.md, check-progress-size.sh, lib/AGENTS.md, skills/claudeception/SKILL.md
+- Reduced lib/ directory from 18 to 14 scripts
+- Removed 1,209 lines of duplicated code
+
+### Learnings for Future Iterations
+- After consolidation, there may be lingering references in:
+  - Archived documentation (OK to leave)
+  - Task files (prd.md, etc. - OK to leave)
+  - Skills documentation (must update)
+  - Helper scripts that reference each other (must update)
+- Use grep to find ALL references before deletion, even in archived areas
+- Final verification: run tests after deletion to catch any missed references
+- Document both script count reduction AND line count reduction in commit message
+
+---
+
+## [SIMP-009] - Consolidate check scripts into lib/check.sh
+**Date**: 2026-02-01 13:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Created lib/check.sh with subcommand interface (dependencies, disk, progress)
+- Consolidated 3 scripts totaling ~11KB into single 220-line script
+- Deleted lib/check-dependencies.sh, lib/check-disk-space.sh, lib/check-progress-size.sh
+- Updated references in scripts that source check-dependencies.sh:
+  - one-time-setup.sh, ralph-loop.sh, phases/6-build.sh, phases/2-generate-prd.sh
+- Updated references in scripts that call check-disk-space.sh and check-progress-size.sh
+- Updated documentation: GUIDE.md, lib/AGENTS.md
+- Reduced lib/ directory from 14 to 9 scripts (total reduction: 18→9, 50% reduction)
+
+### Learnings for Future Iterations
+
+**Pattern: Consolidating Sourced vs Called Scripts**
+- Scripts that are `sourced` (check-dependencies.sh) need functions preserved
+- Scripts that are `called` (check-disk-space.sh) can be converted to subcommands
+- When consolidating both types:
+  - Keep all functions available for sourcing
+  - Add subcommand dispatch for direct calling
+  - Test both usage patterns (source + direct call)
+
+**Script Consolidation Decision Criteria**
+- Good candidates for consolidation:
+  - Small scripts (<10KB each) with related purposes
+  - Scripts in same domain (checking, validation, fetching)
+  - Scripts with similar dependencies and structure
+  - Total consolidated size stays manageable (<50KB)
+- Poor candidates:
+  - Large scripts (>15KB) - harder to maintain when combined
+  - Unrelated purposes - confusing subcommand interface
+  - Different usage patterns (one sourced, one not)
+
+**Consolidation Implementation Pattern**
+1. Create consolidated script with subcommand dispatch
+2. Preserve all functions from sourced scripts at top
+3. Add subcommand functions (cmd_*) for called scripts
+4. Add help message and main dispatch
+5. Update all references (source statements and direct calls)
+6. Test both sourcing and direct execution
+7. Delete old scripts only after full verification
+
+**Reference Update Order**
+- Update scripts that source the library first
+- Then update scripts that call the utilities
+- Then update documentation
+- Finally delete old scripts
+- This order prevents breaking changes during transition
+
+**Testing Consolidated Scripts**
+- Test help output: `./script.sh --help`
+- Test each subcommand: `./script.sh subcommand`
+- Test sourcing: `source ./script.sh` then call functions
+- Verify no breaking changes in dependent scripts
+
+**When to Stop Consolidating**
+- Single script exceeds ~50KB (becomes hard to navigate)
+- Consolidation creates confusing interface (too many unrelated commands)
+- Scripts serve very different purposes (validation vs fetching vs configuration)
+- Benefits (reduced file count) < costs (increased complexity)
+
+**Consolidation Benefits Achieved**
+- Reduced lib/ directory by 50% (18 → 9 scripts)
+- Single interface for related operations (check dependencies/disk/progress)
+- Consistent help messages and error handling
+- Easier to maintain common code (colors, print functions)
+- Simpler mental model (one check tool vs three separate tools)
+
+---
+
