@@ -400,7 +400,7 @@
         "SIMP-014",
         "SIMP-015"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "SIMP-020",
