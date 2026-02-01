@@ -1,5 +1,22 @@
 # Frequently Asked Questions
 
+## Table of Contents
+
+1. [General Questions](#general-questions)
+2. [Setup and Configuration](#setup-and-configuration)
+3. [Workflow Questions](#workflow-questions)
+4. [Ralph Loop (Phase 6)](#ralph-loop-phase-6)
+5. [Quality Checks](#quality-checks)
+6. [Skills and Learning](#skills-and-learning)
+7. [Dependencies and Installation](#dependencies-and-installation)
+8. [Working Offline](#working-offline)
+9. [Git Workflow](#git-workflow)
+10. [Troubleshooting](#troubleshooting)
+11. [Advanced Usage](#advanced-usage)
+12. [Getting Help](#getting-help)
+
+---
+
 ## General Questions
 
 ### What is this template?
@@ -30,6 +47,8 @@ This template provides:
 - **Iterative building** one story at a time
 - **Self-updating skills** that improve over time
 
+---
+
 ## Setup and Configuration
 
 ### What do I need to install?
@@ -43,6 +62,8 @@ This template provides:
 - Node.js + npm (for Node.js/TypeScript/React projects)
 - Python + pip (for Python projects)
 - Go (for Go projects)
+
+See [Dependencies and Installation](#dependencies-and-installation) section for detailed setup instructions.
 
 ### How do I select my tech stack?
 
@@ -70,6 +91,8 @@ Your quality checks will update to match the new stack.
 - Quality checks: `prd.json` (after Phase 6 setup)
 
 These files are git-ignored (user-specific).
+
+---
 
 ## Workflow Questions
 
@@ -107,6 +130,8 @@ rm .template-config
 ./workflow.sh
 ```
 
+---
+
 ## Ralph Loop (Phase 6)
 
 ### What is the Ralph Loop?
@@ -117,89 +142,6 @@ Ralph Loop is the autonomous build phase. It:
 3. Runs quality checks
 4. Commits passing code
 5. Repeats until all stories complete
-
-### Why does Ralph loop use --dangerously-skip-permissions?
-
-Ralph Loop is designed for **fully autonomous operation** without manual intervention. To achieve this, it uses the `--dangerously-skip-permissions` CLI flag.
-
-**Why this is necessary:**
-- Each iteration spawns a fresh Claude Code process
-- Operations like file edits, git commits, and quality checks normally require permission approval
-- Manual permission prompts would break the autonomous workflow
-- The loop could run overnight or unattended, but only if permissions are pre-approved
-
-**How it works:**
-The flag is added in ralph-loop.sh line 306:
-```bash
-claude --dangerously-skip-permissions "$iteration_prompt" 2>&1 | tee "$output_file"
-```
-
-This tells Claude Code to execute all operations without prompting for approval, enabling true autonomous building.
-
-**Why you should trust this:**
-- Git provides a complete audit trail of every change
-- Each story is a separate commit, easy to review or rollback
-- Quality checks validate code before any commit happens
-- All operations are scoped to your project directory
-- You're running code generation you initiated, not untrusted code
-
-See RALPH.md "Autonomous Operation & Permissions" section for full details.
-
-### Is it safe to skip permission checks in Ralph loop?
-
-**Yes, for local git-tracked development.** Here's why:
-
-**Safety mechanisms in place:**
-
-1. **Git tracking**
-   - Every change is committed with descriptive messages
-   - Full audit trail: `git log` shows exactly what was done
-   - Easy rollback: `git reset --hard HEAD~1` to undo any story
-   - Per-story commits give granular control
-
-2. **Quality checks**
-   - Code must pass typecheck, lint, and tests before commit
-   - Broken code never gets committed
-   - Validates correctness before making it permanent
-
-3. **Scoped operations**
-   - All work happens in your project directory
-   - No system-wide changes (no sudo operations)
-   - No modification of files outside project
-
-4. **Local development context**
-   - You're running your own code, not untrusted third-party code
-   - You control the PRD that defines what gets built
-   - You review commits after each session
-
-**When NOT to skip permissions:**
-
-❌ **CI/CD pipelines** - Use restrictive permissions
-❌ **Running untrusted code** - Always review first
-❌ **Production deployments** - Require explicit approvals
-❌ **Shared development environments** - Could affect others
-
-**Think of it like this:**
-Ralph Loop has the same permissions you'd have coding manually. The difference is:
-- You don't have to approve every individual file edit
-- Git commits provide the review checkpoint instead
-- You can rollback anything unwanted
-
-**Example rollback:**
-```bash
-# See what the last 3 stories did
-git log -3 --oneline
-
-# Don't like the last story?
-git reset --hard HEAD~1
-
-# Want to undo last 3 stories?
-git reset --hard HEAD~3
-```
-
-Every change is reversible. That's the safety net.
-
-**For more details**, see RALPH.md "Autonomous Operation & Permissions" section.
 
 ### How do I control how many stories it builds?
 
@@ -251,6 +193,8 @@ Each iteration has **fresh context**. Memory persists through:
 
 This prevents context degradation while maintaining continuity.
 
+---
+
 ## Quality Checks
 
 ### What are quality checks?
@@ -277,27 +221,13 @@ For example, Node.js projects get:
 
 ### Can I customize quality checks?
 
-Yes, three ways:
-
-**1. Edit prd.json directly:**
+Yes, edit `prd.json` directly:
 ```json
 {
   "qualityChecks": [
     "npm run typecheck",
     "npm run custom-check"
   ]
-}
-```
-
-**2. Update for tech stack:**
-Edit `lib/update-quality-checks.sh` to change defaults for a stack.
-
-**3. Add to package.json:**
-```json
-{
-  "scripts": {
-    "custom-check": "your-command-here"
-  }
 }
 ```
 
@@ -314,24 +244,7 @@ Start with minimal checks:
 
 Add real checks as your project matures.
 
-### My quality check keeps failing. What do I do?
-
-1. **Run the check manually** to see the error:
-   ```bash
-   npm run typecheck
-   ```
-
-2. **Fix the underlying issue** (type errors, lint warnings, etc.)
-
-3. **Verify the fix:**
-   ```bash
-   npm run typecheck && echo "Fixed!"
-   ```
-
-4. **Resume the loop:**
-   ```bash
-   ./ralph-loop.sh
-   ```
+---
 
 ## Skills and Learning
 
@@ -373,132 +286,80 @@ The template learns and improves through:
 
 This creates a compound learning effect.
 
-### How do I add custom skills?
+---
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md) - Section "Adding New Skills".
+## Dependencies and Installation
 
-## Troubleshooting
+### Core Dependencies
 
-### The workflow won't start
+#### Git
+**Required by:** All phases
 
-**Check prerequisites:**
+**Installation:**
+- macOS: `xcode-select --install`
+- Linux: `sudo apt-get install git`
+- Windows: Download from [git-scm.com](https://git-scm.com/downloads)
+
+**Verification:**
 ```bash
-# Git installed?
 git --version
+```
 
-# jq installed?
+#### jq (JSON processor)
+**Required by:** Phase 6 (Build), Ralph loop
+
+**Installation:**
+- macOS: `brew install jq`
+- Linux: `sudo apt-get install jq`
+- Windows: Download from [stedolan.github.io/jq](https://stedolan.github.io/jq/)
+
+**Verification:**
+```bash
 jq --version
+```
 
-# Claude Code installed?
+#### Claude Code CLI
+**Required by:** All phases that interact with AI
+
+**Installation:**
+Follow the guide at [github.com/anthropics/claude-code](https://github.com/anthropics/claude-code)
+
+**Verification:**
+```bash
 claude --version
 ```
 
-**Check files:**
+### Tech Stack Dependencies
+
+#### Node.js/TypeScript/React
+**Installation:** Download from [nodejs.org](https://nodejs.org/)
+
+**Verification:**
 ```bash
-# One-time setup run?
-ls -la one-time-setup.sh
-
-# Is it executable?
-chmod +x workflow.sh
+node --version
+npm --version
 ```
 
-### Claude Code isn't responding
+#### Python
+**Installation:** Download from [python.org](https://www.python.org/downloads/)
 
-**Try:**
-1. Restart Claude Code: `^C` and run command again
-2. Check internet connection
-3. Verify Claude Code subscription is active
-
-### Quality checks fail but code looks correct
-
-**Common issues:**
-
-**1. Tools not installed:**
+**Verification:**
 ```bash
-# Check if tools exist
-which tsc
-which eslint
-which jest
+python3 --version
+pip3 --version
 ```
 
-**2. Wrong commands in prd.json:**
+#### Go
+**Installation:** Download from [go.dev](https://go.dev/doc/install)
+
+**Verification:**
 ```bash
-# Verify quality checks match your package.json scripts
-jq '.qualityChecks' prd.json
-cat package.json | grep scripts -A 10
+go version
 ```
 
-**3. Config files missing:**
-```bash
-# TypeScript
-ls tsconfig.json
+---
 
-# ESLint
-ls .eslintrc*
-
-# Testing
-ls jest.config.js
-```
-
-### "prd.json not found" error
-
-**You need to complete Phases 1-5 first**, or create `prd.json` manually.
-
-**Quick fix for existing projects:**
-```json
-{
-  "project": "My Project",
-  "qualityChecks": ["echo \"OK\""],
-  "userStories": [
-    {
-      "id": "US-001",
-      "title": "First story",
-      "description": "Description here",
-      "priority": "high",
-      "passes": false,
-      "acceptanceCriteria": ["Criterion 1"]
-    }
-  ]
-}
-```
-
-### Ralph Loop completes but stories aren't done
-
-**Check `prd.json`:**
-```bash
-# See which stories passed
-jq '.userStories[] | select(.passes == true) | .id' prd.json
-
-# See which stories failed
-jq '.userStories[] | select(.passes == false) | .id' prd.json
-```
-
-**Check `progress.txt`** for errors or blockers mentioned.
-
-### Git commits aren't happening
-
-**Likely causes:**
-
-1. **Quality checks failing** - Fix the checks first
-2. **Git not initialized:**
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit"
-   ```
-3. **No changes to commit** - Loop might think story is already done
-
-### I'm getting "Bash 3.2" compatibility errors
-
-This template is designed for **macOS Bash 3.2** (the default).
-
-**If using Linux/newer Bash:** Scripts should still work, but if you encounter issues, check for:
-- Associative arrays (we avoid these)
-- Modern Bash features (we use POSIX-compatible syntax)
-
-Report issues at the repository!
-
-## Offline and Network Issues
+## Working Offline
 
 ### Can I use this template offline?
 
@@ -516,8 +377,6 @@ Report issues at the repository!
 - Claude API for autonomous building
 - Fetching React best practices (one-time)
 
-**See [OFFLINE-WORK.md](OFFLINE-WORK.md) for complete offline guide.**
-
 ### How do I prepare for offline work?
 
 Run these commands while online:
@@ -526,134 +385,164 @@ Run these commands while online:
 # Complete initial setup
 ./one-time-setup.sh
 
-# Fetch React best practices (creates cache)
-./lib/fetch-react-best-practices.sh
-
 # Install project dependencies
 npm install  # or pip install, etc.
 ```
 
 This downloads and caches all external resources.
 
-### What if skill fetching fails?
+---
 
-The fetch scripts automatically:
-1. **Retry 3 times** with 2-second delays
-2. **Fall back to cache** if available
-3. **Prompt for action** if all else fails
+## Git Workflow
 
-When prompted, you can:
-- Retry fetching
-- Provide local path to files
-- Skip the resource
-- Abort
+### Initial Setup
 
-### Where are external resources cached?
-
-All external resources are cached in `.skill-cache/`:
+Configure Git (first time only):
 
 ```bash
-# View cached resources
-ls -la .skill-cache/
+# Set your name and email
+git config --global user.name "Your Name"
+git config --global user.email "your.email@example.com"
 
-# Clear and re-download
-rm -rf .skill-cache/
-./lib/fetch-skill.sh ...
+# Set default branch name
+git config --global init.defaultBranch main
 ```
 
-This directory is gitignored and safe to delete/refresh.
+### Basic Workflow
 
-### Can I work offline with Claude Code?
-
-The workflow phases work offline, but **Ralph Loop requires Claude API** access.
-
-**Alternatives when offline:**
-- Run phases manually: `./phases/1-discover.sh`
-- Use cached skills and documentation
-- Resume Ralph Loop when online
-
-### How do I handle "network unavailable" errors?
-
-**For skill fetching:**
 ```bash
-# Use the resilient fetch script
-./lib/fetch-skill.sh github <repo-url> <skill-name>
+# Check status
+git status
 
-# Or provide local path when prompted
+# See changes
+git diff
+
+# Stage files
+git add filename.txt
+
+# Commit changes
+git commit -m "feat: Add feature"
+
+# View history
+git log --oneline
 ```
 
-**For React best practices:**
+### Branching
+
 ```bash
-# Run the fetch script
-./lib/fetch-react-best-practices.sh
+# Create and switch to new branch
+git checkout -b feature/user-auth
 
-# Automatically uses cache if offline
+# Switch between branches
+git checkout main
+
+# Merge branch
+git checkout main
+git merge feature/user-auth
+
+# Delete branch
+git branch -d feature/user-auth
 ```
 
-Scripts will fall back to cached versions automatically.
+### Commit Message Format
+
+```
+<type>: <subject>
+
+<body>
+
+<footer>
+```
+
+**Types:**
+- **feat**: New feature
+- **fix**: Bug fix
+- **docs**: Documentation
+- **style**: Code style
+- **refactor**: Code refactoring
+- **test**: Tests
+- **chore**: Build/tooling
+
+---
+
+## Troubleshooting
+
+### The workflow won't start
+
+**Check prerequisites:**
+```bash
+git --version
+jq --version
+claude --version
+```
+
+**Make scripts executable:**
+```bash
+chmod +x workflow.sh
+```
+
+### Quality checks fail but code looks correct
+
+**Check if tools are installed:**
+```bash
+which tsc
+which eslint
+which jest
+```
+
+**Verify quality checks match package.json:**
+```bash
+jq '.qualityChecks' prd.json
+cat package.json | grep scripts -A 10
+```
+
+### "prd.json not found" error
+
+You need to complete Phases 1-5 first, or create `prd.json` manually.
+
+### Git commits aren't happening
+
+**Likely causes:**
+1. Quality checks failing - Fix the checks first
+2. Git not initialized:
+   ```bash
+   git init
+   git add .
+   git commit -m "Initial commit"
+   ```
+
+---
 
 ## Advanced Usage
 
 ### Can I use this for non-code projects?
 
-**Yes!** This template works great for non-code projects.
-
-Select tech stack option 5 (Documentation) or 6 (Research/Data Analysis) during setup.
+**Yes!** Select tech stack option 5 (Documentation) or 6 (Research/Data Analysis) during setup.
 
 Perfect for:
-- **Documentation projects**: User guides, API docs, wikis, tutorials
-- **Research projects**: Data analysis, academic research, market research
-- **Content creation**: Blog series, ebooks, course materials, technical writing
+- Documentation projects: User guides, API docs, wikis
+- Research projects: Data analysis, academic research
+- Content creation: Blog series, ebooks, courses
 
-These tech stacks have minimal or no quality checks, since the outputs are documents and reports rather than code.
-
-**See [NON-CODE-PROJECTS.md](NON-CODE-PROJECTS.md) for comprehensive guide with examples.**
+See [NON-CODE-PROJECTS.md](NON-CODE-PROJECTS.md) for comprehensive guide.
 
 ### Can I run multiple projects simultaneously?
 
-**Yes**, but in separate directories:
+**Yes**, in separate directories:
 ```bash
-# Project 1
 cd ~/project1
 ./workflow.sh
 
-# Project 2
 cd ~/project2
 ./workflow.sh
 ```
 
-Each has independent state (`.workflow-state`, `.template-config`, `prd.json`).
-
-### Can I integrate this with CI/CD?
-
-**Yes!** Use the same quality checks:
-
-```yaml
-# .github/workflows/ci.yml
-- name: Run quality checks
-  run: |
-    jq -r '.qualityChecks[]' prd.json | while read cmd; do
-      eval "$cmd"
-    done
-```
-
-See [docs/QUALITY-CHECKS.md](QUALITY-CHECKS.md) for more on CI/CD integration.
-
-### How do I contribute improvements back?
-
-See [CONTRIBUTING.md](../CONTRIBUTING.md) for the full guide!
-
-**Quick version:**
-1. Fork the repo
-2. Make your changes
-3. Test thoroughly
-4. Submit a pull request
+---
 
 ## Getting Help
 
-- **Documentation:** Read [WORKFLOW.md](../WORKFLOW.md) for detailed guides
+- **Documentation:** Read [GUIDE.md](../GUIDE.md) for detailed guides
 - **Examples:** Check `skills/` directory for concrete examples
 - **Issues:** File bugs or questions at the repository
-- **Community:** (Link to Discord/discussions if available)
 
 Still have questions? Open an issue on GitHub!
