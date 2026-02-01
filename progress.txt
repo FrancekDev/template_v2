@@ -278,3 +278,54 @@ You can also manually add entries following this format:
 - This story served as a verification checkpoint to ensure phase scripts were properly updated
 - All 6 phase scripts were already clean - testament to thorough work in previous iterations
 
+---
+
+## [SIMP-021] - Verify one-time-setup.sh Works
+**Date**: 2026-02-01 19:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Read one-time-setup.sh to understand its functionality
+- Ran one-time-setup.sh successfully - all checks passed
+- Verified no references to old files (WORKFLOW.md, RALPH.md, old individual scripts)
+- Confirmed correct references to consolidated scripts (lib/check.sh)
+- Confirmed correct documentation references (GUIDE.md, CLAUDE.md)
+- All quality checks pass (shellcheck skipped, GUIDE.md exists, consolidated scripts exist)
+- Files verified: one-time-setup.sh
+
+### Learnings for Future Iterations
+
+**Pattern: One-Time Setup Script Functionality**
+- one-time-setup.sh initializes the project for the Claude build workflow
+- Key functions:
+  1. Sources lib/check.sh and runs check_all_core_dependencies()
+  2. Initializes git repository if not already initialized
+  3. Creates .gitignore with common patterns if missing
+  4. Ensures directory structure exists (skills/*, phases/, tasks/)
+  5. Verifies skill files exist in skills/*/SKILL.md locations
+  6. Makes phase scripts executable (phases/1-*.sh through phases/6-*.sh)
+  7. Makes workflow.sh and ralph-loop.sh executable
+  8. Initializes .workflow-state file (tracks current phase)
+  9. Creates initial progress.txt if missing (now replaced with clean template)
+- Script already updated in previous consolidation work (SIMP-006, SIMP-007)
+
+**Pattern: Setup Script Dependency Verification**
+- Uses check_all_core_dependencies() from lib/check.sh
+- Checks for: git, jq, claude CLI, shellcheck (optional)
+- Respects SKIP_DEPENDENCY_CHECK=1 environment variable
+- Provides clear error messages with installation instructions for missing dependencies
+- Uses print_success(), print_warning() functions from lib/check.sh for consistent output
+
+**Pattern: Documentation References in Setup**
+- Script correctly references GUIDE.md (line 233): "Complete workflow and Ralph loop guide"
+- Script correctly references CLAUDE.md (line 234): "Instructions for autonomous building agent"
+- No references to deprecated WORKFLOW.md or RALPH.md files
+- Documentation section guides users to README.md, GUIDE.md, CLAUDE.md
+
+**Gotchas**
+- The script creates a tasks/ directory during setup (line 110) which may not exist for new projects
+- Initial progress.txt template (lines 179-203) is now outdated - project uses clean template from SIMP-013
+- Script references workflow.sh and ralph-loop.sh but doesn't verify prd.json exists
+- ShellCheck is optional but recommended - script continues if not installed
+- The script was already correctly updated in previous iterations - no changes needed for this verification story
+

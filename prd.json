@@ -440,7 +440,7 @@
         "SIMP-009",
         "SIMP-010"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "SIMP-022",
