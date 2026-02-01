@@ -3217,3 +3217,64 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 
 ---
 
+
+## [ONE-PRD-WORKFLOW] - Implement One PRD Per Project Pattern
+**Date**: 2026-02-01 13:00
+**Status**: ✓ Complete
+
+### What Was Done
+- Created lib/archive-prd.sh: Archive completed projects with timestamped directories
+- Created templates/prd.template.json: Clean starting template for new projects
+- Updated prd-simplification.json: Marked SIMP-007/008/009 as complete (matching actual git history)
+- Archived US tasks project (prd.json) to archive/build-2026-01-30/
+- Promoted prd-simplification.json to prd.json (now active)
+- Fixed prd.json schema: Converted from nested object format to validated flat format
+- Updated GUIDE.md: Added "Archiving Completed Projects" section with workflow
+- Updated CLAUDE.md: Added "one active prd.json per project" principle note
+- Updated lib/AGENTS.md: Documented archive-prd.sh and consolidated scripts
+- Files modified: lib/archive-prd.sh (new), templates/prd.template.json (new), prd.json, ralph-loop.sh, GUIDE.md, CLAUDE.md, lib/AGENTS.md
+
+### Learnings for Future Iterations
+
+**Pattern: One Active Artifact (CRITICAL)**
+- **Anti-pattern identified**: Having multiple versions of "the same file" (prd.json, prd-simplification.json)
+- **Wrong solution**: Changing code to switch files (`PRD_FILE="prd-simplification.json"`)
+- **Correct solution**: ONE active artifact + archive pattern, NO code changes needed
+- **Implementation**: Archive old → rename new to canonical name → code unchanged
+- **Principle**: If you're modifying code to switch contexts, you're solving it wrong
+- **Best fix requires zero code changes**: The solution that changes no code is often the right one
+
+**Pattern: Schema Validation Before Migration**
+- **Problem**: prd-simplification.json had different structure than validate-prd.sh expected
+- **Validation failures**: Missing root `version` field, `qualityChecks` as object vs array
+- **Lesson**: Always validate new format against existing schema BEFORE promoting to active
+- **Fix**: Convert structure to match validator expectations (project: object → string, version to root, qualityChecks: object → array)
+
+**Pattern: Archive Structure**
+- **Directory naming**: Use timestamps not version numbers (`build-2026-01-30` not `build-v2`)
+- **Archive contents**: Complete project context (prd.json, progress.txt, tasks/, .ralph-stats.json)
+- **Archive log**: Maintain archive/archive-log.txt for history trail
+- **Automation**: Create helper scripts with --dry-run, --project-name options
+
+**Pattern: Template Hygiene**
+- **Templates must match validators**: Template structure should pass validation out of the box
+- **Templates are working examples**: Not aspirational structures, but actual working formats
+- **Sync templates with schema changes**: When validator expectations change, update template immediately
+
+**Documentation Pattern: One Source of Truth**
+- **Ralph always reads prd.json**: Never make agents adapt to file variations
+- **Stable interfaces**: The filename `prd.json` is the stable interface - never change it
+- **Context switching via data, not code**: Switch projects by archiving/renaming files, not modifying code paths
+
+**Gotchas**
+- Multiple PRD formats evolved separately because projects diverged (US tasks vs SIMP tasks)
+- Easy to think "just change the variable" instead of fixing the root problem (multiple sources of truth)
+- Schema validation often forgotten during manual file operations
+- Archives should preserve context (tasks/, stats), not just the primary artifact
+
+**Skill Created**
+- Created `~/.claude/skills/one-active-artifact-pattern/SKILL.md`
+- Codifies SSOT pattern for versioned artifacts (PRDs, configs, schemas)
+- Includes research from Red Hat, JFrog, MuleSoft on SSOT architecture
+- Covers anti-patterns, verification steps, schema migration gotchas
+
