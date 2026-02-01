@@ -518,3 +518,32 @@ You can also manually add entries following this format:
 - Actual consolidated scripts: lib/learning.sh, lib/check.sh, lib/validate-prd.sh (not lib/validate.sh or lib/check-resources.sh as originally planned)
 
 ---
+
+## SIMP-025 - Verify All Documentation Links
+**Date**: 2026-02-01 23:01
+**Status**: ✓ Complete
+
+### What Was Done
+- Verified all internal .md links in README.md (6 links)
+- Verified all internal .md links in GUIDE.md (no explicit .md links)
+- Verified all internal .md links in CLAUDE.md (no explicit .md links)
+- Verified all internal .md links in docs/FAQ.md (2 links)
+- Verified all internal .md links in MIGRATION.md (no explicit .md links)
+- Verified all internal .md links in skills/README.md (no explicit .md links)
+- All links verified to resolve correctly
+
+### Learnings for Future Iterations
+
+**Pattern: Relative Link Verification**
+- Links in docs/ subdirectory use relative paths (e.g., ../GUIDE.md to reference root)
+- Same-directory links use just filename (e.g., NON-CODE-PROJECTS.md in docs/FAQ.md)
+- Cross-directory links from root use full path (e.g., docs/FAQ.md)
+- Verification script should test from the perspective of source file's directory
+
+**Pattern: Documentation Link Checking**
+- Use grep to find all markdown links: `grep -rn "\.md)" file.md`
+- Extract link target: `sed 's/.*(\(.*\))/\1/'`
+- Resolve relative to source file directory
+- Verify target file exists with -f check
+
+---
