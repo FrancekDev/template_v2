@@ -107,3 +107,43 @@ You can also manually add entries following this format:
 - Use archive/build-YYYY-MM/ naming convention for consistency with other archived artifacts
 - The template is designed for new projects - existing projects should use ./lib/archive-prd.sh before starting new work
 - Quality checks in the template are Node.js examples - users should customize for their tech stack
+
+---
+
+## [SIMP-019] - Create MIGRATION.md Guide
+**Date**: 2026-02-01 17:46
+**Status**: ✓ Complete
+
+### What Was Done
+- Created comprehensive MIGRATION.md guide documenting all v2.0.0 changes
+- File includes 8 major sections with complete migration information
+- Files modified: MIGRATION.md (created)
+- Document size: ~10KB
+
+### Learnings for Future Iterations
+
+**Pattern: Migration Guide Structure**
+- Start with executive summary showing size reductions and benefits
+- Include "Where Things Moved" table as quick reference (old → new mappings)
+- Organize by change type: Documentation, Scripts, Content
+- Provide before/after command examples for script consolidation
+- Include "Quick Reference" section showing new structure at a glance
+- Add "Guidance for Existing Projects" with clear DO/DON'T instructions
+- End with benefits summary to reinforce value of changes
+
+**Pattern: Migration Documentation Content**
+- Document three types of changes:
+  1. File relocations (with table showing old → new)
+  2. File consolidations (showing what was merged)
+  3. File transformations (showing size/structure changes)
+- For each relocated/archived file, explain WHY it moved
+- For consolidated scripts, show old vs new command syntax
+- For templates, show what was replaced and what it became
+- Include archive structure so users can find historical content
+
+**Gotchas**
+- Migration guides should warn users NOT to overwrite active project files
+- Include specific instructions for projects mid-flight vs starting fresh
+- Document the archive naming convention (build-YYYY-MM) so users understand the pattern
+- Show both automated (./lib/archive-prd.sh) and manual migration paths
+- Reference the benefits at the end to help users understand why changes were made
