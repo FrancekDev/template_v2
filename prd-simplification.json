@@ -83,7 +83,7 @@
       "complexity": "simple",
       "category": "documentation",
       "dependencies": [],
-      "passes": false
+      "passes": true
     },
     {
       "id": "SIMP-005",
