@@ -272,7 +272,7 @@
       "dependencies": [
         "SIMP-012"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "SIMP-014",
