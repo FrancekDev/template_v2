@@ -731,11 +731,11 @@ EOF
                     read -r consolidate_choice
 
                     if [ "$consolidate_choice" = "y" ] || [ "$consolidate_choice" = "Y" ]; then
-                        if [ -f "./lib/consolidate-progress.sh" ]; then
+                        if [ -f "./lib/learning.sh" ]; then
                             echo ""
-                            ./lib/consolidate-progress.sh
+                            ./lib/learning.sh consolidate
                         else
-                            log_warning "Consolidation script not found at ./lib/consolidate-progress.sh"
+                            log_warning "Consolidation script not found at ./lib/learning.sh"
                         fi
                     fi
                 fi

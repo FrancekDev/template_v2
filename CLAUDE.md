@@ -58,14 +58,14 @@ Append a new entry with:
 - Useful context (e.g., "Database connection pool is initialized in db.ts")
 ```
 
-**Helper Tool**: You can use `./lib/capture-learning.sh` to help format and append entries to progress.txt with proper structure. Or you can directly edit progress.txt yourself following the format above.
+**Helper Tool**: You can use `./lib/learning.sh capture` to help format and append entries to progress.txt with proper structure. Or you can directly edit progress.txt yourself following the format above.
 
-**On-Demand Capture**: Learnings can also be captured on-demand using the `/claudeception` skill or by running `./lib/capture-learning.sh` manually at any time during development.
+**On-Demand Capture**: Learnings can also be captured on-demand using the `/claudeception` skill or by running `./lib/learning.sh capture` manually at any time during development.
 
 #### Review Learnings (Optional)
 Periodically review captured learnings before they're applied to documentation:
 ```bash
-./lib/review-learnings.sh
+./lib/learning.sh review
 ```
 
 This script:
@@ -89,7 +89,7 @@ This script:
 #### Apply Approved Learnings to Skills
 After reviewing and approving learnings, apply them to the appropriate documentation files:
 ```bash
-./lib/apply-learnings.sh
+./lib/learning.sh apply
 ```
 
 This script:
@@ -102,7 +102,7 @@ This script:
 - Logs all changes to `logs/apply-learnings.log`
 
 **When to apply:**
-- After approving multiple learnings via review-learnings.sh
+- After approving multiple learnings via `./lib/learning.sh review`
 - When you want to update skill documentation with new patterns
 - Periodically to keep documentation synchronized with discoveries
 
@@ -142,7 +142,7 @@ Recovery mode options:
 3. Create fresh progress.txt from template
 4. Exit without changes
 
-All scripts (capture-learning.sh, apply-learnings.sh, review-learnings.sh, consolidate-progress.sh) automatically create backups and validate changes.
+The learning management tool (`./lib/learning.sh`) automatically creates backups and validates changes for all operations (capture, review, apply, consolidate).
 
 #### Consolidate Patterns
 At the **top** of progress.txt, maintain a "Codebase Patterns" section with general, reusable insights (not story-specific details).

@@ -185,9 +185,7 @@ test_template_structure() {
     assert_file_exists "phases/6-build.sh" "Phase 6 script exists"
 
     # Helper scripts
-    assert_file_exists "lib/capture-learning.sh" "capture-learning.sh exists"
-    assert_file_exists "lib/review-learnings.sh" "review-learnings.sh exists"
-    assert_file_exists "lib/apply-learnings.sh" "apply-learnings.sh exists"
+    assert_file_exists "lib/learning.sh" "learning.sh exists"
     assert_file_exists "lib/update-quality-checks.sh" "update-quality-checks.sh exists"
 
     # Test scripts

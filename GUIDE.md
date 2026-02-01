@@ -324,16 +324,16 @@ After each successful story implementation, Ralph appends learnings to `progress
 **Helper Tool:**
 ```bash
 # Capture learning manually
-./lib/capture-learning.sh
+./lib/learning.sh capture
 
 # Review learnings before applying to skills
-./lib/review-learnings.sh
+./lib/learning.sh review
 
 # Apply approved learnings to SKILL.md or AGENTS.md files
-./lib/apply-learnings.sh
+./lib/learning.sh apply
 
 # Consolidate progress.txt to prevent unbounded growth
-./lib/consolidate-progress.sh
+./lib/learning.sh consolidate
 ```
 
 ---
@@ -346,8 +346,8 @@ The Claudeception skill enables the template to learn from each project and impr
 
 **How It Works:**
 1. During build, capture learnings to `progress.txt`
-2. Review learnings with `./lib/review-learnings.sh` (approve/reject/skip)
-3. Apply approved learnings with `./lib/apply-learnings.sh`
+2. Review learnings with `./lib/learning.sh review` (approve/reject/skip)
+3. Apply approved learnings with `./lib/learning.sh apply`
 4. Skills and AGENTS.md files update with new patterns
 
 **When to Use:**
@@ -357,7 +357,7 @@ The Claudeception skill enables the template to learn from each project and impr
 
 **Trigger:**
 - Automatic: After each story completion
-- Manual: `/claudeception` command or `./lib/capture-learning.sh`
+- Manual: `/claudeception` command or `./lib/learning.sh capture`
 
 See `skills/claudeception/SKILL.md` for complete documentation.
 
@@ -485,10 +485,10 @@ Captures learnings from each iteration for future reference and skill improvemen
 **Management:**
 ```bash
 # Capture new learning
-./lib/capture-learning.sh
+./lib/learning.sh capture
 
 # Consolidate when file grows large (>1MB)
-./lib/consolidate-progress.sh
+./lib/learning.sh consolidate
 ```
 
 ### Quality Checks Configuration
@@ -593,10 +593,10 @@ The `CLAUDE.md` file contains instructions for the autonomous agent during Phase
 - No consolidation performed
 
 **Solutions:**
-1. **Consolidate progress**: `./lib/consolidate-progress.sh`
+1. **Consolidate progress**: `./lib/learning.sh consolidate`
 2. **Archive old entries**: Move completed project entries to `progress-archive.txt`
-3. **Review and approve**: `./lib/review-learnings.sh` to filter useful insights
-4. **Apply to skills**: `./lib/apply-learnings.sh` to move patterns to SKILL.md files
+3. **Review and approve**: `./lib/learning.sh review` to filter useful insights
+4. **Apply to skills**: `./lib/learning.sh apply` to move patterns to SKILL.md files
 
 ### Issue 5: Circular Dependencies or Stories Can't Start
 
@@ -647,7 +647,7 @@ The `CLAUDE.md` file contains instructions for the autonomous agent during Phase
 1. **Check disk space**: `df -h .`
 2. **Clean build artifacts**: `rm -rf node_modules/.cache`, `npm run clean`
 3. **Archive old content**: Move completed projects to external storage
-4. **Consolidate progress**: `./lib/consolidate-progress.sh`
+4. **Consolidate progress**: `./lib/learning.sh consolidate`
 
 ### Issue 8: Ralph Selects Wrong Story or Skips Dependencies
 
@@ -726,8 +726,8 @@ The `CLAUDE.md` file contains instructions for the autonomous agent during Phase
 **After Build:**
 1. **Review all commits**: `git log --stat` to see what changed
 2. **Run tests manually**: Verify quality checks actually work
-3. **Consolidate learnings**: `./lib/consolidate-progress.sh`
-4. **Apply to skills**: `./lib/apply-learnings.sh` for reusable patterns
+3. **Consolidate learnings**: `./lib/learning.sh consolidate`
+4. **Apply to skills**: `./lib/learning.sh apply` for reusable patterns
 
 ### When to Intervene Manually
 
@@ -763,10 +763,7 @@ Ralph is autonomous, but sometimes manual intervention is better:
 - **progress.txt** - Learnings captured across iterations
 
 ### Helper Scripts
-- **lib/capture-learning.sh** - Manually capture learnings to progress.txt
-- **lib/review-learnings.sh** - Review and approve/reject learnings
-- **lib/apply-learnings.sh** - Apply approved learnings to skill files
-- **lib/consolidate-progress.sh** - Archive old entries, extract patterns
+- **lib/learning.sh** - Learning management tool (capture, review, apply, consolidate)
 - **lib/validate-prd.sh** - Validate prd.json structure and dependencies
 - **lib/update-quality-checks.sh** - Reconfigure quality checks for tech stack
 - **lib/check-disk-space.sh** - Verify sufficient disk space
