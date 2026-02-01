@@ -3358,3 +3358,35 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - Shellcheck not installed but properly skipped with fallback message
 
 ---
+
+## [SIMP-012] - Archive Full progress.txt History
+**Date**: 2026-02-01 17:35
+**Status**: ✓ Complete
+
+### What Was Done
+- Created archive/build-2026-01/ directory structure
+- Copied progress.txt (169KB) to archive/build-2026-01/progress.txt
+- Verified archive integrity: both files identical at 172,918 bytes
+- Files modified: archive/build-2026-01/progress.txt (new)
+
+### Learnings for Future Iterations
+
+**Pattern: Archive Strategy**
+- Archive directory naming convention: archive/build-YYYY-MM/ for date-based organization
+- Preserves complete build history before template reset
+- Original file remains untouched in root for continued use during current build
+- Archive acts as reference point before major content changes
+
+**Directory Structure**
+- archive/build-2026-01/ created for this build's artifacts
+- Will contain: progress.txt, prd.json, tasks/ directory
+- Separates active template files from historical project data
+- Enables clean template state for new projects
+
+**File Size Verification**
+- Expected ~152KB mentioned in PRD
+- Actual 169KB (172,918 bytes) - within reasonable variance
+- Size difference likely due to continued development since PRD creation
+- Verification confirms complete file copy with identical byte counts
+
+---
