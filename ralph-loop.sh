@@ -749,6 +749,24 @@ EOF
             if [ -n "$last_story_id" ]; then
                 log_success "Story $last_story_id completed! Moving to next story."
                 echo ""
+
+                # Track story completion timing (only when transitioning away from a completed story)
+                if [ -n "$STORY_START_TIME" ]; then
+                    story_end_time=$(get_timestamp)
+                    story_duration=$((story_end_time - STORY_START_TIME))
+
+                    # Get the last story's title
+                    last_story_title=$(get_story_title "$last_story_id")
+
+                    # Update stats file
+                    local temp_stats=$(mktemp)
+                    jq --arg id "$last_story_id" \
+                       --arg title "$last_story_title" \
+                       --argjson duration "$story_duration" \
+                       --argjson iterations "$story_iteration" \
+                       '.completed_stories += [{"id": $id, "title": $title, "duration": $duration, "iterations": $iterations}]' \
+                       "$STATS_FILE" > "$temp_stats" && mv "$temp_stats" "$STATS_FILE"
+                fi
             fi
             story_iteration=0
             consecutive_failures=0
@@ -871,21 +889,6 @@ EOF
             consecutive_failures=0
             consecutive_quality_check_failures=0
             log_success "Progress detected: prd.json was modified"
-
-            # Track story completion timing
-            if [ -n "$STORY_START_TIME" ]; then
-                story_end_time=$(get_timestamp)
-                story_duration=$((story_end_time - STORY_START_TIME))
-
-                # Update stats file
-                local temp_stats=$(mktemp)
-                jq --arg id "$current_story_id" \
-                   --arg title "$story_title" \
-                   --argjson duration "$story_duration" \
-                   --argjson iterations "$story_iteration" \
-                   '.completed_stories += [{"id": $id, "title": $title, "duration": $duration, "iterations": $iterations}]' \
-                   "$STATS_FILE" > "$temp_stats" && mv "$temp_stats" "$STATS_FILE"
-            fi
         elif [ "$quality_check_failed" = "true" ]; then
             iteration_status="quality_check_failed"
             is_quality_check_failure=true
