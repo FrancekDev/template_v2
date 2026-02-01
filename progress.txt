@@ -490,3 +490,31 @@ You can also manually add entries following this format:
 
 ---
 
+
+## SIMP-024 - Verify Consolidated Scripts Function
+**Date**: 2026-02-01 22:54
+**Status**: ✓ Complete
+
+### What Was Done
+- Tested all lib/learning.sh subcommands (capture, review, apply, consolidate)
+- Tested all lib/check.sh subcommands (dependencies, disk, progress)
+- Tested lib/validate-prd.sh functionality
+- Fixed bug in lib/learning.sh consolidate (line 863, 854) - grep -c integer expression error
+- Files modified: lib/learning.sh
+
+### Learnings for Future Iterations
+
+**Pattern: grep -c with fallback**
+- When using grep -c with || fallback, avoid `|| echo "0"` pattern
+- grep -c outputs "0" to stdout but returns exit code 1 when no matches found
+- Using `|| echo "0"` results in "0\n0" output (two zeros)
+- Correct pattern: `var=$(grep -c "pattern" file 2>/dev/null) || var=0`
+- This properly assigns 0 when grep finds no matches
+
+**Pattern: Consolidated Script Verification**
+- Test each subcommand individually with --help or minimal usage
+- Verify both success and error paths
+- Check that help flags work for all scripts
+- Actual consolidated scripts: lib/learning.sh, lib/check.sh, lib/validate-prd.sh (not lib/validate.sh or lib/check-resources.sh as originally planned)
+
+---

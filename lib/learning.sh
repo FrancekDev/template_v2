@@ -851,7 +851,7 @@ cmd_consolidate() {
     # Show current file stats
     file_size=$(du -h "$PROGRESS_FILE" | cut -f1)
     line_count=$(wc -l < "$PROGRESS_FILE" | tr -d ' ')
-    entry_count=$(grep -c "^## \[US-" "$PROGRESS_FILE" || echo "0")
+    entry_count=$(grep -c "^## \[US-" "$PROGRESS_FILE" 2>/dev/null) || entry_count=0
 
     echo -e "${CYAN}Current Progress File Stats:${NC}"
     echo "  Size: $file_size"
@@ -860,7 +860,7 @@ cmd_consolidate() {
     echo ""
 
     # Count [APPLIED] entries that can be archived
-    applied_count=$(grep -c "\[APPLIED\]" "$PROGRESS_FILE" || echo "0")
+    applied_count=$(grep -c "\[APPLIED\]" "$PROGRESS_FILE" 2>/dev/null) || applied_count=0
 
     echo -e "${CYAN}Found $applied_count applied learning(s) that can be archived${NC}"
     echo ""
