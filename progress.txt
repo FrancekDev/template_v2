@@ -3278,3 +3278,39 @@ Update this as you learn architectural patterns, common gotchas, and useful conv
 - Includes research from Red Hat, JFrog, MuleSoft on SSOT architecture
 - Covers anti-patterns, verification steps, schema migration gotchas
 
+
+## [SIMP-010] - Update CLAUDE.md Script References
+**Date**: 2026-02-01 13:15
+**Status**: ✓ Complete
+
+### What Was Done
+- Verified all script references in CLAUDE.md are using consolidated scripts
+- Confirmed no references to old individual scripts (capture-learning.sh, review-learnings.sh, apply-learnings.sh, consolidate-progress.sh)
+- Confirmed no references to WORKFLOW.md (correctly omitted, as GUIDE.md is the replacement)
+- Confirmed validate-prd.sh and check-disk-space.sh are not referenced in CLAUDE.md (as expected)
+- All quality checks passed: shellcheck (skipped), GUIDE.md exists, consolidated scripts exist
+- Files verified: CLAUDE.md (no changes needed - already correct)
+
+### Learnings for Future Iterations
+
+**Pattern: Documentation Already Updated in Previous Stories**
+- SIMP-007 already updated all references to consolidated scripts across the codebase
+- CLAUDE.md was updated as part of SIMP-007, so SIMP-010 was effectively a verification task
+- When stories have dependencies (SIMP-010 depends on SIMP-006, SIMP-007, SIMP-008), earlier stories may complete the work
+- Always verify current state before making changes - the work may already be done
+
+**Acceptance Criteria Interpretation**
+- Some acceptance criteria mention scripts not present in the target file (e.g., validate-prd.sh, check-disk-space.sh in CLAUDE.md)
+- This is correct - if a script isn't referenced in a file, there's nothing to update
+- Acceptance criteria can list all possible updates across all files, even if not all apply to each file
+
+**Quality Check Pattern**
+- Template uses three quality checks: shellcheck (optional), GUIDE.md exists, consolidated scripts exist
+- Shellcheck being optional is intentional - allows template to work without shellcheck installed
+- Consolidated scripts check verifies lib/learning.sh and lib/check.sh exist after consolidation
+
+**No-Op Story Completion**
+- Sometimes a story is already complete from previous work
+- Still valuable to verify and document that the state is correct
+- Mark as complete even if no code changes were needed - verification is work too
+

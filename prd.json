@@ -190,7 +190,7 @@
       "complexity": "simple",
       "category": "scripts",
       "dependencies": ["SIMP-006", "SIMP-007", "SIMP-008"],
-      "passes": false
+      "passes": true
     },
     {
       "id": "SIMP-011",
