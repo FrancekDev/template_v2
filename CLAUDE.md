@@ -13,6 +13,10 @@ You are an autonomous coding agent working iteratively to complete a product. Ea
 - Read `progress.txt` to learn from previous iterations
 - Check current git branch matches expectations
 
+**Important:** This template uses ONE active `prd.json` per project. When a project
+completes, archive it with `./lib/archive-prd.sh` before starting a new project.
+Always work from the single `prd.json` in the root directory.
+
 ### 2. Select One Story
 Pick the **highest priority** user story where `passes: false`. You will implement **only this one story** this iteration.
 

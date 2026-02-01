@@ -1,0 +1,30 @@
+{
+  "project": {
+    "name": "My New Project",
+    "description": "Brief description of what this project does",
+    "version": "1.0.0",
+    "techStack": ["JavaScript", "Node.js"]
+  },
+  "qualityChecks": {
+    "typecheck": "npm run typecheck",
+    "lint": "npm run lint",
+    "test": "npm test"
+  },
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Example User Story",
+      "description": "This is an example user story. Replace this with your actual user stories.",
+      "acceptanceCriteria": [
+        "Criterion 1",
+        "Criterion 2",
+        "Criterion 3"
+      ],
+      "priority": "high",
+      "complexity": "simple",
+      "category": "feature",
+      "dependencies": [],
+      "passes": false
+    }
+  ]
+}

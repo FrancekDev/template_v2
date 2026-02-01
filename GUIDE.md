@@ -767,6 +767,56 @@ Ralph is autonomous, but sometimes manual intervention is better:
 - **lib/validate-prd.sh** - Validate prd.json structure and dependencies
 - **lib/update-quality-checks.sh** - Reconfigure quality checks for tech stack
 - **lib/check.sh** - System checks (dependencies, disk space, progress file size)
+- **lib/archive-prd.sh** - Archive completed projects and start fresh
+
+## Archiving Completed Projects
+
+When you finish a project and want to start a new one:
+
+### Archive the Current Project
+
+```bash
+./lib/archive-prd.sh --project-name "My Project Name"
+```
+
+This:
+- Moves prd.json to `archive/build-YYYY-MM-DD/`
+- Archives progress.txt and tasks/ directory
+- Creates fresh prd.json template
+- Logs the archive
+
+### Archive Structure
+
+```
+archive/
+  build-2026-01-30/     # Completed project
+    prd.json            # Task definitions
+    progress.txt        # Build history
+    tasks/              # Phase outputs
+  archive-log.txt       # History of archives
+```
+
+### Starting a New Project
+
+After archiving:
+1. Edit fresh `prd.json` or run `./workflow.sh` to generate new PRD
+2. Run `./ralph-loop.sh` to build autonomously
+3. Old project preserved in archive/
+
+### Restoring from Archive
+
+Reference old project:
+```bash
+cat archive/build-2026-01/prd.json
+```
+
+Continue old project:
+```bash
+cp archive/build-2026-01/prd.json ./prd.json
+./ralph-loop.sh
+```
+
+---
 
 ### Skills Documentation
 - **skills/claudeception/SKILL.md** - Continuous learning system

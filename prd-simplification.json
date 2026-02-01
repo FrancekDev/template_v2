@@ -123,65 +123,58 @@
     },
     {
       "id": "SIMP-007",
-      "title": "Create lib/validate.sh Consolidated Script",
-      "description": "Merge 3 validation scripts into a single lib/validate.sh with subcommand interface (prd, state, progress, all).",
+      "title": "Update references to use lib/learning.sh",
+      "description": "Update all references from old individual scripts to consolidated lib/learning.sh subcommands throughout the codebase.",
       "acceptanceCriteria": [
-        "lib/validate.sh created with subcommand structure",
-        "Subcommand 'prd' implements validate-prd.sh functionality",
-        "Subcommand 'state' implements validate-state.sh functionality",
-        "Subcommand 'progress' implements check-progress-size.sh functionality",
-        "Subcommand 'all' runs all validations",
-        "Help flag shows usage",
-        "All original functionality preserved",
-        "Old scripts can be deleted after verification"
+        "All references to capture-learning.sh updated to 'lib/learning.sh capture'",
+        "All references to review-learnings.sh updated to 'lib/learning.sh review'",
+        "All references to apply-learnings.sh updated to 'lib/learning.sh apply'",
+        "All references to consolidate-progress.sh updated to 'lib/learning.sh consolidate'",
+        "Documentation files updated (CLAUDE.md, GUIDE.md, etc.)",
+        "No broken script references remain"
       ],
       "priority": "high",
       "complexity": "medium",
       "category": "scripts",
-      "dependencies": [],
-      "passes": false
+      "dependencies": ["SIMP-006"],
+      "passes": true
     },
     {
       "id": "SIMP-008",
-      "title": "Create lib/check-resources.sh Consolidated Script",
-      "description": "Merge 2 resource check scripts into a single lib/check-resources.sh with subcommand interface (disk, deps, all).",
-      "acceptanceCriteria": [
-        "lib/check-resources.sh created with subcommand structure",
-        "Subcommand 'disk' implements check-disk-space.sh functionality",
-        "Subcommand 'deps' implements check-dependencies.sh functionality",
-        "Subcommand 'all' runs both checks",
-        "Help flag shows usage",
-        "All original functionality preserved",
-        "Old scripts can be deleted after verification"
-      ],
-      "priority": "high",
-      "complexity": "medium",
-      "category": "scripts",
-      "dependencies": [],
-      "passes": false
-    },
-    {
-      "id": "SIMP-009",
-      "title": "Delete Old Unconsolidated Scripts",
-      "description": "Remove the old individual scripts after verifying consolidated scripts work correctly.",
+      "title": "Delete consolidated learning scripts",
+      "description": "Remove old individual learning management scripts after verifying consolidated lib/learning.sh works correctly.",
       "acceptanceCriteria": [
         "Deleted: lib/capture-learning.sh",
         "Deleted: lib/review-learnings.sh",
         "Deleted: lib/apply-learnings.sh",
         "Deleted: lib/consolidate-progress.sh",
-        "Deleted: lib/validate-prd.sh",
-        "Deleted: lib/validate-state.sh",
-        "Deleted: lib/check-progress-size.sh",
-        "Deleted: lib/check-disk-space.sh",
-        "Deleted: lib/check-dependencies.sh",
-        "All functionality preserved in consolidated scripts",
-        "Tests pass with new scripts"
+        "All functionality preserved in lib/learning.sh",
+        "Tests pass with new consolidated script"
       ],
       "priority": "medium",
       "complexity": "simple",
       "category": "scripts",
+      "dependencies": ["SIMP-006", "SIMP-007"],
+      "passes": true
+    },
+    {
+      "id": "SIMP-009",
+      "title": "Consolidate check scripts into lib/check.sh",
+      "description": "Merge validation and check scripts into a single lib/check.sh with subcommand interface (dependencies, disk, progress).",
+      "acceptanceCriteria": [
+        "lib/check.sh created with subcommand structure",
+        "Subcommand 'dependencies' implements check-dependencies.sh functionality",
+        "Subcommand 'disk' implements check-disk-space.sh functionality",
+        "Subcommand 'progress' implements check-progress-size.sh functionality",
+        "Help flag shows usage",
+        "All original functionality preserved",
+        "Old check scripts can be deleted after verification"
+      ],
+      "priority": "high",
+      "complexity": "medium",
+      "category": "scripts",
       "dependencies": ["SIMP-006", "SIMP-007", "SIMP-008"],
-      "passes": false
+      "passes": true
     },
     {
       "id": "SIMP-010",

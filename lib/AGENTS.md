@@ -42,6 +42,19 @@ Commands:
 ./lib/learning.sh consolidate   # Archive old entries, reduce file size
 ```
 
+**archive-prd.sh** (One PRD Per Project Workflow)
+- Archives completed prd.json and artifacts to timestamped directory
+- Creates fresh prd.json template for new project
+- Logs archival history
+- Enforces "one active PRD per project" pattern
+
+Commands:
+```bash
+./lib/archive-prd.sh --project-name "Project Name"  # Archive and create template
+./lib/archive-prd.sh --keep-template                # Archive, keep current prd.json
+./lib/archive-prd.sh --dry-run                      # Preview without changes
+```
+
 ### Validation Scripts
 
 **validate-prd.sh** (US-028)
@@ -62,6 +75,7 @@ Commands:
 - `disk`: Checks available disk space before operations
 - `progress`: Monitors progress.txt size and suggests consolidation
 - All checks provide clear error messages and installation instructions
+- Replaces old individual scripts: check-dependencies.sh, check-disk-space.sh, check-progress-size.sh
 
 Commands:
 ```bash
@@ -69,6 +83,8 @@ Commands:
 ./lib/check.sh disk          # Check available disk space
 ./lib/check.sh progress      # Check progress.txt size
 ```
+
+Note: validate-prd.sh and validate-state.sh remain as separate scripts (not consolidated yet).
 
 ### Configuration Scripts
 
