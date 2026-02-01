@@ -287,9 +287,9 @@ Add your skill to the appropriate category in this file:
 - Engineering skills (if domain-specific knowledge)
 - Meta skills (if system-improving capability)
 
-### 4. Update WORKFLOW.md
+### 4. Update GUIDE.md
 
-If your skill integrates with the workflow, document it in WORKFLOW.md.
+If your skill integrates with the workflow, document it in GUIDE.md.
 
 ### 5. Test the Skill
 
@@ -410,7 +410,6 @@ See CONTRIBUTING.md for detailed guidelines.
 
 ## Further Reading
 
-- **WORKFLOW.md** - How skills integrate with the 6-phase workflow
+- **GUIDE.md** - How skills integrate with the 6-phase workflow
 - **CLAUDE.md** - How the autonomous agent uses skills during building
 - **progress.txt** - Learnings captured by Claudeception skill
-- **CONTRIBUTING.md** - How to add new skills to the template

@@ -175,3 +175,37 @@ You can also manually add entries following this format:
 - The automatic system creates backups with format: filename.YYYYMMDD_HHMMSS.backup
 - Manual backups (filename.backup) don't have timestamps and can become stale
 - After cleanup, only .backups/ directory should contain backup files
+
+## [SIMP-017] - Update All Skill References
+**Date**: 2026-02-01 18:45
+**Status**: ✓ Complete
+
+### What Was Done
+- Audited all 9 SKILL.md files in skills/ directory for outdated references
+- Found that all SKILL.md files were already clean - no references to old files
+- Updated skills/README.md to reference GUIDE.md instead of WORKFLOW.md (2 locations)
+- Removed reference to CONTRIBUTING.md from "Further Reading" section
+- Verified all quality checks pass
+- Files modified: skills/README.md
+
+### Learnings for Future Iterations
+
+**Pattern: Skill File Independence**
+- Individual SKILL.md files in skills/*/SKILL.md directories are typically self-contained
+- They don't reference workflow documentation files like WORKFLOW.md or RALPH.md
+- The skills/README.md is the main file that cross-references workflow documentation
+- When consolidating documentation, only skills/README.md needed updates, not individual skill files
+
+**Pattern: Quality Check Verification**
+- This project uses 3 quality checks defined in prd.json:
+  1. shellcheck on all .sh files (skipped if not installed)
+  2. Verify GUIDE.md exists
+  3. Verify consolidated scripts exist (lib/learning.sh, lib/check.sh)
+- All checks passed after completing this story
+
+**Gotchas**
+- Initial search found no references in individual SKILL.md files - this is expected
+- The skills directory was already updated in previous consolidation work
+- Only the README needed updating to reflect the new GUIDE.md structure
+- CONTRIBUTING.md was archived to archive/reference/ so removed from Further Reading
+

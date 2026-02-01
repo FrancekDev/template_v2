@@ -327,7 +327,7 @@
       "complexity": "simple",
       "category": "content",
       "dependencies": [],
-      "passes": false
+      "passes": true
     },
     {
       "id": "SIMP-017",
@@ -350,7 +350,7 @@
         "SIMP-008",
         "SIMP-010"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "SIMP-018",
