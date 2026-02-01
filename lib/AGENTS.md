@@ -25,32 +25,22 @@ Commands:
 ./lib/progress-backup.sh recover [file]            # Interactive recovery
 ```
 
-**capture-learning.sh** (US-006a)
-- Captures learnings to progress.txt after story completion
-- Interactive CLI for entering story details
-- Automatic formatting per CLAUDE.md structure
-- Creates backup before modification
-- Validates after modification
+**learning.sh** (US-006a, US-006b, US-006c, US-016, SIMP-006)
+- Consolidated learning management tool with subcommand interface
+- `capture`: Captures learnings to progress.txt after story completion
+- `review`: Review pending learnings for approval/rejection
+- `apply`: Applies approved learnings to SKILL.md or AGENTS.md
+- `consolidate`: Consolidates progress.txt to reduce token usage
+- All operations create backups before modification
+- All operations validate after modification
 
-**review-learnings.sh** (US-006b)
-- Review pending learnings for approval/rejection
-- Adds `[APPROVED]` or `[REJECTED]` tags
-- Creates backup before modifications
-- Shows diff of what will be updated
-
-**apply-learnings.sh** (US-006c)
-- Applies approved learnings to SKILL.md or AGENTS.md
-- Suggests target files based on content
-- Creates backups before modifications
-- Marks learnings as `[APPLIED]` after processing
-- Logs all changes
-
-**consolidate-progress.sh** (US-016)
-- Consolidates progress.txt to reduce token usage
-- Archives old or applied entries
-- Keeps recent entries (last 30 days or last 20 entries)
-- Creates backups before modifications
-- Validates after consolidation
+Commands:
+```bash
+./lib/learning.sh capture       # Interactive learning capture
+./lib/learning.sh review        # Review and approve/reject learnings
+./lib/learning.sh apply         # Apply approved learnings to skills
+./lib/learning.sh consolidate   # Archive old entries, reduce file size
+```
 
 ### Validation Scripts
 

@@ -223,7 +223,7 @@ git commit -m "feat: US-042 add rate limiting"
 # → Identifies reusable patterns
 
 # 4. Review learnings (optional)
-./review-learnings.sh
+./lib/learning.sh review
 
 # 5. Approve updates to skills
 # → AGENTS.md updated with patterns

@@ -23,14 +23,14 @@ if [ $size_mb -ge $ERROR_SIZE_MB ]; then
     echo ""
     echo "The progress file is too large and will cause excessive token usage."
     echo "Please run consolidation immediately:"
-    echo "  ./lib/consolidate-progress.sh"
+    echo "  ./lib/learning.sh consolidate"
     echo ""
     exit 1
 elif [ $size_mb -ge $WARN_SIZE_MB ]; then
     echo "⚠️  WARNING: progress.txt is ${size_mb}MB (threshold: ${WARN_SIZE_MB}MB)"
     echo ""
     echo "Consider running consolidation to reduce token usage:"
-    echo "  ./lib/consolidate-progress.sh"
+    echo "  ./lib/learning.sh consolidate"
     echo ""
     # Return 0 (warning, not error)
     exit 0

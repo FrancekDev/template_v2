@@ -277,11 +277,11 @@ The template learns and improves through:
 1. **Capture** - Learnings saved to `progress.txt` after each story
 2. **Review** - You approve/reject learnings:
    ```bash
-   ./lib/review-learnings.sh
+   ./lib/learning.sh review
    ```
 3. **Apply** - Approved learnings update skills:
    ```bash
-   ./lib/apply-learnings.sh
+   ./lib/learning.sh apply
    ```
 
 This creates a compound learning effect.
