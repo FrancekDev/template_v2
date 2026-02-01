@@ -20,8 +20,8 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Source dependency checking library
-if [ -f "$SCRIPT_DIR/lib/check-dependencies.sh" ]; then
-    source "$SCRIPT_DIR/lib/check-dependencies.sh"
+if [ -f "$SCRIPT_DIR/lib/check.sh" ]; then
+    source "$SCRIPT_DIR/lib/check.sh"
 fi
 
 # Configuration
@@ -673,13 +673,13 @@ main() {
 EOF
 
     # Check available disk space before starting build
-    if [ -f "./lib/check-disk-space.sh" ]; then
-        ./lib/check-disk-space.sh || exit 1  # Exit on critical disk space
+    if [ -f "./lib/check.sh" ]; then
+        ./lib/check.sh disk || exit 1  # Exit on critical disk space
     fi
 
     # Check progress.txt size and warn if consolidation needed
-    if [ -f "./lib/check-progress-size.sh" ]; then
-        ./lib/check-progress-size.sh || true  # Continue even if warning
+    if [ -f "./lib/check.sh" ]; then
+        ./lib/check.sh progress || true  # Continue even if warning
     fi
 
     # Track initial completed count and stories

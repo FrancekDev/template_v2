@@ -1,7 +1,9 @@
 #!/bin/bash
 
-# Dependency Checking Library
-# Provides functions for checking required tools and dependencies
+# Check Tool - System state checking with subcommand interface
+# Consolidates: check-dependencies.sh, check-disk-space.sh, check-progress-size.sh
+
+set -e
 
 # Color codes
 RED='\033[0;31m'
@@ -10,10 +12,17 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m'
 
-# Track if any dependencies are missing
+# ============================================================================
+# Common Variables
+# ============================================================================
+
+# Track if any dependencies are missing (for dependencies subcommand)
 MISSING_DEPS=()
 
-# Print formatted messages
+# ============================================================================
+# Common Helper Functions
+# ============================================================================
+
 print_success() {
     echo -e "${GREEN}✓ $1${NC}"
 }
@@ -29,6 +38,10 @@ print_error() {
 print_info() {
     echo -e "${BLUE}ℹ $1${NC}"
 }
+
+# ============================================================================
+# Dependencies Subcommand Functions
+# ============================================================================
 
 # Check if a command exists
 check_command() {
@@ -289,3 +302,180 @@ check_all_core_dependencies() {
 
     return 0
 }
+
+# ============================================================================
+# Disk Space Subcommand Functions
+# ============================================================================
+
+# Thresholds in MB
+WARN_THRESHOLD_MB=100
+ERROR_THRESHOLD_MB=50
+
+# Get available disk space in current directory
+get_available_space_mb() {
+    if [[ "$OSTYPE" == "darwin"* ]]; then
+        # macOS: df returns 512-byte blocks, convert to MB
+        df -k . | awk 'NR==2 {print int($4/1024)}'
+    else
+        # Linux: df -BM returns megabytes
+        df -BM . | awk 'NR==2 {gsub(/M/,""); print int($4)}'
+    fi
+}
+
+cmd_disk() {
+    # Get available space
+    local available_mb=$(get_available_space_mb)
+
+    # Check thresholds
+    if [ "$available_mb" -lt "$ERROR_THRESHOLD_MB" ]; then
+        echo -e "${RED}✗ ERROR: Critically low disk space!${NC}"
+        echo ""
+        echo "Available: ${available_mb}MB"
+        echo "Minimum required: ${ERROR_THRESHOLD_MB}MB"
+        echo ""
+        echo "Please free up disk space before continuing the build."
+        echo "Actions you can take:"
+        echo "  - Delete temporary files and caches"
+        echo "  - Remove old build artifacts"
+        echo "  - Archive or delete old projects"
+        echo "  - Run: ./lib/learning.sh consolidate (if progress.txt is large)"
+        echo ""
+        exit 1
+    elif [ "$available_mb" -lt "$WARN_THRESHOLD_MB" ]; then
+        echo -e "${YELLOW}⚠ WARNING: Low disk space${NC}"
+        echo ""
+        echo "Available: ${available_mb}MB"
+        echo "Recommended minimum: ${WARN_THRESHOLD_MB}MB"
+        echo ""
+        echo "Consider freeing up disk space before starting long builds."
+        echo ""
+        exit 0
+    fi
+
+    # Disk space is adequate
+    print_success "Disk space is adequate (${available_mb}MB available)"
+    exit 0
+}
+
+# ============================================================================
+# Progress Size Subcommand Functions
+# ============================================================================
+
+PROGRESS_FILE="progress.txt"
+PROGRESS_WARN_SIZE_MB=1
+PROGRESS_ERROR_SIZE_MB=5
+
+cmd_progress() {
+    # Get file size in bytes
+    if [[ "$OSTYPE" == "darwin"* ]]; then
+        file_size=$(stat -f%z "$PROGRESS_FILE" 2>/dev/null || echo "0")
+    else
+        file_size=$(stat -c%s "$PROGRESS_FILE" 2>/dev/null || echo "0")
+    fi
+
+    # Convert to MB
+    size_mb=$((file_size / 1024 / 1024))
+
+    # Check thresholds
+    if [ $size_mb -ge $PROGRESS_ERROR_SIZE_MB ]; then
+        echo -e "${RED}✗ ERROR: progress.txt is ${size_mb}MB (threshold: ${PROGRESS_ERROR_SIZE_MB}MB)${NC}"
+        echo ""
+        echo "The progress file is too large and will cause excessive token usage."
+        echo "Please run consolidation immediately:"
+        echo "  ./lib/learning.sh consolidate"
+        echo ""
+        exit 1
+    elif [ $size_mb -ge $PROGRESS_WARN_SIZE_MB ]; then
+        echo -e "${YELLOW}⚠ WARNING: progress.txt is ${size_mb}MB (threshold: ${PROGRESS_WARN_SIZE_MB}MB)${NC}"
+        echo ""
+        echo "Consider running consolidation to reduce token usage:"
+        echo "  ./lib/learning.sh consolidate"
+        echo ""
+        exit 0
+    fi
+
+    # Size is OK
+    print_success "progress.txt size is OK (${size_mb}MB)"
+    exit 0
+}
+
+# ============================================================================
+# Dependencies Subcommand
+# ============================================================================
+
+cmd_dependencies() {
+    if should_skip_checks; then
+        exit 0
+    fi
+
+    check_all_core_dependencies
+
+    if [ ${#MISSING_DEPS[@]} -gt 0 ]; then
+        exit 1
+    fi
+
+    exit 0
+}
+
+# ============================================================================
+# Help Message
+# ============================================================================
+
+show_help() {
+    cat << EOF
+${BLUE}═══════════════════════════════════════════════════════════${NC}
+${BLUE}  System Check Tool${NC}
+${BLUE}═══════════════════════════════════════════════════════════${NC}
+
+Usage: ./lib/check.sh <subcommand>
+
+Subcommands:
+  dependencies - Check for required dependencies (git, jq, Claude Code, etc.)
+  disk         - Check available disk space
+  progress     - Check progress.txt file size
+  --help, -h   - Show this help message
+
+Examples:
+  ./lib/check.sh dependencies
+  ./lib/check.sh disk
+  ./lib/check.sh progress
+
+This tool consolidates check-dependencies.sh, check-disk-space.sh, and
+check-progress-size.sh into a single script with subcommands.
+EOF
+}
+
+# ============================================================================
+# Main Dispatch
+# ============================================================================
+
+main() {
+    local subcommand="${1:-}"
+
+    case "$subcommand" in
+        dependencies)
+            cmd_dependencies
+            ;;
+        disk)
+            cmd_disk
+            ;;
+        progress)
+            cmd_progress
+            ;;
+        --help|-h|help|"")
+            show_help
+            exit 0
+            ;;
+        *)
+            echo -e "${RED}Error: Unknown subcommand '$subcommand'${NC}"
+            echo ""
+            show_help
+            exit 1
+            ;;
+    esac
+}
+
+# Run main if script is executed (not sourced)
+if [ "${BASH_SOURCE[0]}" = "${0}" ]; then
+    main "$@"
+fi

@@ -8,11 +8,11 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Source dependency checking library
-if [ -f "$SCRIPT_DIR/lib/check-dependencies.sh" ]; then
-    source "$SCRIPT_DIR/lib/check-dependencies.sh"
+if [ -f "$SCRIPT_DIR/lib/check.sh" ]; then
+    source "$SCRIPT_DIR/lib/check.sh"
 else
     echo "❌ Error: Dependency checking library not found"
-    echo "   Expected: $SCRIPT_DIR/lib/check-dependencies.sh"
+    echo "   Expected: $SCRIPT_DIR/lib/check.sh"
     exit 1
 fi
 

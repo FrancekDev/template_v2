@@ -56,15 +56,19 @@ Commands:
 - Handles corrupted or invalid state gracefully
 - Suggests recovery options
 
-**check-progress-size.sh** (US-026)
-- Monitors progress.txt size
-- Warns when file exceeds thresholds
-- Suggests consolidation when needed
+**check.sh** (US-026, US-027, SIMP-009)
+- Consolidated system check tool with subcommand interface
+- `dependencies`: Checks for required dependencies (git, jq, Claude, etc.)
+- `disk`: Checks available disk space before operations
+- `progress`: Monitors progress.txt size and suggests consolidation
+- All checks provide clear error messages and installation instructions
 
-**check-disk-space.sh** (US-026)
-- Checks available disk space before operations
-- Warns if space is low
-- Prevents operations when critically low
+Commands:
+```bash
+./lib/check.sh dependencies  # Check required tools
+./lib/check.sh disk          # Check available disk space
+./lib/check.sh progress      # Check progress.txt size
+```
 
 ### Configuration Scripts
 
@@ -72,11 +76,6 @@ Commands:
 - Configures quality checks based on tech stack
 - Updates prd.json with appropriate checks
 - Supports multiple tech stacks (Node.js, Python, React, etc.)
-
-**check-dependencies.sh** (US-027)
-- Checks for required dependencies
-- Validates tool availability
-- Provides installation instructions
 
 ### Skill Management Scripts
 

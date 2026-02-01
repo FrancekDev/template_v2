@@ -766,8 +766,7 @@ Ralph is autonomous, but sometimes manual intervention is better:
 - **lib/learning.sh** - Learning management tool (capture, review, apply, consolidate)
 - **lib/validate-prd.sh** - Validate prd.json structure and dependencies
 - **lib/update-quality-checks.sh** - Reconfigure quality checks for tech stack
-- **lib/check-disk-space.sh** - Verify sufficient disk space
-- **lib/check-dependencies.sh** - Verify required tools installed
+- **lib/check.sh** - System checks (dependencies, disk space, progress file size)
 
 ### Skills Documentation
 - **skills/claudeception/SKILL.md** - Continuous learning system

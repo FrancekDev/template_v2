@@ -9,8 +9,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 
 # Source dependency checking library
-if [ -f "$PROJECT_ROOT/lib/check-dependencies.sh" ]; then
-    source "$PROJECT_ROOT/lib/check-dependencies.sh"
+if [ -f "$PROJECT_ROOT/lib/check.sh" ]; then
+    source "$PROJECT_ROOT/lib/check.sh"
 fi
 
 INPUT_FILE="$PROJECT_ROOT/tasks/prd.md"
