@@ -78,3 +78,32 @@ You can also manually add entries following this format:
 - Previous iteration archived to archive/build-2026-01-30/ instead of archive/build-2026-01/
 - The correct pattern is to use the month (build-2026-01) not a specific date for consolidation
 - Always verify archive location matches the project's chosen convention before moving files
+
+---
+
+## [SIMP-015] - Create Clean prd.json Template
+**Date**: 2026-02-01 17:43
+**Status**: ✓ Complete
+
+### What Was Done
+- Archived current prd.json (22KB, 28 completed stories) to archive/build-2026-01/prd.json
+- Created new clean prd.json template with example structure
+- File size: 847 bytes (well under 2KB target)
+- Files modified: prd.json (replaced), archive/build-2026-01/prd.json (created)
+
+### Learnings for Future Iterations
+
+**Pattern: Clean Template Structure for prd.json**
+- Template includes all required fields: project, description, version, techStack, qualityChecks, userStories
+- techStack section shows example structure with primary, framework, database, testing fields
+- qualityChecks array contains example commands (npm run typecheck, lint, test)
+- One example user story (US-001) demonstrates required fields: id, title, description, acceptanceCriteria, priority, complexity, category, dependencies, passes
+- acceptanceCriteria is an array of strings (not a single string)
+- All fields are clearly labeled with example values users should replace
+- File size ~850 bytes leaves room for customization while staying under 2KB
+
+**Gotchas**
+- Archive the old prd.json BEFORE creating the new template to preserve completed work
+- Use archive/build-YYYY-MM/ naming convention for consistency with other archived artifacts
+- The template is designed for new projects - existing projects should use ./lib/archive-prd.sh before starting new work
+- Quality checks in the template are Node.js examples - users should customize for their tech stack
