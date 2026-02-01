@@ -593,3 +593,47 @@ You can also manually add entries following this format:
 - patterns.md larger than target (14.2KB vs 5KB) but still valuable reference
 
 ---
+
+## [SIMP-026] - Update .gitignore if Needed
+**Date**: 2026-02-01 23:20
+**Status**: ✓ Complete
+
+### What Was Done
+- Reviewed .gitignore configuration for all acceptance criteria
+- Verified archive/ directory is tracked in git (not in .gitignore) ✓
+- Verified .ralph-stats.json is ignored (line 5) ✓
+- Verified .backups/ is ignored (line 42) ✓
+- Verified logs/ is ignored (line 43) ✓
+- Removed logs/apply-learnings.log from git tracking (was previously tracked before .gitignore rule)
+- All quality checks passed
+- Files modified: git index (removed logs/apply-learnings.log from tracking)
+
+### Learnings for Future Iterations
+
+**Pattern: Retroactive .gitignore Application**
+- Adding a directory/file pattern to .gitignore doesn't remove already-tracked files
+- Use `git rm --cached <file>` to remove a file from tracking while keeping the file on disk
+- Check which files are tracked with `git ls-files <directory>/`
+- Verify .gitignore rules work with `git check-ignore -v <file>`
+- Files added before .gitignore rules will remain tracked until explicitly removed
+
+**Pattern: Archive Directory Tracking**
+- archive/ directory should be tracked in git to preserve project history
+- This allows teams to see completed work and historical artifacts
+- archive/ is NOT in .gitignore so it's properly tracked
+- Use `git ls-files archive/` to verify archive files are tracked
+
+**Pattern: Build Artifacts and Logs**
+- Temporary files go in .backups/ (ignored) ✓
+- Log files go in logs/ (ignored) ✓
+- Build state files (.ralph-stats.json, .workflow-state, etc.) are ignored ✓
+- Only permanent project files should be tracked in git
+
+**Gotchas**
+- logs/apply-learnings.log was tracked even though logs/ is in .gitignore
+- This happened because the file was committed before the .gitignore rule existed
+- Solution: `git rm --cached logs/apply-learnings.log` removes from tracking but keeps file
+- The .gitignore was already correct - the issue was git's index still tracking the old file
+- After removal, logs/ directory is properly ignored going forward
+
+---
