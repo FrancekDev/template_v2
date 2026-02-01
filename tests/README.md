@@ -332,7 +332,6 @@ To add new tests:
 
 ## Related Documentation
 
-- [WORKFLOW.md](../WORKFLOW.md) - Complete workflow process
-- [RALPH.md](../RALPH.md) - Autonomous build loop details
+- [GUIDE.md](../GUIDE.md) - Complete workflow and Ralph loop guide
 - [examples/README.md](../examples/README.md) - Example PRD projects
-- [CONTRIBUTING.md](../CONTRIBUTING.md) - How to extend the template
+- [archive/reference/CONTRIBUTING.md](../archive/reference/CONTRIBUTING.md) - How to extend the template

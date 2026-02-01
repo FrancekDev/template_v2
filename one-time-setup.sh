@@ -230,7 +230,7 @@ echo "  ./phases/1-discover.sh  - Run individual phases manually"
 echo ""
 echo "Documentation:"
 echo "  README.md     - General overview"
-echo "  WORKFLOW.md   - Detailed workflow guide (create this next)"
+echo "  GUIDE.md      - Complete workflow and Ralph loop guide"
 echo "  CLAUDE.md     - Instructions for autonomous building agent"
 echo ""
 

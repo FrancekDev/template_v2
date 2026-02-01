@@ -165,11 +165,8 @@ test_template_structure() {
     assert_file_exists "workflow.sh" "workflow.sh exists"
     assert_file_exists "ralph-loop.sh" "ralph-loop.sh exists"
     assert_file_exists "CLAUDE.md" "CLAUDE.md exists"
-    assert_file_exists "WORKFLOW.md" "WORKFLOW.md exists"
+    assert_file_exists "GUIDE.md" "GUIDE.md exists"
     assert_file_exists "README.md" "README.md exists"
-    assert_file_exists "CONTRIBUTING.md" "CONTRIBUTING.md exists"
-    assert_file_exists "RALPH.md" "RALPH.md exists"
-    assert_file_exists "AGENTS.md" "AGENTS.md exists"
     assert_file_exists "prd.json" "prd.json exists"
 
     # Directories

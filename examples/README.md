@@ -359,7 +359,6 @@ Want more examples? Submit a PR or open an issue:
 
 ## Resources
 
-- [RALPH.md](../RALPH.md) - Complete Ralph loop documentation
+- [GUIDE.md](../GUIDE.md) - Complete workflow and Ralph loop guide
 - [CLAUDE.md](../CLAUDE.md) - Agent instructions
-- [WORKFLOW.md](../WORKFLOW.md) - Full workflow guide
-- [docs/QUALITY-CHECKS.md](../docs/QUALITY-CHECKS.md) - Quality check configuration
+- [docs/archive/QUALITY-CHECKS.md](../docs/archive/QUALITY-CHECKS.md) - Quality check configuration
