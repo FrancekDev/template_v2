@@ -147,3 +147,31 @@ You can also manually add entries following this format:
 - Document the archive naming convention (build-YYYY-MM) so users understand the pattern
 - Show both automated (./lib/archive-prd.sh) and manual migration paths
 - Reference the benefits at the end to help users understand why changes were made
+
+---
+
+## [SIMP-016] - Remove Redundant Backup Files
+**Date**: 2026-02-01 18:38
+**Status**: ✓ Complete
+
+### What Was Done
+- Deleted redundant prd.json.backup file (30KB)
+- Verified .backups/ directory and automatic rotation system still intact
+- Files modified: prd.json.backup (deleted)
+
+### Learnings for Future Iterations
+
+**Pattern: Backup System Architecture**
+- Template uses two backup systems:
+  1. Manual backups (filename.backup) - created ad-hoc during development
+  2. Automatic rotation (.backups/ directory) - managed by lib/progress-backup.sh
+- The automatic rotation system is superior: timestamped, keeps last 5 backups, automatic cleanup
+- Manual .backup files become redundant once automatic system is in place
+- Keep automatic rotation system, remove manual backups to avoid duplication
+
+**Gotchas**
+- Always verify automatic backup system is working before deleting manual backups
+- Check .backups/ directory contains recent timestamped backups
+- The automatic system creates backups with format: filename.YYYYMMDD_HHMMSS.backup
+- Manual backups (filename.backup) don't have timestamps and can become stale
+- After cleanup, only .backups/ directory should contain backup files
