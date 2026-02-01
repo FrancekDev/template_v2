@@ -368,3 +368,56 @@ You can also manually add entries following this format:
 - Always track completion when transitioning AWAY from completed work, not during completion
 - This pattern applies to any event tracking in loops: transitions > events for accurate state capture
 
+---
+
+## [SIMP-022] - Verify workflow.sh Phases Work
+**Date**: 2026-02-01 20:15
+**Status**: ✓ Complete
+
+### What Was Done
+- Verified all 6 phase scripts (phases/1-discover.sh through phases/6-build.sh)
+- Checked for outdated references to old files (WORKFLOW.md, RALPH.md, CONTRIBUTING.md)
+- Checked for outdated references to old individual scripts (capture-learning.sh, etc.)
+- Verified all phase scripts have valid Bash syntax
+- Verified all skill files referenced by phase scripts exist (interview, prd, architecture, edge-cases, story-quality)
+- Verified workflow.sh main script has no outdated references
+- All quality checks pass (shellcheck skipped, GUIDE.md exists, consolidated scripts exist)
+- Files verified: workflow.sh, phases/1-discover.sh, phases/2-generate-prd.sh, phases/3-architecture.sh, phases/4-edge-cases.sh, phases/5-validate.sh, phases/6-build.sh
+
+### Learnings for Future Iterations
+
+**Pattern: Workflow Phase Script Verification**
+- Phase scripts already updated in previous consolidation work (SIMP-006, SIMP-007)
+- All phase scripts correctly reference consolidated lib/check.sh for dependency checking
+- phases/2-generate-prd.sh sources lib/check.sh and uses check_claude()
+- phases/6-build.sh sources lib/check.sh and uses check_git(), check_jq(), check_claude()
+- No phase scripts reference old documentation files (WORKFLOW.md, RALPH.md)
+- No phase scripts reference old individual scripts (capture-learning.sh, etc.)
+
+**Pattern: Phase Script Structure**
+- All phase scripts follow consistent pattern:
+  1. Source lib/check.sh if available
+  2. Check prerequisites (skill files, input files from previous phases)
+  3. Display phase purpose and process overview
+  4. Create combined prompt with skill file content
+  5. Provide instructions for running Claude Code
+  6. Clean up temporary files
+- Phase scripts are designed to be run interactively, not fully automated
+- Each phase produces output file in tasks/ directory (except Phase 6 which produces prd.json)
+
+**Pattern: Skill File Dependencies**
+- Each phase script references a specific skill file in skills/*/SKILL.md
+- Phase 1: skills/interview/SKILL.md
+- Phase 2: skills/prd/SKILL.md
+- Phase 3: skills/architecture/SKILL.md
+- Phase 4: skills/edge-cases/SKILL.md
+- Phase 5: skills/story-quality/SKILL.md
+- Phase 6: No skill file (converts markdown to JSON and launches ralph-loop.sh)
+
+**Gotchas**
+- Verification-only story - no code changes needed
+- All phase scripts were already clean from previous consolidation iterations
+- This story served as final checkpoint before marking workflow complete
+- All quality checks passed: shellcheck (optional, skipped if not installed), GUIDE.md exists, consolidated scripts exist
+- The workflow.sh main orchestrator also has no outdated references
+
