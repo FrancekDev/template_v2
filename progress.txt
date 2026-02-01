@@ -209,3 +209,38 @@ You can also manually add entries following this format:
 - Only the README needed updating to reflect the new GUIDE.md structure
 - CONTRIBUTING.md was archived to archive/reference/ so removed from Further Reading
 
+---
+
+## [SIMP-018] - Update Phase Scripts References
+**Date**: 2026-02-01 18:50
+**Status**: ✓ Complete
+
+### What Was Done
+- Audited all 6 phase scripts (phases/1-discover.sh through phases/6-build.sh)
+- Verified no references to old individual scripts (capture-learning.sh, review-learnings.sh, etc.)
+- Verified no references to old documentation (WORKFLOW.md, RALPH.md, CONTRIBUTING.md)
+- Confirmed phases 2 and 6 correctly source lib/check.sh and use consolidated functions
+- All quality checks pass
+- Files verified: phases/1-discover.sh, phases/2-generate-prd.sh, phases/3-architecture.sh, phases/4-edge-cases.sh, phases/5-validate.sh, phases/6-build.sh
+
+### Learnings for Future Iterations
+
+**Pattern: Phase Scripts Already Updated**
+- Phase scripts were already updated in previous consolidation work (SIMP-006, SIMP-007)
+- phases/2-generate-prd.sh sources lib/check.sh and uses check_claude()
+- phases/6-build.sh sources lib/check.sh and uses check_git(), check_jq(), check_claude()
+- All phase scripts use consolidated lib/check.sh functions, not old individual scripts
+- No phase scripts reference old documentation files (WORKFLOW.md, RALPH.md)
+
+**Pattern: Dependency Verification Process**
+- Phase scripts source lib/check.sh conditionally: `if [ -f "$PROJECT_ROOT/lib/check.sh" ]; then source "$PROJECT_ROOT/lib/check.sh"; fi`
+- They use should_skip_checks() to respect SKIP_DEPENDENCY_CHECK=1 environment variable
+- Check functions are called with: `check_claude`, `check_git`, `check_jq true` (jq with required=true)
+- MISSING_DEPS array is populated by check functions and verified before continuing
+
+**Gotchas**
+- Story completion was verification-only - no code changes needed
+- Previous iterations (SIMP-006, SIMP-007) already updated phase scripts to use consolidated scripts
+- This story served as a verification checkpoint to ensure phase scripts were properly updated
+- All 6 phase scripts were already clean - testament to thorough work in previous iterations
+
