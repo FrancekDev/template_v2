@@ -43,7 +43,9 @@
       "priority": "high",
       "complexity": "simple",
       "category": "documentation",
-      "dependencies": ["SIMP-001"],
+      "dependencies": [
+        "SIMP-001"
+      ],
       "passes": true
     },
     {
@@ -60,7 +62,9 @@
       "priority": "high",
       "complexity": "medium",
       "category": "documentation",
-      "dependencies": ["SIMP-001"],
+      "dependencies": [
+        "SIMP-001"
+      ],
       "passes": true
     },
     {
@@ -94,7 +98,11 @@
       "priority": "high",
       "complexity": "simple",
       "category": "documentation",
-      "dependencies": ["SIMP-001", "SIMP-002", "SIMP-003"],
+      "dependencies": [
+        "SIMP-001",
+        "SIMP-002",
+        "SIMP-003"
+      ],
       "passes": true
     },
     {
@@ -132,7 +140,9 @@
       "priority": "high",
       "complexity": "medium",
       "category": "scripts",
-      "dependencies": ["SIMP-006"],
+      "dependencies": [
+        "SIMP-006"
+      ],
       "passes": true
     },
     {
@@ -150,7 +160,10 @@
       "priority": "medium",
       "complexity": "simple",
       "category": "scripts",
-      "dependencies": ["SIMP-006", "SIMP-007"],
+      "dependencies": [
+        "SIMP-006",
+        "SIMP-007"
+      ],
       "passes": true
     },
     {
@@ -169,7 +182,11 @@
       "priority": "high",
       "complexity": "medium",
       "category": "scripts",
-      "dependencies": ["SIMP-006", "SIMP-007", "SIMP-008"],
+      "dependencies": [
+        "SIMP-006",
+        "SIMP-007",
+        "SIMP-008"
+      ],
       "passes": true
     },
     {
@@ -189,7 +206,11 @@
       "priority": "high",
       "complexity": "simple",
       "category": "scripts",
-      "dependencies": ["SIMP-006", "SIMP-007", "SIMP-008"],
+      "dependencies": [
+        "SIMP-006",
+        "SIMP-007",
+        "SIMP-008"
+      ],
       "passes": true
     },
     {
@@ -211,7 +232,7 @@
       "complexity": "medium",
       "category": "content",
       "dependencies": [],
-      "passes": false
+      "passes": true
     },
     {
       "id": "SIMP-012",
@@ -226,7 +247,9 @@
       "priority": "high",
       "complexity": "simple",
       "category": "content",
-      "dependencies": ["SIMP-011"],
+      "dependencies": [
+        "SIMP-011"
+      ],
       "passes": false
     },
     {
@@ -246,7 +269,9 @@
       "priority": "high",
       "complexity": "simple",
       "category": "content",
-      "dependencies": ["SIMP-012"],
+      "dependencies": [
+        "SIMP-012"
+      ],
       "passes": false
     },
     {
@@ -262,7 +287,9 @@
       "priority": "medium",
       "complexity": "simple",
       "category": "content",
-      "dependencies": ["SIMP-012"],
+      "dependencies": [
+        "SIMP-012"
+      ],
       "passes": false
     },
     {
@@ -281,7 +308,9 @@
       "priority": "high",
       "complexity": "simple",
       "category": "content",
-      "dependencies": ["SIMP-012"],
+      "dependencies": [
+        "SIMP-012"
+      ],
       "passes": false
     },
     {
@@ -314,7 +343,13 @@
       "priority": "medium",
       "complexity": "medium",
       "category": "cross-references",
-      "dependencies": ["SIMP-001", "SIMP-006", "SIMP-007", "SIMP-008", "SIMP-010"],
+      "dependencies": [
+        "SIMP-001",
+        "SIMP-006",
+        "SIMP-007",
+        "SIMP-008",
+        "SIMP-010"
+      ],
       "passes": false
     },
     {
@@ -330,7 +365,11 @@
       "priority": "medium",
       "complexity": "simple",
       "category": "cross-references",
-      "dependencies": ["SIMP-006", "SIMP-007", "SIMP-008"],
+      "dependencies": [
+        "SIMP-006",
+        "SIMP-007",
+        "SIMP-008"
+      ],
       "passes": false
     },
     {
@@ -350,7 +389,17 @@
       "priority": "high",
       "complexity": "medium",
       "category": "cross-references",
-      "dependencies": ["SIMP-001", "SIMP-002", "SIMP-003", "SIMP-005", "SIMP-009", "SIMP-011", "SIMP-013", "SIMP-014", "SIMP-015"],
+      "dependencies": [
+        "SIMP-001",
+        "SIMP-002",
+        "SIMP-003",
+        "SIMP-005",
+        "SIMP-009",
+        "SIMP-011",
+        "SIMP-013",
+        "SIMP-014",
+        "SIMP-015"
+      ],
       "passes": false
     },
     {
@@ -366,7 +415,10 @@
       "priority": "low",
       "complexity": "simple",
       "category": "cross-references",
-      "dependencies": ["SIMP-001", "SIMP-011"],
+      "dependencies": [
+        "SIMP-001",
+        "SIMP-011"
+      ],
       "passes": false
     },
     {
@@ -382,7 +434,12 @@
       "priority": "high",
       "complexity": "simple",
       "category": "verification",
-      "dependencies": ["SIMP-001", "SIMP-005", "SIMP-009", "SIMP-010"],
+      "dependencies": [
+        "SIMP-001",
+        "SIMP-005",
+        "SIMP-009",
+        "SIMP-010"
+      ],
       "passes": false
     },
     {
@@ -402,7 +459,12 @@
       "priority": "high",
       "complexity": "medium",
       "category": "verification",
-      "dependencies": ["SIMP-001", "SIMP-010", "SIMP-017", "SIMP-018"],
+      "dependencies": [
+        "SIMP-001",
+        "SIMP-010",
+        "SIMP-017",
+        "SIMP-018"
+      ],
       "passes": false
     },
     {
@@ -419,7 +481,10 @@
       "priority": "high",
       "complexity": "simple",
       "category": "verification",
-      "dependencies": ["SIMP-010", "SIMP-015"],
+      "dependencies": [
+        "SIMP-010",
+        "SIMP-015"
+      ],
       "passes": false
     },
     {
@@ -443,7 +508,11 @@
       "priority": "high",
       "complexity": "medium",
       "category": "verification",
-      "dependencies": ["SIMP-006", "SIMP-007", "SIMP-008"],
+      "dependencies": [
+        "SIMP-006",
+        "SIMP-007",
+        "SIMP-008"
+      ],
       "passes": false
     },
     {
@@ -462,7 +531,12 @@
       "priority": "medium",
       "complexity": "simple",
       "category": "verification",
-      "dependencies": ["SIMP-001", "SIMP-002", "SIMP-003", "SIMP-019"],
+      "dependencies": [
+        "SIMP-001",
+        "SIMP-002",
+        "SIMP-003",
+        "SIMP-019"
+      ],
       "passes": false
     },
     {
@@ -480,7 +554,10 @@
       "priority": "low",
       "complexity": "simple",
       "category": "cleanup",
-      "dependencies": ["SIMP-012", "SIMP-014"],
+      "dependencies": [
+        "SIMP-012",
+        "SIMP-014"
+      ],
       "passes": false
     },
     {
@@ -498,7 +575,15 @@
       "priority": "medium",
       "complexity": "simple",
       "category": "verification",
-      "dependencies": ["SIMP-001", "SIMP-002", "SIMP-003", "SIMP-005", "SIMP-009", "SIMP-013", "SIMP-015"],
+      "dependencies": [
+        "SIMP-001",
+        "SIMP-002",
+        "SIMP-003",
+        "SIMP-005",
+        "SIMP-009",
+        "SIMP-013",
+        "SIMP-015"
+      ],
       "passes": false
     },
     {
@@ -514,7 +599,14 @@
       "priority": "high",
       "complexity": "simple",
       "category": "cleanup",
-      "dependencies": ["SIMP-021", "SIMP-022", "SIMP-023", "SIMP-024", "SIMP-025", "SIMP-027"],
+      "dependencies": [
+        "SIMP-021",
+        "SIMP-022",
+        "SIMP-023",
+        "SIMP-024",
+        "SIMP-025",
+        "SIMP-027"
+      ],
       "passes": false
     }
   ]
