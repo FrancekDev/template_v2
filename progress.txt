@@ -211,6 +211,40 @@ You can also manually add entries following this format:
 
 ---
 
+## [SIMP-020] - Update patterns.md Reference in GUIDE.md
+**Date**: 2026-02-01 19:15
+**Status**: ✓ Complete
+
+### What Was Done
+- Added "Discovered Patterns" subsection to GUIDE.md "Related Files and Resources" section
+- Explains that patterns.md contains reusable insights from building this template
+- Lists 6 categories of patterns included (skill integration, learning management, backup, quality checks, Ralph loop, error handling)
+- Notes that patterns are reference examples for inspiration
+- Files modified: GUIDE.md (line 765-780)
+
+### Learnings for Future Iterations
+
+**Pattern: Documentation Cross-Referencing**
+- When creating new documentation files (like patterns.md), add references in related docs
+- GUIDE.md has a "Related Files and Resources" section perfect for cross-references
+- Place new file references in logical subsections (Core Documentation, Helper Scripts, etc.)
+- Include brief description of what the file contains and when to use it
+- Reference examples help users understand the file's purpose without opening it
+
+**Pattern: Incremental Documentation Enhancement**
+- This story was marked incomplete in prd.json but MIGRATION.md referenced patterns.md
+- SIMP-019 (Create MIGRATION.md) was completed but not marked complete in prd.json
+- Always verify completion status matches actual work done
+- Cross-reference documentation should happen after both files exist
+
+**Gotchas**
+- SIMP-019 was completed (MIGRATION.md exists) but prd.json showed passes: false
+- Had to update prd.json first before implementing SIMP-020
+- Quality checks all passed: shellcheck (skipped, not installed), GUIDE.md exists, consolidated scripts exist
+- Added subsection between existing subsections in GUIDE.md's "Related Files and Resources" section
+
+---
+
 ## [SIMP-018] - Update Phase Scripts References
 **Date**: 2026-02-01 18:50
 **Status**: ✓ Complete

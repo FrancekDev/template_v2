@@ -761,6 +761,21 @@ Ralph is autonomous, but sometimes manual intervention is better:
 - **README.md** - Project overview and quick start
 - **prd.json** - Generated requirements file (drives Ralph loop)
 - **progress.txt** - Learnings captured across iterations
+- **patterns.md** - Reusable patterns extracted from building this template
+
+### Discovered Patterns
+
+The **patterns.md** file contains reusable insights extracted from the complete build history of this template. It serves as a reference for implementation patterns discovered during development.
+
+**What it contains:**
+- Skill integration patterns
+- Learning management workflow patterns
+- Backup and recovery patterns
+- Quality check patterns by tech stack
+- Ralph loop story selection patterns
+- Error handling patterns
+
+These are reference examples from building the template itself. You can use them as inspiration when implementing similar functionality in your own projects.
 
 ### Helper Scripts
 - **lib/learning.sh** - Learning management tool (capture, review, apply, consolidate)
