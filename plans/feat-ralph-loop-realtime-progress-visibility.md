@@ -592,14 +592,14 @@ prompt_user_for_action() {
 - [ ] Test edge cases (rapid retries, long waits)
 
 ### Phase 5: Polish & Testing (2-3 hours)
-- [ ] Add ASCII fallback for non-UTF-8 terminals
+- [x] Add ASCII fallback for non-UTF-8 terminals
 - [ ] Handle terminal resize gracefully
 - [ ] Test Ctrl+C interruption (show last active stage)
-- [ ] Verify scrollback preserves completed stages
+- [x] Verify scrollback preserves completed stages
 - [ ] Run full Ralph loop session (10+ iterations)
 
 ### Phase 6: Documentation (1-2 hours)
-- [ ] Update GUIDE.md with stage interpretation guide
+- [x] Update GUIDE.md with stage interpretation guide
 - [ ] Add "Monitoring Ralph Progress" section to docs/FAQ.md
 - [ ] Update lib/AGENTS.md with stage display patterns
 - [ ] Add code comments explaining stage integration points
