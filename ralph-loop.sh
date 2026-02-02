@@ -24,6 +24,11 @@ if [ -f "$SCRIPT_DIR/lib/check.sh" ]; then
     source "$SCRIPT_DIR/lib/check.sh"
 fi
 
+# Source stage display library
+if [ -f "$SCRIPT_DIR/lib/stage-display.sh" ]; then
+    source "$SCRIPT_DIR/lib/stage-display.sh"
+fi
+
 # Configuration
 MAX_ITERATIONS=${1:-10}
 MAX_STORIES=${2:-999}  # Default: unlimited stories (999 is effectively unlimited)
@@ -422,6 +427,69 @@ detect_quality_check_failure() {
     return 0
 }
 
+# Parse and display individual quality check statuses from Claude output
+parse_and_display_quality_checks() {
+    local output_file=$1
+
+    # Get quality checks from prd.json
+    if [ ! -f "$PRD_FILE" ]; then
+        return
+    fi
+
+    local checks
+    checks=$(jq -r '.qualityChecks[]?' "$PRD_FILE" 2>/dev/null)
+
+    if [ -z "$checks" ]; then
+        update_last_substage "No quality checks defined" "skipped" ""
+        return
+    fi
+
+    local check_count=0
+    local total_checks
+    total_checks=$(echo "$checks" | wc -l | tr -d ' ')
+
+    # Process each quality check
+    while IFS= read -r check; do
+        check_count=$((check_count + 1))
+
+        # Extract check name (remove common prefixes)
+        local check_name
+        check_name=$(echo "$check" | sed 's/^npm run //' | sed 's/^bash -c //' | sed "s/'//g" | cut -d' ' -f1)
+
+        # Detect if this is the last check
+        local is_last=false
+        if [ $check_count -eq "$total_checks" ]; then
+            is_last=true
+        fi
+
+        # Look for check execution in output
+        if grep -q "$check" "$output_file"; then
+            # Check ran - determine result
+            if grep -A10 "$check" "$output_file" | grep -qi "error\|fail\|✗"; then
+                if [ "$is_last" = true ]; then
+                    update_last_substage "$check_name" "failed" "$(get_elapsed_display)"
+                else
+                    update_substage "$check_name" "failed" "$(get_elapsed_display)"
+                fi
+            else
+                # Assume passed if no error indicators found
+                if [ "$is_last" = true ]; then
+                    update_last_substage "$check_name" "passed" "$(get_elapsed_display)"
+                else
+                    update_substage "$check_name" "passed" "$(get_elapsed_display)"
+                fi
+            fi
+        else
+            # Check not found in output - likely skipped or not reached
+            if [ "$is_last" = true ]; then
+                update_last_substage "$check_name" "skipped" ""
+            else
+                update_substage "$check_name" "skipped" ""
+            fi
+        fi
+    done <<< "$checks"
+}
+
 # Extract and display quality check errors
 show_quality_check_errors() {
     local output_file=$1
@@ -475,7 +543,14 @@ prompt_user_action() {
     fi
     echo "  (a) Abort - Stop the loop"
     echo ""
+
+    # Switch to wait mode during user prompt
+    switch_to_wait_mode
+
     read -r -p "Choice [r/s/c/a]: " choice
+
+    # Switch back to work mode after user responds
+    switch_to_work_mode
 
     case "$choice" in
         r|R)
@@ -563,14 +638,24 @@ retry_claude_command() {
         if [ $attempt -gt 1 ]; then
             local delay=$(calculate_backoff $((attempt - 1)))
             log_info "Retry attempt $((attempt - 1))/$max_retries in ${delay}s..."
+
+            # Switch to wait mode during retry delay
+            switch_to_wait_mode
+            update_substage "API retry backoff" "running" "waiting ${delay}s"
             sleep $delay
+            switch_to_work_mode
         fi
 
         # Kill any existing Claude processes for fresh context
         pkill -f "claude" 2>/dev/null || true
         sleep 1
 
-        log_info "Running Claude Code (attempt $attempt/$((max_retries + 1)))..."
+        # Update substage with attempt info
+        if [ $attempt -gt 1 ]; then
+            update_substage "Running Claude Code" "running" "attempt $attempt/$((max_retries + 1))"
+        else
+            log_info "Running Claude Code (attempt $attempt/$((max_retries + 1)))..."
+        fi
 
         # Run claude and capture exit code
         set +e
@@ -672,15 +757,27 @@ main() {
 }
 EOF
 
+    # Initialize stage display
+    init_stage_display
+
+    # Stage 1: Prerequisites & Initialization
+    start_stage 1 "Prerequisites & Initialization"
+
     # Check available disk space before starting build
+    update_substage "Disk space check" "running" ""
     if [ -f "./lib/check.sh" ]; then
         ./lib/check.sh disk || exit 1  # Exit on critical disk space
     fi
+    update_substage "Disk space check" "passed" "0m 0s"
 
     # Check progress.txt size and warn if consolidation needed
+    update_substage "Progress file check" "running" ""
     if [ -f "./lib/check.sh" ]; then
         ./lib/check.sh progress || true  # Continue even if warning
     fi
+    update_last_substage "Progress file check" "passed" "0m 0s"
+
+    complete_stage
 
     # Track initial completed count and stories
     initial_completed=$(count_completed_stories)
@@ -814,6 +911,16 @@ EOF
         echo "════════════════════════════════════════════════════════════"
         echo ""
 
+        # Stage 2: Story Selection & Context Loading
+        init_stage_display  # Reset timers for new iteration
+        start_stage 2 "Story Selection & Context Loading"
+        update_substage "Selected story" "passed" "$current_story_id"
+        update_substage "Parse prd.json" "passed" "0m 0s"
+        update_last_substage "Load context files" "passed" "0m 0s"
+        complete_stage
+
+        echo ""
+
         # Get prd.json timestamp before execution
         prd_mtime_before=$(get_prd_mtime)
 
@@ -843,6 +950,10 @@ If ALL stories have passes: true, respond with: <promise>COMPLETE</promise>
 EOF
         fi
 
+        # Stage 3: Implementation
+        start_stage 3 "Implementation"
+        update_substage "Running Claude Code" "running" "$(get_elapsed_display)"
+
         # Run claude with retry logic for API errors
         # Skip all permission checks for autonomous operation
         # Safe for local development - all changes tracked by git
@@ -850,6 +961,16 @@ EOF
 
         # Cleanup iteration prompt
         rm -f "$iteration_prompt"
+
+        # Update Claude execution status
+        if [ $claude_exit_code -eq 0 ]; then
+            update_last_substage "Claude Code execution" "passed" "$(get_elapsed_display)"
+        else
+            update_last_substage "Claude Code execution" "failed" "$(get_elapsed_display)"
+        fi
+        complete_stage
+
+        echo ""
 
         # Get prd.json timestamp after execution
         prd_mtime_after=$(get_prd_mtime)
@@ -880,29 +1001,52 @@ EOF
             fi
         fi
 
+        # Stage 4: Quality Validation
+        start_stage 4 "Quality Validation"
+        parse_and_display_quality_checks "$output_file"
+        complete_stage
+
+        echo ""
+
         # Detect quality check failures
         quality_check_failed=$(detect_quality_check_failure "$output_file")
+
+        # Stage 5: Progress Update
+        start_stage 5 "Progress Update"
+        update_substage "Checking prd.json modifications" "running" ""
 
         # Check if prd.json was modified (progress made)
         if [ "$prd_mtime_after" -gt "$prd_mtime_before" ]; then
             iteration_status="success"
             consecutive_failures=0
             consecutive_quality_check_failures=0
+            update_last_substage "prd.json updated" "passed" "0m 0s"
+            complete_stage
+            echo ""
             log_success "Progress detected: prd.json was modified"
         elif [ "$quality_check_failed" = "true" ]; then
             iteration_status="quality_check_failed"
             is_quality_check_failure=true
             consecutive_failures=$((consecutive_failures + 1))
             consecutive_quality_check_failures=$((consecutive_quality_check_failures + 1))
+            update_last_substage "Quality checks" "failed" "0m 0s"
+            complete_stage
+            echo ""
             log_error "Quality checks failed"
             show_quality_check_errors "$output_file"
         elif [ $claude_exit_code -ne 0 ]; then
             iteration_status="failed"
             consecutive_failures=$((consecutive_failures + 1))
+            update_last_substage "Claude execution" "failed" "0m 0s"
+            complete_stage
+            echo ""
             log_error "Claude command failed with exit code: $claude_exit_code"
         else
             iteration_status="no_progress"
             consecutive_failures=$((consecutive_failures + 1))
+            update_last_substage "No progress detected" "failed" "0m 0s"
+            complete_stage
+            echo ""
             log_warning "No progress detected: prd.json was not modified"
         fi
 
