@@ -1,121 +1,12 @@
 # Progress Log
-Branch: feat/ralph-progress-visibility
-Started: Mon Feb  2 18:26:30 CET 2026
 
 ## Codebase Patterns
 
-### Shell Scripting
-- All scripts use `set -euo pipefail` for strict error handling
-- grep with -c needs `|| echo "0"` fallback
-- flock provides file-level locking on macOS
-
-### Testing
-- BATS framework for shell script testing
-- Test CLI interface, not internal functions
-- Use setup()/teardown() for test isolation
-
-### Backup System
-- flock-based concurrency control
-- Nanosecond timestamps prevent collisions
-- Rotation keeps exactly 5 backups
-
 ## Iteration History
 
-## US-001 - Example User Story
-**Date**: 2026-02-02 18:27
+## [US-002] - Another Story [APPROVED] [APPLIED]
+**Date**: 2026-02-02 18:30
 **Status**: ✓ Complete
 
-### What Was Done
-- Updated quality checks to match documentation tech stack
-- Verified README.md exists (quality check passes)
-- Files modified: prd.json (quality checks updated)
-
 ### Learnings for Future Iterations
-- Quality checks must match the tech stack defined in .template-config
-- Use `./lib/update-quality-checks.sh` to auto-configure checks based on tech stack
-- Documentation projects validate file existence rather than running test suites
-
-## US-030 - Add strict mode to all lib scripts
-**Date**: 2026-02-02 18:45
-**Status**: ✓ Complete
-
-### What Was Done
-- Audited all 11 lib/*.sh scripts for grep/pipe patterns that could fail with pipefail
-- Fixed 3 grep patterns in learning.sh to add `|| echo "0"` fallbacks
-- Fixed 2 ls patterns in validate-state.sh to add `|| true` wrappers
-- Added `set -euo pipefail` to 9 scripts (list-skills.sh and validate-prd.sh already had it)
-- Added trap cleanup handlers for temp files in learning.sh and update-quality-checks.sh
-- Tested all scripts with `bash -n` - all passed
-- Files modified: archive-prd.sh, check.sh, fetch-react-best-practices.sh, fetch-skill.sh, learning.sh, progress-backup.sh, stage-display.sh, update-quality-checks.sh, validate-state.sh
-
-### Learnings for Future Iterations
-- `set -euo pipefail` requires careful auditing of grep, pipe, and command substitution patterns
-- grep -c returns exit code 1 when no matches found, breaking pipefail - wrap with `|| echo "0"`
-- ls with wildcards returns exit code 2 when no files match - wrap with `|| true`
-- sed -n with no matches returns empty string but exit 0 - safe for pipefail
-- command -v in conditionals is safe, but needs `|| true` in variable assignments
-- Temp file cleanup should use trap with `"${VAR:-}"` pattern to handle unset variables
-- Created strict-mode-audit.md documenting all patterns that needed fixing
-- All 11 scripts now have consistent error handling and will fail fast on any error
-
-
-## US-031 - Fix backup race condition with flock
-**Date**: 2026-02-02 19:15
-**Status**: ✓ Complete
-
-### What Was Done
-- Added flock-based file locking to lib/progress-backup.sh create_backup() function
-- Wrapped critical section (backup creation + rotation) in flock with exclusive lock
-- Added 10-second timeout for lock acquisition with error handling
-- Installed flock via homebrew (required on macOS)
-- Added nanosecond precision to timestamps to prevent filename collisions
-- Updated list_backups() timestamp regex to handle nanosecond format
-- Tested concurrent backup creation - all succeed without data loss
-- Files modified: lib/progress-backup.sh
-
-### Learnings for Future Iterations
-- flock is not available on macOS by default - install via `brew install flock`
-- Use file descriptor 200 for flock in subshell pattern: `( ... ) 200>"$LOCK_FILE"`
-- flock -x (exclusive lock) prevents concurrent processes from interfering
-- flock -w timeout prevents infinite blocking
-- date '+%N' provides nanosecond precision to avoid timestamp collisions
-- Test concurrent operations with background jobs: `cmd & cmd & cmd &; wait`
-
-## US-032 - Fix PRD.json progress detection
-**Date**: 2026-02-02 19:30
-**Status**: ✓ Complete
-
-### What Was Done
-- Updated detect_prd_progress function in ralph-loop.sh
-- Changed from `$b | has(.key) and $b[.key] == false` to `($b[.key] // false) == false`
-- This handles new stories added with passes:true as progress
-- Verified all 11 test cases in test-progress-detection.sh pass
-- Files modified: ralph-loop.sh
-
-### Learnings for Future Iterations
-- jq's `// operator` provides default values when keys don't exist
-- Pattern `($b[.key] // false)` eliminates need for separate has() check
-- JSON diff is superior to mtime-based detection - avoids false positives
-
-## US-033 - Add automated tests with BATS
-**Date**: 2026-02-02 19:45
-**Status**: ✓ Complete
-
-### What Was Done
-- Installed BATS testing framework via homebrew
-- Created test/ directory structure with test/lib/ and test/test_helper.bash
-- Created 16 tests for lib/progress-backup.sh (validation, backup, rotation, concurrency)
-- Created 9 tests for lib/validate-prd.sh (JSON validation, story IDs, duplicates)
-- Created test/run-tests.sh runner script
-- Added `./test/run-tests.sh` to prd.json qualityChecks
-- All 25 tests pass
-- Files modified: test/, prd.json
-
-### Learnings for Future Iterations
-- BATS tests should test CLI interface, not internal functions
-- Tests must backup/restore real files since scripts use hardcoded PROJECT_ROOT paths
-- Use setup() and teardown() for test isolation
-- Integration tests more valuable than unit tests for shell scripts
-- Extended story IDs (US-029a) must be tested explicitly
-- Use `tr -d ' '` to strip whitespace from wc output for reliable comparisons
-- Test rotation by creating 8 backups and verifying exactly 5 remain
+- More learnings
