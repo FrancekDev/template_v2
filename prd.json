@@ -4,7 +4,8 @@
   "qualityChecks": [
     "bash -c \"shellcheck lib/*.sh || exit 1\"",
     "bash -c \"bash -n lib/*.sh || exit 1\"",
-    "bash -c \"[ -f README.md ] && echo \\\"README exists\\\" || exit 1\""
+    "bash -c \"[ -f README.md ] && echo \\\"README exists\\\" || exit 1\"",
+    "bash -c \"./test/run-tests.sh || exit 1\""
   ],
   "userStories": [
     {
