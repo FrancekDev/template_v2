@@ -39,3 +39,29 @@ Started: Mon Feb  2 18:26:30 CET 2026
 - Created strict-mode-audit.md documenting all patterns that needed fixing
 - All 11 scripts now have consistent error handling and will fail fast on any error
 
+## US-031 - Fix backup race condition with flock
+**Date**: 2026-02-02 19:15
+**Status**: ✓ Complete
+
+### What Was Done
+- Added flock-based file locking to lib/progress-backup.sh create_backup() function (lines 147-166)
+- Wrapped critical section (backup creation + rotation) in flock with exclusive lock (-x)
+- Added 10-second timeout for lock acquisition with error handling
+- Installed flock via homebrew (required on macOS, not available by default)
+- Added nanosecond precision to timestamps to prevent filename collisions in concurrent operations
+- Updated list_backups() timestamp regex to handle nanosecond format
+- Tested concurrent backup creation with 3 simultaneous processes - all succeed
+- Tested rotation with 8 concurrent backups - exactly 5 backups retained
+- Files modified: lib/progress-backup.sh
+
+### Learnings for Future Iterations
+- flock is not available on macOS by default - install via `brew install flock`
+- Use file descriptor 200 for flock in subshell pattern: `( ... ) 200>"$LOCK_FILE"`
+- flock -x (exclusive lock) prevents concurrent processes from interfering
+- flock -w timeout prevents infinite blocking if lock can't be acquired
+- date '+%N' provides nanosecond precision to avoid timestamp collisions
+- Timestamp format YYYYMMDD_HHMMSS_NNNNNNNNN ensures unique filenames even with concurrent operations
+- The lock file location /var/tmp/ is persistent across reboots and accessible system-wide
+- Test concurrent operations with background jobs: `cmd & cmd & cmd &; wait`
+- Verify rotation correctness by checking exact count, not approximate
+
