@@ -75,7 +75,7 @@
       "complexity": "simple",
       "category": "bug",
       "dependencies": ["US-030"],
-      "passes": false
+      "passes": true
     },
     {
       "id": "US-034",
