@@ -2,6 +2,17 @@
 
 load ../test_helper
 
+setup() {
+    # Create temporary test directory
+    TEST_DIR=$(mktemp -d)
+    cd "$TEST_DIR"
+}
+
+teardown() {
+    cd /
+    rm -rf "$TEST_DIR"
+}
+
 # Test that mark_as_applied is idempotent - can be run multiple times safely
 
 @test "learning.sh: mark_as_applied does not double-tag when line already has [APPLIED]" {
