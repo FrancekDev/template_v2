@@ -126,6 +126,63 @@ Each iteration has **completely fresh context** - the agent doesn't remember pre
 - **progress.txt** - learnings and patterns discovered
 - **prd.json** - task completion status (passes: true/false)
 
+### Monitoring Ralph Progress
+
+Ralph provides real-time visibility into what's happening during each iteration through hierarchical stage display:
+
+**5 Main Stages:**
+
+1. **Prerequisites & Initialization** - Git checks, disk space validation
+2. **Story Selection & Context Loading** - Parse prd.json, select next story
+3. **Implementation** - Claude Code executes (with work/wait time split)
+4. **Quality Validation** - Individual check status (typecheck → lint → test)
+5. **Progress Update** - Verify prd.json modifications, commit changes
+
+**Example Display:**
+
+```
+════════════════════════════════════════════════════════════
+ℹ Story: US-015 - Implement user dashboard
+ℹ Overall Progress: [████████░░░░] 40% (8/20 stories)
+════════════════════════════════════════════════════════════
+
+✓ Stage 1/5: Prerequisites & Initialization (0m 3s)
+  ├─ Disk space check: ✓ passed (0m 0s)
+  └─ Progress file check: ✓ passed (0m 0s)
+
+✓ Stage 2/5: Story Selection & Context Loading (0m 1s)
+  ├─ Selected story: ✓ passed (US-015)
+  └─ Load context files: ✓ passed (0m 0s)
+
+▶ Stage 3/5: Implementation (8m 42s)
+  ├─ Work time: 7m 30s
+  ├─ Wait time: 1m 12s (API retry backoff)
+  └─ Running Claude Code: ⟳ running (attempt 2/4)
+
+Stage 4/5: Quality Validation
+  ├─ typecheck: ✓ passed (2m 14s)
+  ├─ lint: ✓ passed (0m 45s)
+  └─ test: ⟳ running... (1m 32s)
+````
+
+**Status Icons:**
+- **▶** Running - Operation in progress
+- **✓** Passed - Operation succeeded
+- **✗** Failed - Operation failed
+- **⟳** Retrying - Retry in progress
+- **○** Skipped - Operation was skipped
+
+**Split Timers:**
+- **Work time** - Active implementation, checks, git operations
+- **Wait time** - API retries, user prompts, rate limit cooldowns
+
+This visibility helps you:
+- Know exactly what stage Ralph is in (not just "running")
+- Identify bottlenecks (which checks take longest)
+- Distinguish "working" from "waiting" (API delays vs actual work)
+- See immediately which quality check failed (no scrolling needed)
+- Understand when it's safe to interrupt (between stories)
+
 ### How Ralph Works: The Loop Cycle
 
 ```
