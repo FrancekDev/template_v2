@@ -3,7 +3,7 @@
 # Fetch Skill Script
 # Downloads skills from external sources with network failure resilience
 
-set -e
+set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"

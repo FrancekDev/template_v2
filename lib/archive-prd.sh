@@ -10,7 +10,7 @@
 #   ./lib/archive-prd.sh --keep-template          # Archive but keep current prd.json
 #   ./lib/archive-prd.sh --dry-run                # Show what would be done
 
-set -e
+set -euo pipefail
 
 # Get script directory
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

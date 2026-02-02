@@ -4,6 +4,8 @@
 # Provides hierarchical stage display with split work/wait timers
 # for real-time progress visibility during autonomous iterations.
 
+set -euo pipefail
+
 # Global stage tracking variables
 CURRENT_STAGE=""
 STAGE_NUM=0

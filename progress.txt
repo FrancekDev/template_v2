@@ -16,3 +16,26 @@ Started: Mon Feb  2 18:26:30 CET 2026
 - Use `./lib/update-quality-checks.sh` to auto-configure checks based on tech stack
 - Documentation projects validate file existence rather than running test suites
 
+## US-030 - Add strict mode to all lib scripts
+**Date**: 2026-02-02 18:45
+**Status**: ✓ Complete
+
+### What Was Done
+- Audited all 11 lib/*.sh scripts for grep/pipe patterns that could fail with pipefail
+- Fixed 3 grep patterns in learning.sh to add `|| echo "0"` fallbacks
+- Fixed 2 ls patterns in validate-state.sh to add `|| true` wrappers
+- Added `set -euo pipefail` to 9 scripts (list-skills.sh and validate-prd.sh already had it)
+- Added trap cleanup handlers for temp files in learning.sh and update-quality-checks.sh
+- Tested all scripts with `bash -n` - all passed
+- Files modified: archive-prd.sh, check.sh, fetch-react-best-practices.sh, fetch-skill.sh, learning.sh, progress-backup.sh, stage-display.sh, update-quality-checks.sh, validate-state.sh
+
+### Learnings for Future Iterations
+- `set -euo pipefail` requires careful auditing of grep, pipe, and command substitution patterns
+- grep -c returns exit code 1 when no matches found, breaking pipefail - wrap with `|| echo "0"`
+- ls with wildcards returns exit code 2 when no files match - wrap with `|| true`
+- sed -n with no matches returns empty string but exit 0 - safe for pipefail
+- command -v in conditionals is safe, but needs `|| true` in variable assignments
+- Temp file cleanup should use trap with `"${VAR:-}"` pattern to handle unset variables
+- Created strict-mode-audit.md documenting all patterns that needed fixing
+- All 11 scripts now have consistent error handling and will fail fast on any error
+

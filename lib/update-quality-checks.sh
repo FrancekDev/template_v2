@@ -3,7 +3,14 @@
 # Update Quality Checks in prd.json
 # Updates the qualityChecks array in prd.json based on the selected tech stack
 
-set -e
+set -euo pipefail
+
+# Cleanup temp files on exit
+TEMP_FILE=""
+cleanup() {
+    rm -f "${TEMP_FILE:-}" 2>/dev/null || true
+}
+trap cleanup EXIT
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
@@ -119,9 +126,10 @@ main() {
     echo ""
 
     # Update prd.json with new quality checks
-    temp_file=$(mktemp)
-    jq --argjson checks "$quality_checks" '.qualityChecks = $checks' "$PRD_FILE" > "$temp_file"
-    mv "$temp_file" "$PRD_FILE"
+    TEMP_FILE=$(mktemp)
+    jq --argjson checks "$quality_checks" '.qualityChecks = $checks' "$PRD_FILE" > "$TEMP_FILE"
+    mv "$TEMP_FILE" "$PRD_FILE"
+    TEMP_FILE=""  # Clear after successful move
 
     echo -e "${GREEN}✓ Quality checks updated in prd.json${NC}"
     echo ""

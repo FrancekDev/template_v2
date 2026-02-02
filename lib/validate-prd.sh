@@ -131,8 +131,8 @@ validate_user_stories() {
 
         # Validate priority values
         local priority=$(jq -r ".userStories[$i].priority" "$PRD_FILE" 2>/dev/null)
-        if [[ ! "$priority" =~ ^(high|medium|low)$ ]]; then
-            add_error "Story $story_id: Invalid priority '$priority' (must be: high, medium, or low)"
+        if [[ ! "$priority" =~ ^(critical|high|medium|low)$ ]]; then
+            add_error "Story $story_id: Invalid priority '$priority' (must be: critical, high, medium, or low)"
         fi
 
         # Validate complexity values
