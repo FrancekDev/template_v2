@@ -392,12 +392,55 @@ verify_all_stories_complete() {
     [ "$incomplete_count" -eq 0 ]
 }
 
-# Get prd.json modification timestamp
-get_prd_mtime() {
-    if [[ "$OSTYPE" == "darwin"* ]]; then
-        stat -f %m "$PRD_FILE"
+# Get prd.json passes snapshot as JSON
+# Returns a sorted array of story IDs and their passes status
+get_prd_passes_snapshot() {
+    if [ ! -f "$PRD_FILE" ]; then
+        echo "[]"
+        return 0
+    fi
+
+    # Extract passes array with story IDs, sorted for consistency
+    # Returns format: [{"id":"US-001","passes":true}, ...]
+    jq -c '[.userStories[] | {id: .id, passes: .passes}] | sort_by(.id)' "$PRD_FILE" 2>/dev/null || echo "[]"
+}
+
+# Detect if progress was made (any story changed from passes:false to passes:true)
+# $1: snapshot before
+# $2: snapshot after
+detect_prd_progress() {
+    local before="$1"
+    local after="$2"
+
+    # Handle malformed JSON
+    if ! echo "$before" | jq empty 2>/dev/null; then
+        echo "error: malformed JSON in before snapshot" >&2
+        return 1
+    fi
+
+    if ! echo "$after" | jq empty 2>/dev/null; then
+        echo "error: malformed JSON in after snapshot" >&2
+        return 1
+    fi
+
+    # Check if any story changed from passes:false to passes:true
+    # Count as progress if: existing story changed false->true OR new story added with true
+    local progress_made
+    progress_made=$(jq -n \
+        --argjson before "$before" \
+        --argjson after "$after" \
+        '
+        ($before | map({(.id): .passes}) | add // {}) as $b |
+        ($after | map({(.id): .passes}) | add // {}) as $a |
+        # Find stories that changed from false to true
+        # Use ($b[.key] // false) to default to false for new stories
+        $a | to_entries | map(select(.value == true and ($b[.key] // false) == false)) | length > 0
+        ')
+
+    if [ "$progress_made" = "true" ]; then
+        return 0  # Progress detected
     else
-        stat -c %Y "$PRD_FILE"
+        return 1  # No progress
     fi
 }
 
@@ -921,8 +964,8 @@ EOF
 
         echo ""
 
-        # Get prd.json timestamp before execution
-        prd_mtime_before=$(get_prd_mtime)
+        # Get prd.json passes snapshot before execution
+        prd_snapshot_before=$(get_prd_passes_snapshot)
 
         # Create temporary file for output
         output_file=$(mktemp)
@@ -972,8 +1015,8 @@ EOF
 
         echo ""
 
-        # Get prd.json timestamp after execution
-        prd_mtime_after=$(get_prd_mtime)
+        # Get prd.json passes snapshot after execution
+        prd_snapshot_after=$(get_prd_passes_snapshot)
 
         # Determine iteration status
         iteration_status="unknown"
@@ -1013,17 +1056,17 @@ EOF
 
         # Stage 5: Progress Update
         start_stage 5 "Progress Update"
-        update_substage "Checking prd.json modifications" "running" ""
+        update_substage "Checking prd.json progress" "running" ""
 
-        # Check if prd.json was modified (progress made)
-        if [ "$prd_mtime_after" -gt "$prd_mtime_before" ]; then
+        # Check if actual progress was made (any story changed from passes:false to passes:true)
+        if detect_prd_progress "$prd_snapshot_before" "$prd_snapshot_after"; then
             iteration_status="success"
             consecutive_failures=0
             consecutive_quality_check_failures=0
-            update_last_substage "prd.json updated" "passed" "0m 0s"
+            update_last_substage "Story completed" "passed" "0m 0s"
             complete_stage
             echo ""
-            log_success "Progress detected: prd.json was modified"
+            log_success "Progress detected: story marked as complete in prd.json"
         elif [ "$quality_check_failed" = "true" ]; then
             iteration_status="quality_check_failed"
             is_quality_check_failure=true
@@ -1047,7 +1090,7 @@ EOF
             update_last_substage "No progress detected" "failed" "0m 0s"
             complete_stage
             echo ""
-            log_warning "No progress detected: prd.json was not modified"
+            log_warning "No progress detected: no story changed from passes:false to passes:true"
         fi
 
         rm "$output_file"

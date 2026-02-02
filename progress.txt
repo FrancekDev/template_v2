@@ -65,3 +65,23 @@ Started: Mon Feb  2 18:26:30 CET 2026
 - Test concurrent operations with background jobs: `cmd & cmd & cmd &; wait`
 - Verify rotation correctness by checking exact count, not approximate
 
+## US-032 - Fix PRD.json progress detection
+**Date**: 2026-02-02 19:30
+**Status**: ✓ Complete
+
+### What Was Done
+- Updated detect_prd_progress function in ralph-loop.sh (line 426-443)
+- Changed from `$b | has(.key) and $b[.key] == false` to `($b[.key] // false) == false`
+- This handles new stories added with passes:true as progress (using jq's // operator for default values)
+- Verified all 11 test cases in test-progress-detection.sh pass
+- Files modified: ralph-loop.sh
+
+### Learnings for Future Iterations
+- jq's `// operator` provides default values when keys don't exist in objects
+- Pattern `($b[.key] // false)` returns false for missing keys, eliminating need for separate has() check
+- JSON diff is superior to mtime-based detection - avoids false positives from file touches
+- Progress detection should count new stories with passes:true as progress (edge case but valid)
+- test-progress-detection.sh provides comprehensive test coverage including edge cases
+- Error handling for malformed JSON was already implemented and working correctly
+- jq -n with --argjson allows comparing JSON structures without reading from files
+
