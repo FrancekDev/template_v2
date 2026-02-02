@@ -1,24 +1,183 @@
 {
-  "project": "My New Project",
-  "version": "1.0.0",
+  "project": "Template v2 - Production Readiness",
+  "version": "2.0.0",
   "qualityChecks": [
+    "bash -c \"shellcheck lib/*.sh || exit 1\"",
+    "bash -c \"bash -n lib/*.sh || exit 1\"",
     "bash -c \"[ -f README.md ] && echo \\\"README exists\\\" || exit 1\""
   ],
   "userStories": [
     {
-      "id": "US-001",
-      "title": "Example User Story",
-      "description": "This is an example user story. Replace this with your actual user stories.",
+      "id": "US-030",
+      "title": "Add strict mode to all lib scripts",
+      "description": "Add 'set -euo pipefail' to all 11 scripts in lib/ directory. CRITICAL: Audit all grep and pipe patterns first - they will fail with pipefail if not wrapped with '|| true' where appropriate.",
       "acceptanceCriteria": [
-        "Criterion 1",
-        "Criterion 2",
-        "Criterion 3"
+        "All lib/*.sh scripts start with 'set -euo pipefail'",
+        "Add trap cleanup for temp files: trap 'rm -f \"${TEMP_FILE:-}\"' EXIT",
+        "Audit all grep patterns - wrap with '|| true' where failure is expected",
+        "Test each script runs without errors on sample data",
+        "Document any patterns that needed '|| true' wrapper"
+      ],
+      "priority": "critical",
+      "complexity": "medium",
+      "category": "bug",
+      "dependencies": [],
+      "passes": true
+    },
+    {
+      "id": "US-031",
+      "title": "Fix backup race condition with flock",
+      "description": "Fix the backup rotation race condition in lib/progress-backup.sh using file locking. Multiple concurrent backup operations can currently delete backups incorrectly.",
+      "acceptanceCriteria": [
+        "Wrap backup operations in flock: (flock -x 200; ... backup logic ...) 200>/var/tmp/progress-backup.lock",
+        "Test concurrent backup creation (run 3 backup processes simultaneously)",
+        "Verify exactly MAX_BACKUPS (5) files remain after rotation",
+        "Add error handling if lock acquisition fails",
+        "No data loss when multiple processes create backups"
+      ],
+      "priority": "critical",
+      "complexity": "simple",
+      "category": "bug",
+      "dependencies": ["US-030"],
+      "passes": false
+    },
+    {
+      "id": "US-032",
+      "title": "Fix PRD.json progress detection",
+      "description": "Replace mtime-based detection with actual JSON diff. Current approach has false positives when file is touched but passes fields don't change.",
+      "acceptanceCriteria": [
+        "Parse prd.json before and after with jq",
+        "Compare .userStories[].passes arrays directly",
+        "Return true only if passes changed from false to true",
+        "Handle malformed JSON gracefully (error message, don't crash)",
+        "Handle case where new story is added (not progress)",
+        "Test: touch prd.json without changes -> no progress detected"
       ],
       "priority": "high",
       "complexity": "simple",
-      "category": "feature",
+      "category": "bug",
+      "dependencies": ["US-030"],
+      "passes": false
+    },
+    {
+      "id": "US-033",
+      "title": "Fix validation regex for extended story IDs",
+      "description": "Update progress-backup.sh validation to accept US-###a, US-###b format. Currently rejects valid extended IDs.",
+      "acceptanceCriteria": [
+        "Update regex in lib/progress-backup.sh:74-79",
+        "Change from ^US-[0-9]\\+$ to ^US-[0-9]\\+[a-z]?$",
+        "Test accepts: US-001, US-029a, US-100z",
+        "Test rejects: US-001abc, US-, US-1a2",
+        "Add explicit character class limit [a-z] (single letter only)"
+      ],
+      "priority": "medium",
+      "complexity": "simple",
+      "category": "bug",
+      "dependencies": ["US-030"],
+      "passes": false
+    },
+    {
+      "id": "US-034",
+      "title": "Fix double-tagging bug in learning.sh",
+      "description": "Fix mark_as_applied function that can append [APPLIED] multiple times to same learning.",
+      "acceptanceCriteria": [
+        "Update lib/learning.sh:638-646",
+        "Check if line already contains [APPLIED] tag before appending",
+        "Make operation idempotent (safe to run multiple times)",
+        "Test: run apply twice on same learning -> only one [APPLIED] tag",
+        "Handle edge case: learning already has [APPROVED] [APPLIED] format"
+      ],
+      "priority": "medium",
+      "complexity": "simple",
+      "category": "bug",
+      "dependencies": ["US-030"],
+      "passes": false
+    },
+    {
+      "id": "US-035",
+      "title": "Document learning workflow clearly",
+      "description": "Add clear documentation to GUIDE.md explaining the 4-step learning workflow and when to use each command. No code changes, just documentation.",
+      "acceptanceCriteria": [
+        "Add 'Learning Workflow' section to GUIDE.md",
+        "Document 4 steps: capture -> review -> apply -> consolidate",
+        "Explain each step's purpose and when to use it",
+        "Clarify that operations are idempotent (safe to re-run)",
+        "Add examples of when to use manual vs ./lib/learning.sh vs /claudeception"
+      ],
+      "priority": "medium",
+      "complexity": "simple",
+      "category": "documentation",
       "dependencies": [],
-      "passes": true
+      "passes": false
+    },
+    {
+      "id": "US-036",
+      "title": "Add quality checks for shell scripts",
+      "description": "Add shellcheck validation to quality checks to catch common bash errors.",
+      "acceptanceCriteria": [
+        "Add shellcheck to qualityChecks array in prd.json (already done)",
+        "Install shellcheck if not present: brew install shellcheck",
+        "Run shellcheck on all lib/*.sh scripts",
+        "Fix any critical errors found by shellcheck",
+        "Document shellcheck installation in GUIDE.md"
+      ],
+      "priority": "medium",
+      "complexity": "simple",
+      "category": "quality",
+      "dependencies": ["US-030"],
+      "passes": false
+    },
+    {
+      "id": "US-037",
+      "title": "Consolidate duplicate get_quality_checks function",
+      "description": "Extract get_quality_checks() to shared lib/quality-checks-lib.sh. Currently duplicated in workflow.sh and update-quality-checks.sh causing drift.",
+      "acceptanceCriteria": [
+        "Create lib/quality-checks-lib.sh with get_quality_checks()",
+        "Update workflow.sh to source lib/quality-checks-lib.sh",
+        "Update update-quality-checks.sh to source lib/quality-checks-lib.sh",
+        "Remove duplicate function definitions",
+        "Test both scripts work identically after refactor"
+      ],
+      "priority": "low",
+      "complexity": "simple",
+      "category": "refactor",
+      "dependencies": ["US-030"],
+      "passes": false
+    },
+    {
+      "id": "US-038",
+      "title": "Improve error messages with actionable suggestions",
+      "description": "When scripts fail, provide copy-paste commands to fix the issue. Focus on common failures.",
+      "acceptanceCriteria": [
+        "Update 'file not found' errors to suggest fix commands",
+        "Update 'validation failed' errors to show expected format",
+        "Update 'quality check failed' errors to show which check and why",
+        "Keep error messages concise (3 lines max)",
+        "Test error messages by triggering each failure scenario"
+      ],
+      "priority": "low",
+      "complexity": "medium",
+      "category": "ux",
+      "dependencies": ["US-030"],
+      "passes": false
+    },
+    {
+      "id": "US-039",
+      "title": "Document what goes where (progress.txt vs AGENTS.md vs SKILL.md)",
+      "description": "Add decision guide to GUIDE.md clarifying when to add content to progress.txt, AGENTS.md, or SKILL.md. Currently causes confusion.",
+      "acceptanceCriteria": [
+        "Add 'Documentation Structure' section to GUIDE.md",
+        "Define progress.txt: session learnings (ephemeral, story-specific)",
+        "Define AGENTS.md: directory patterns (architecture, dependencies)",
+        "Define SKILL.md: universal patterns (reusable across projects)",
+        "Include decision flowchart or table",
+        "Add examples of what belongs in each"
+      ],
+      "priority": "low",
+      "complexity": "simple",
+      "category": "documentation",
+      "dependencies": ["US-035"],
+      "passes": false
     }
   ]
 }
