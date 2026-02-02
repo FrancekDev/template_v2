@@ -178,7 +178,7 @@
       "complexity": "simple",
       "category": "documentation",
       "dependencies": ["US-035"],
-      "passes": false
+      "passes": true
     }
   ]
 }

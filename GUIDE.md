@@ -885,6 +885,92 @@ The `CLAUDE.md` file contains instructions for the autonomous agent during Phase
 3. **Consolidate learnings**: `./lib/learning.sh consolidate`
 4. **Apply to skills**: `./lib/learning.sh apply` for reusable patterns
 
+### Documentation Structure
+
+Understanding where to document learnings prevents duplication and ensures knowledge is discoverable.
+
+#### Three Documentation Layers
+
+| File Type | Scope | Lifetime | When to Use | Examples |
+|-----------|-------|----------|-------------|----------|
+| **progress.txt** | Session learnings | Ephemeral (current project) | After each story completion | "API uses axios with retry", "useState requires useCallback" |
+| **AGENTS.md** | Directory patterns | Project-specific | When implementing directory-specific patterns | "controllers/ uses RESTful routes", "models/ uses ActiveRecord" |
+| **SKILL.md** | Universal patterns | Permanent (cross-project) | When discovering reusable techniques | "flock for concurrency", "jq for JSON parsing" |
+
+#### Decision Flowchart
+
+```
+Is this learning specific to this story/session?
+├─ YES → progress.txt
+│
+└─ NO → Is it specific to one directory/component?
+    ├─ YES → AGENTS.md (in that directory)
+    │
+    └─ NO → Is it a general technique/pattern?
+        └─ YES → SKILL.md (via learning.sh apply)
+```
+
+#### What Belongs in Each File
+
+**progress.txt** (Session Learnings):
+- Story-specific implementation details
+- Gotchas encountered during this build
+- File modifications made
+- Temporary context for next iteration
+- **Examples**:
+  - "UserController needs @user = current_user check"
+  - "npm install failed until Node upgraded to v18"
+  - "Database migration added user_role column"
+
+**AGENTS.md** (Directory Patterns):
+- Architecture decisions for this directory
+- Key dependencies and why they're used
+- Testing patterns specific to this component
+- Common pitfalls in this area of the codebase
+- **Examples**:
+  - "controllers/ uses before_action for authentication"
+  - "services/ directory contains business logic extracted from models"
+  - "All API responses use Jbuilder templates in views/"
+
+**SKILL.md** (Universal Patterns):
+- Techniques that work across any project
+- Tool usage patterns (bash, git, testing frameworks)
+- General programming principles
+- Debugging approaches
+- **Examples**:
+  - "Use flock with file descriptor 200 for bash concurrency"
+  - "grep -c needs || echo 0 with set -euo pipefail"
+  - "Test idempotency by running operations twice"
+
+#### Anti-Patterns (Don't Do This)
+
+❌ **DON'T** put story-specific details in SKILL.md
+```
+Bad: "UserController line 42 needs authentication check"
+Good (progress.txt): "UserController needs @user = current_user check"
+```
+
+❌ **DON'T** put universal patterns in progress.txt only
+```
+Bad: Learning about flock stays in progress.txt and gets lost
+Good: Apply to SKILL.md via ./lib/learning.sh apply
+```
+
+❌ **DON'T** duplicate patterns across multiple files
+```
+Bad: Same git workflow in both progress.txt and SKILL.md
+Good: progress.txt → review → apply to SKILL.md → consolidate progress.txt
+```
+
+#### Workflow Integration
+
+1. **Capture** to progress.txt (automatic after each story)
+2. **Review** learnings (`./lib/learning.sh review`) to approve/reject
+3. **Apply** approved learnings to AGENTS.md or SKILL.md (`./lib/learning.sh apply`)
+4. **Consolidate** progress.txt to prevent unbounded growth (`./lib/learning.sh consolidate`)
+
+See "Learning Workflow" section above for detailed explanation of each step.
+
 ### When to Intervene Manually
 
 Ralph is autonomous, but sometimes manual intervention is better:
