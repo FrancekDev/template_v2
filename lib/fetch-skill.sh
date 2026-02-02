@@ -181,7 +181,7 @@ fetch_skill() {
             print_info "Keeping existing skill"
             return 0
         fi
-        rm -rf "$SKILLS_DIR/$skill_name"
+        rm -rf "${SKILLS_DIR:?}/${skill_name:?}"
     fi
 
     # Try to use cached version if network is unavailable

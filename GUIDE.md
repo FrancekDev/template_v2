@@ -12,7 +12,12 @@ brew install git
 
 # Optional (needed for autonomous build phase)
 brew install jq
+
+# Optional (for quality checks on shell scripts)
+brew install shellcheck
 ```
+
+**About shellcheck**: Quality checks include shellcheck validation to catch common bash errors and unsafe patterns in lib/*.sh scripts. While optional, it's highly recommended to prevent bugs in automation scripts.
 
 ### Installation
 

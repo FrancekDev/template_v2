@@ -277,8 +277,7 @@ prompt_state_recovery() {
     case $choice in
         1)
             # Reset to phase 0
-            echo "0" > "$state_file"
-            if [ $? -eq 0 ]; then
+            if echo "0" > "$state_file"; then
                 echo -e "${GREEN}✓ Workflow state reset to Phase 0${NC}"
                 echo "Run ./workflow.sh to start from the beginning"
                 return 0

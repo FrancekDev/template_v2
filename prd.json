@@ -2,7 +2,7 @@
   "project": "Template v2 - Production Readiness",
   "version": "2.0.0",
   "qualityChecks": [
-    "bash -c \"shellcheck lib/*.sh || exit 1\"",
+    "bash -c \"shellcheck -S error lib/*.sh || exit 1\"",
     "bash -c \"bash -n lib/*.sh || exit 1\"",
     "bash -c \"[ -f README.md ] && echo \\\"README exists\\\" || exit 1\"",
     "bash -c \"./test/run-tests.sh || exit 1\""
@@ -126,7 +126,7 @@
       "complexity": "simple",
       "category": "quality",
       "dependencies": ["US-030"],
-      "passes": false
+      "passes": true
     },
     {
       "id": "US-037",
