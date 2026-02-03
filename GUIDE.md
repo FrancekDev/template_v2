@@ -12,7 +12,12 @@ brew install git
 
 # Optional (needed for autonomous build phase)
 brew install jq
+
+# Optional (for quality checks on shell scripts)
+brew install shellcheck
 ```
+
+**About shellcheck**: Quality checks include shellcheck validation to catch common bash errors and unsafe patterns in lib/*.sh scripts. While optional, it's highly recommended to prevent bugs in automation scripts.
 
 ### Installation
 
@@ -125,6 +130,63 @@ Each iteration has **completely fresh context** - the agent doesn't remember pre
 - **Git history** - committed code from previous stories
 - **progress.txt** - learnings and patterns discovered
 - **prd.json** - task completion status (passes: true/false)
+
+### Monitoring Ralph Progress
+
+Ralph provides real-time visibility into what's happening during each iteration through hierarchical stage display:
+
+**5 Main Stages:**
+
+1. **Prerequisites & Initialization** - Git checks, disk space validation
+2. **Story Selection & Context Loading** - Parse prd.json, select next story
+3. **Implementation** - Claude Code executes (with work/wait time split)
+4. **Quality Validation** - Individual check status (typecheck → lint → test)
+5. **Progress Update** - Verify prd.json modifications, commit changes
+
+**Example Display:**
+
+```
+════════════════════════════════════════════════════════════
+ℹ Story: US-015 - Implement user dashboard
+ℹ Overall Progress: [████████░░░░] 40% (8/20 stories)
+════════════════════════════════════════════════════════════
+
+✓ Stage 1/5: Prerequisites & Initialization (0m 3s)
+  ├─ Disk space check: ✓ passed (0m 0s)
+  └─ Progress file check: ✓ passed (0m 0s)
+
+✓ Stage 2/5: Story Selection & Context Loading (0m 1s)
+  ├─ Selected story: ✓ passed (US-015)
+  └─ Load context files: ✓ passed (0m 0s)
+
+▶ Stage 3/5: Implementation (8m 42s)
+  ├─ Work time: 7m 30s
+  ├─ Wait time: 1m 12s (API retry backoff)
+  └─ Running Claude Code: ⟳ running (attempt 2/4)
+
+Stage 4/5: Quality Validation
+  ├─ typecheck: ✓ passed (2m 14s)
+  ├─ lint: ✓ passed (0m 45s)
+  └─ test: ⟳ running... (1m 32s)
+````
+
+**Status Icons:**
+- **▶** Running - Operation in progress
+- **✓** Passed - Operation succeeded
+- **✗** Failed - Operation failed
+- **⟳** Retrying - Retry in progress
+- **○** Skipped - Operation was skipped
+
+**Split Timers:**
+- **Work time** - Active implementation, checks, git operations
+- **Wait time** - API retries, user prompts, rate limit cooldowns
+
+This visibility helps you:
+- Know exactly what stage Ralph is in (not just "running")
+- Identify bottlenecks (which checks take longest)
+- Distinguish "working" from "waiting" (API delays vs actual work)
+- See immediately which quality check failed (no scrolling needed)
+- Understand when it's safe to interrupt (between stories)
 
 ### How Ralph Works: The Loop Cycle
 
@@ -301,11 +363,24 @@ Ralph is designed to complete multiple stories in a single run with per-story it
 ./ralph-loop.sh 5 2
 ```
 
-### Learning Capture and Progress.txt
+### Learning Workflow
 
-After each successful story implementation, Ralph appends learnings to `progress.txt`:
+The learning system transforms session-specific discoveries into reusable knowledge through a 4-step workflow. All operations are idempotent (safe to run multiple times).
 
-**Entry Format:**
+#### Step 1: Capture
+
+**Purpose**: Record learnings after completing each user story.
+
+**When**: Automatically after each story completion, or manually when you discover something useful.
+
+**How**:
+```bash
+# Automatic: Ralph appends to progress.txt after each story
+# Manual: Use helper tool or /claudeception skill
+./lib/learning.sh capture
+```
+
+**Output**: Entry in `progress.txt` with this format:
 ```markdown
 ## [STORY-ID] - [Story Title]
 **Date**: YYYY-MM-DD HH:MM
@@ -321,20 +396,99 @@ After each successful story implementation, Ralph appends learnings to `progress
 - Useful context (e.g., "Database connection pool initialized in db.ts")
 ```
 
-**Helper Tool:**
+#### Step 2: Review
+
+**Purpose**: Filter learnings to identify which are worth applying to skills/documentation.
+
+**When**: After completing 3-5 stories, or before applying learnings to documentation.
+
+**How**:
 ```bash
-# Capture learning manually
-./lib/learning.sh capture
-
-# Review learnings before applying to skills
 ./lib/learning.sh review
+```
 
-# Apply approved learnings to SKILL.md or AGENTS.md files
+**What Happens**:
+- Shows each unreviewed learning from progress.txt
+- For each learning, choose:
+  - **(a) Approve** - Mark for application to SKILL.md/AGENTS.md
+  - **(r) Reject** - Mark as not applicable (optionally provide reason)
+  - **(s) Skip** - Leave for later review
+  - **(q) Quit** - Stop reviewing and save changes
+- Approved learnings get `[APPROVED]` tag
+- Rejected learnings get `[REJECTED: reason]` tag
+- Creates automatic backup before modifications
+
+**When to Skip**: Only skip the review step if you're confident all captured learnings are valuable and directly applicable.
+
+#### Step 3: Apply
+
+**Purpose**: Transfer approved learnings from progress.txt to permanent documentation (SKILL.md or AGENTS.md files).
+
+**When**: After reviewing and approving multiple learnings.
+
+**How**:
+```bash
 ./lib/learning.sh apply
+```
 
-# Consolidate progress.txt to prevent unbounded growth
+**What Happens**:
+- Extracts all `[APPROVED]` learnings from progress.txt
+- Interactively presents each learning
+- Suggests target files based on content
+- You choose: (a) apply to file, (s) skip, (q) quit
+- Appends learning to chosen file
+- Marks as `[APPLIED]` in progress.txt
+- Logs changes to `logs/apply-learnings.log`
+- Creates timestamped backup before modifications
+
+**Idempotency**: If run multiple times, already-applied learnings are skipped. Safe to re-run.
+
+#### Step 4: Consolidate
+
+**Purpose**: Prevent progress.txt from growing unbounded by moving older entries to archive.
+
+**When**: Periodically (every 10-15 stories), or when progress.txt exceeds 500 lines.
+
+**How**:
+```bash
 ./lib/learning.sh consolidate
 ```
+
+**What Happens**:
+- Reviews older completed stories
+- Moves selected entries to archive file
+- Keeps recent learnings accessible
+- Maintains codebase patterns section at top
+
+**Idempotency**: Safe to run multiple times. Won't duplicate archived entries.
+
+#### When to Use Each Tool
+
+| Scenario | Tool | Why |
+|----------|------|-----|
+| Just finished implementing a story | Automatic capture | Ralph adds entry to progress.txt |
+| Discovered useful pattern mid-work | `/claudeception` skill | Captures on-demand without completing story |
+| Want to manually add learning | `./lib/learning.sh capture` | Interactive prompt for story details |
+| Completed 3-5 stories | `./lib/learning.sh review` | Batch review before applying |
+| Approved learnings ready to apply | `./lib/learning.sh apply` | Transfer to SKILL.md/AGENTS.md |
+| progress.txt getting large | `./lib/learning.sh consolidate` | Archive older entries |
+
+#### Manual vs Automatic Capture
+
+**Automatic (Recommended)**:
+- Ralph captures learnings after each story completion
+- Format is consistent and complete
+- No extra commands needed
+
+**Manual (`./lib/learning.sh capture`)**:
+- Use when you discover something mid-session
+- Use when working outside Ralph loop
+- Provides interactive prompts for story details
+
+**/claudeception Skill**:
+- Triggers on-demand learning capture
+- Useful during active development
+- Can be called anytime, not just after story completion
 
 ---
 
@@ -342,24 +496,26 @@ After each successful story implementation, Ralph appends learnings to `progress
 
 ### Claudeception: Continuous Learning System
 
-The Claudeception skill enables the template to learn from each project and improve over time.
+The Claudeception skill enables the template to learn from each project and improve over time using the 4-step learning workflow (capture → review → apply → consolidate).
 
 **How It Works:**
-1. During build, capture learnings to `progress.txt`
-2. Review learnings with `./lib/learning.sh review` (approve/reject/skip)
-3. Apply approved learnings with `./lib/learning.sh apply`
-4. Skills and AGENTS.md files update with new patterns
+1. **Capture**: During build, learnings are added to `progress.txt`
+2. **Review**: Approve/reject/skip learnings with `./lib/learning.sh review`
+3. **Apply**: Transfer approved learnings to SKILL.md/AGENTS.md with `./lib/learning.sh apply`
+4. **Consolidate**: Archive older entries with `./lib/learning.sh consolidate`
 
 **When to Use:**
-- After completing 5+ user stories
-- When you discover a useful pattern or workaround
-- Periodically to prevent progress.txt from growing too large
+- **On-demand capture**: `/claudeception` command during active development
+- **Batch review**: After completing 3-5 user stories
+- **Apply learnings**: When approved learnings are ready to transfer
+- **Consolidate**: When progress.txt exceeds 500 lines
 
 **Trigger:**
-- Automatic: After each story completion
-- Manual: `/claudeception` command or `./lib/learning.sh capture`
+- Automatic capture: After each story completion by Ralph
+- Manual capture: `/claudeception` command or `./lib/learning.sh capture`
+- Manual review/apply/consolidate: Use `./lib/learning.sh` commands directly
 
-See `skills/claudeception/SKILL.md` for complete documentation.
+See the "Learning Workflow" section above for detailed explanation of each step, and `skills/claudeception/SKILL.md` for complete documentation.
 
 ### Compound Engineering Workflow
 
@@ -728,6 +884,92 @@ The `CLAUDE.md` file contains instructions for the autonomous agent during Phase
 2. **Run tests manually**: Verify quality checks actually work
 3. **Consolidate learnings**: `./lib/learning.sh consolidate`
 4. **Apply to skills**: `./lib/learning.sh apply` for reusable patterns
+
+### Documentation Structure
+
+Understanding where to document learnings prevents duplication and ensures knowledge is discoverable.
+
+#### Three Documentation Layers
+
+| File Type | Scope | Lifetime | When to Use | Examples |
+|-----------|-------|----------|-------------|----------|
+| **progress.txt** | Session learnings | Ephemeral (current project) | After each story completion | "API uses axios with retry", "useState requires useCallback" |
+| **AGENTS.md** | Directory patterns | Project-specific | When implementing directory-specific patterns | "controllers/ uses RESTful routes", "models/ uses ActiveRecord" |
+| **SKILL.md** | Universal patterns | Permanent (cross-project) | When discovering reusable techniques | "flock for concurrency", "jq for JSON parsing" |
+
+#### Decision Flowchart
+
+```
+Is this learning specific to this story/session?
+├─ YES → progress.txt
+│
+└─ NO → Is it specific to one directory/component?
+    ├─ YES → AGENTS.md (in that directory)
+    │
+    └─ NO → Is it a general technique/pattern?
+        └─ YES → SKILL.md (via learning.sh apply)
+```
+
+#### What Belongs in Each File
+
+**progress.txt** (Session Learnings):
+- Story-specific implementation details
+- Gotchas encountered during this build
+- File modifications made
+- Temporary context for next iteration
+- **Examples**:
+  - "UserController needs @user = current_user check"
+  - "npm install failed until Node upgraded to v18"
+  - "Database migration added user_role column"
+
+**AGENTS.md** (Directory Patterns):
+- Architecture decisions for this directory
+- Key dependencies and why they're used
+- Testing patterns specific to this component
+- Common pitfalls in this area of the codebase
+- **Examples**:
+  - "controllers/ uses before_action for authentication"
+  - "services/ directory contains business logic extracted from models"
+  - "All API responses use Jbuilder templates in views/"
+
+**SKILL.md** (Universal Patterns):
+- Techniques that work across any project
+- Tool usage patterns (bash, git, testing frameworks)
+- General programming principles
+- Debugging approaches
+- **Examples**:
+  - "Use flock with file descriptor 200 for bash concurrency"
+  - "grep -c needs || echo 0 with set -euo pipefail"
+  - "Test idempotency by running operations twice"
+
+#### Anti-Patterns (Don't Do This)
+
+❌ **DON'T** put story-specific details in SKILL.md
+```
+Bad: "UserController line 42 needs authentication check"
+Good (progress.txt): "UserController needs @user = current_user check"
+```
+
+❌ **DON'T** put universal patterns in progress.txt only
+```
+Bad: Learning about flock stays in progress.txt and gets lost
+Good: Apply to SKILL.md via ./lib/learning.sh apply
+```
+
+❌ **DON'T** duplicate patterns across multiple files
+```
+Bad: Same git workflow in both progress.txt and SKILL.md
+Good: progress.txt → review → apply to SKILL.md → consolidate progress.txt
+```
+
+#### Workflow Integration
+
+1. **Capture** to progress.txt (automatic after each story)
+2. **Review** learnings (`./lib/learning.sh review`) to approve/reject
+3. **Apply** approved learnings to AGENTS.md or SKILL.md (`./lib/learning.sh apply`)
+4. **Consolidate** progress.txt to prevent unbounded growth (`./lib/learning.sh consolidate`)
+
+See "Learning Workflow" section above for detailed explanation of each step.
 
 ### When to Intervene Manually
 

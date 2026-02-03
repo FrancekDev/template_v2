@@ -8,7 +8,7 @@
 # - Backup restoration
 # - Validation of markdown format
 
-set -e
+set -euo pipefail
 
 # Get script directory and project root
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -22,6 +22,7 @@ LOG_FILE="$LOG_DIR/progress-backup.log"
 
 # Configuration
 MAX_BACKUPS=5
+LOCK_FILE="/var/tmp/progress-backup.lock"
 
 # Colors for output
 BLUE='\033[0;34m'
@@ -139,19 +140,31 @@ create_backup() {
 
     mkdir -p "$BACKUP_DIR"
 
-    local timestamp=$(date '+%Y%m%d_%H%M%S')
+    # Use nanoseconds for timestamp to avoid collisions in rapid concurrent backups
+    local timestamp=$(date '+%Y%m%d_%H%M%S_%N')
     local backup_file="$BACKUP_DIR/$(basename "$file").$timestamp.backup"
 
-    # Create the backup
-    cp "$file" "$backup_file"
-    log_message "Created backup: $backup_file (reason: $reason)"
+    # Acquire exclusive lock for backup + rotation (prevent race conditions)
+    # Use file descriptor 200 for the lock
+    (
+        if ! flock -x -w 10 200; then
+            echo -e "${RED}✗ Failed to acquire backup lock after 10 seconds${NC}" >&2
+            echo -e "${YELLOW}Another backup operation may be in progress. Try again.${NC}" >&2
+            return 1
+        fi
 
-    echo "$backup_file"
+        # Create the backup
+        cp "$file" "$backup_file"
+        log_message "Created backup: $backup_file (reason: $reason)"
 
-    # Rotate backups (keep last MAX_BACKUPS)
-    rotate_backups "$(basename "$file")"
+        echo "$backup_file"
 
-    return 0
+        # Rotate backups (keep last MAX_BACKUPS)
+        rotate_backups "$(basename "$file")"
+
+    ) 200>"$LOCK_FILE"
+
+    return $?
 }
 
 # Rotate backups to keep only MAX_BACKUPS most recent
@@ -199,7 +212,8 @@ list_backups() {
     local index=1
     for backup in "${backups[@]}"; do
         local backup_name=$(basename "$backup")
-        local timestamp=$(echo "$backup_name" | sed -n 's/.*\.\([0-9]\{8\}_[0-9]\{6\}\)\.backup/\1/p')
+        # Extract timestamp (handles both old format YYYYMMDD_HHMMSS and new format YYYYMMDD_HHMMSS_NNNNNNNNN)
+        local timestamp=$(echo "$backup_name" | sed -n 's/.*\.\([0-9]\{8\}_[0-9]\{6\}\).*\.backup/\1/p')
         local formatted_date=$(echo "$timestamp" | sed 's/\([0-9]\{4\}\)\([0-9]\{2\}\)\([0-9]\{2\}\)_\([0-9]\{2\}\)\([0-9]\{2\}\)\([0-9]\{2\}\)/\1-\2-\3 \4:\5:\6/')
         local file_size=$(du -h "$backup" | cut -f1)
 

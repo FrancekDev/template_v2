@@ -13,6 +13,9 @@ LOCK_FILE="$SCRIPT_DIR/.workflow.lock"
 # Source validation library
 source "$SCRIPT_DIR/lib/validate-state.sh"
 
+# Source quality checks library
+source "$SCRIPT_DIR/lib/quality-checks-lib.sh"
+
 # Color codes for output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -87,48 +90,12 @@ set_current_phase() {
     echo "$1" > "$STATE_FILE"
 }
 
-get_tech_stack() {
-    if [ -f "$CONFIG_FILE" ]; then
-        grep "^TECH_STACK=" "$CONFIG_FILE" 2>/dev/null | cut -d'=' -f2 || echo ""
-    else
-        echo ""
-    fi
-}
-
 get_project_name() {
     if [ -f "$CONFIG_FILE" ]; then
         grep "^PROJECT_NAME=" "$CONFIG_FILE" 2>/dev/null | cut -d'=' -f2 || echo ""
     else
         echo ""
     fi
-}
-
-get_quality_checks() {
-    local tech_stack=$(get_tech_stack)
-
-    case $tech_stack in
-        nodejs)
-            echo '["npm run typecheck", "npm run lint", "npm test"]'
-            ;;
-        python)
-            echo '["python -m mypy .", "python -m pylint .", "pytest"]'
-            ;;
-        react)
-            echo '["npm run typecheck", "npm run lint", "npm test"]'
-            ;;
-        go)
-            echo '["go vet ./...", "go test ./..."]'
-            ;;
-        documentation)
-            echo '["bash -c \"[ -f README.md ] && echo \\\"README exists\\\" || exit 1\""]'
-            ;;
-        research)
-            echo '["bash -c \"echo \\\"No quality checks for research projects\\\"\""]'
-            ;;
-        agnostic|*)
-            echo '["bash -c \"echo \\\"No quality checks configured\\\"\""]'
-            ;;
-    esac
 }
 
 save_config() {

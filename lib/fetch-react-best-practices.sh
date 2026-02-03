@@ -3,7 +3,7 @@
 # Fetch React Best Practices from Vercel
 # Handles network failures gracefully with fallbacks
 
-set -e
+set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"

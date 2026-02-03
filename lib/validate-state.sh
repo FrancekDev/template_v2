@@ -3,6 +3,8 @@
 # State File Validation and Recovery Library
 # Provides validation, backup, and recovery functions for workflow state files
 
+set -euo pipefail
+
 # Color codes
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -164,14 +166,14 @@ backup_state_files() {
 cleanup_old_backups() {
     # Clean workflow state backups
     local state_backups
-    state_backups=$(ls -t "$BACKUP_DIR"/.workflow-state.* 2>/dev/null | tail -n +6)
+    state_backups=$(ls -t "$BACKUP_DIR"/.workflow-state.* 2>/dev/null | tail -n +6 || true)
     if [ -n "$state_backups" ]; then
         echo "$state_backups" | xargs rm -f
     fi
 
     # Clean config backups
     local config_backups
-    config_backups=$(ls -t "$BACKUP_DIR"/.template-config.* 2>/dev/null | tail -n +6)
+    config_backups=$(ls -t "$BACKUP_DIR"/.template-config.* 2>/dev/null | tail -n +6 || true)
     if [ -n "$config_backups" ]; then
         echo "$config_backups" | xargs rm -f
     fi
@@ -275,8 +277,7 @@ prompt_state_recovery() {
     case $choice in
         1)
             # Reset to phase 0
-            echo "0" > "$state_file"
-            if [ $? -eq 0 ]; then
+            if echo "0" > "$state_file"; then
                 echo -e "${GREEN}✓ Workflow state reset to Phase 0${NC}"
                 echo "Run ./workflow.sh to start from the beginning"
                 return 0

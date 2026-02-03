@@ -9,7 +9,16 @@
 #   ./lib/learning.sh consolidate  - Consolidate and archive old learnings
 #   ./lib/learning.sh --help       - Show this help message
 
-set -e
+set -euo pipefail
+
+# Cleanup temp files on exit
+TEMP_FILES=()
+cleanup() {
+    for temp in "${TEMP_FILES[@]}"; do
+        rm -f "$temp" 2>/dev/null || true
+    done
+}
+trap cleanup EXIT
 
 # Get script directory and project root
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -191,6 +200,7 @@ cmd_capture() {
 
     # Create temporary file with the new entry
     TEMP_FILE=$(mktemp)
+    TEMP_FILES+=("$TEMP_FILE")
 
     cat >> "$TEMP_FILE" <<EOF
 ## [$STORY_ID] - $STORY_TITLE
@@ -353,12 +363,13 @@ cmd_review() {
     fi
 
     # Count pending learnings
-    PENDING_COUNT=$(echo "$PENDING" | grep -c "ENTRY_START")
+    PENDING_COUNT=$(echo "$PENDING" | grep -c "ENTRY_START" || echo "0")
     echo -e "${CYAN}Found $PENDING_COUNT pending learning(s) to review${NC}"
     echo ""
 
     # Process each pending learning
     TEMP_FILE=$(mktemp)
+    TEMP_FILES+=("$TEMP_FILE")
     cp "$PROGRESS_FILE" "$TEMP_FILE"
 
     APPROVED_COUNT=0
@@ -535,6 +546,7 @@ cmd_apply() {
     # Function to extract approved learnings
     extract_approved_learnings() {
         local temp_file=$(mktemp)
+        TEMP_FILES+=("$temp_file")
         local in_approved_entry=0
         local current_entry=""
         local story_id=""
@@ -553,8 +565,8 @@ cmd_apply() {
                 fi
 
                 # Extract story ID and title
-                story_id=$(echo "$line" | sed -n 's/^## \[\(US-[0-9]\+[a-z]*\)\].*/\1/p')
-                story_title=$(echo "$line" | sed -n 's/^## \[US-[0-9]\+[a-z]*\] - \(.*\) \[APPROVED\]/\1/p')
+                story_id=$(echo "$line" | sed -n 's/^## \[\(US-[0-9]\+[a-z]*\)\].*/\1/p' || echo "")
+                story_title=$(echo "$line" | sed -n 's/^## \[US-[0-9]\+[a-z]*\] - \(.*\) \[APPROVED\]/\1/p' || echo "")
                 in_approved_entry=1
                 current_entry=""
             elif echo "$line" | grep -q "^## \[US-"; then
@@ -627,6 +639,7 @@ cmd_apply() {
     mark_as_applied() {
         local story_id="$1"
         local temp_file=$(mktemp)
+        TEMP_FILES+=("$temp_file")
 
         # Create backup using centralized backup script
         if "$BACKUP_SCRIPT" backup "$PROGRESS_FILE" "mark-applied" > /dev/null 2>&1; then
@@ -761,7 +774,7 @@ cmd_apply() {
     local entries_file=$(extract_approved_learnings)
 
     # Count entries
-    local entry_count=$(grep "---ENTRY-START---" "$entries_file" 2>/dev/null | wc -l | tr -d ' ')
+    local entry_count=$(grep "---ENTRY-START---" "$entries_file" 2>/dev/null | wc -l | tr -d ' ' || echo "0")
 
     if [ "$entry_count" -eq 0 ]; then
         echo ""
@@ -923,8 +936,11 @@ cmd_consolidate() {
 
     # Extract the Codebase Patterns section
     temp_patterns=$(mktemp)
+    TEMP_FILES+=("$temp_patterns")
     temp_entries=$(mktemp)
+    TEMP_FILES+=("$temp_entries")
     temp_archive=$(mktemp)
+    TEMP_FILES+=("$temp_archive")
 
     # Extract patterns section
     in_patterns=1

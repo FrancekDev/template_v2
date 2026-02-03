@@ -3,7 +3,7 @@
 # Check Tool - System state checking with subcommand interface
 # Consolidates: check-dependencies.sh, check-disk-space.sh, check-progress-size.sh
 
-set -e
+set -euo pipefail
 
 # Color codes
 RED='\033[0;31m'
