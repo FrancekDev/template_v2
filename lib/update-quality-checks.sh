@@ -16,9 +16,13 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 CONFIG_FILE="$PROJECT_ROOT/.template-config"
 PRD_FILE="$PROJECT_ROOT/prd.json"
+STATE_FILE="$PROJECT_ROOT/.workflow-state"
 
 # Source validation library
 source "$SCRIPT_DIR/validate-state.sh"
+
+# Source quality checks library
+source "$SCRIPT_DIR/quality-checks-lib.sh"
 
 # Color codes
 GREEN='\033[0;32m'
@@ -26,44 +30,6 @@ YELLOW='\033[1;33m'
 RED='\033[0;31m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
-
-# Get tech stack from config
-get_tech_stack() {
-    if [ -f "$CONFIG_FILE" ]; then
-        grep "^TECH_STACK=" "$CONFIG_FILE" 2>/dev/null | cut -d'=' -f2 || echo ""
-    else
-        echo ""
-    fi
-}
-
-# Get quality checks for tech stack
-get_quality_checks() {
-    local tech_stack=$1
-
-    case $tech_stack in
-        nodejs)
-            echo '["npm run typecheck", "npm run lint", "npm test"]'
-            ;;
-        python)
-            echo '["python -m mypy .", "python -m pylint .", "pytest"]'
-            ;;
-        react)
-            echo '["npm run typecheck", "npm run lint", "npm test"]'
-            ;;
-        go)
-            echo '["go vet ./...", "go test ./..."]'
-            ;;
-        documentation)
-            echo '["bash -c \"[ -f README.md ] && echo \\\"README exists\\\" || exit 1\""]'
-            ;;
-        research)
-            echo '["bash -c \"echo \\\"No quality checks for research projects\\\"\""]'
-            ;;
-        agnostic|*)
-            echo '["bash -c \"echo \\\"No quality checks configured\\\"\""]'
-            ;;
-    esac
-}
 
 # Main function
 main() {

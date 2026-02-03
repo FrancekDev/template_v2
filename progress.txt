@@ -202,3 +202,27 @@ Started: Mon Feb  2 18:26:30 CET 2026
 - Examples and anti-patterns teach better than abstract principles
 - Each documentation type needs clear scope, lifetime, and when-to-use guidance
 - Integration with workflow steps helps users understand the complete process
+
+## US-037 - Consolidate duplicate get_quality_checks function
+**Date**: 2026-02-03 17:25
+**Status**: ✓ Complete
+
+### What Was Done
+- Created lib/quality-checks-lib.sh with shared functions
+- Extracted get_quality_checks() and get_tech_stack() to new shared library
+- Updated workflow.sh to source lib/quality-checks-lib.sh
+- Updated lib/update-quality-checks.sh to source lib/quality-checks-lib.sh
+- Removed duplicate function definitions from both files
+- Added STATE_FILE variable to update-quality-checks.sh for validate-state.sh compatibility
+- Made get_tech_stack() search multiple common locations for .template-config
+- Tested both scripts work identically after refactor
+- Files modified: lib/quality-checks-lib.sh (new), workflow.sh, lib/update-quality-checks.sh
+
+### Learnings for Future Iterations
+- When extracting shared functions, also extract related helper functions (get_tech_stack)
+- Shared library functions should be flexible about locating config files
+- Check for environment variables (CONFIG_FILE, PROJECT_ROOT, SCRIPT_DIR) in priority order
+- Scripts using set -euo pipefail must define all variables before sourcing libraries that reference them
+- validate-state.sh expects STATE_FILE to be defined by the calling script
+- JSON escaping in bash: use single quotes to preserve literal backslashes in echo statements
+- Test end-to-end functionality, not just syntax - jq --argjson handles JSON correctly
